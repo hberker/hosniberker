@@ -1,369 +1,556 @@
 ---
 import Base from '../layouts/Base.astro';
+import TopNav from '../components/TopNav.astro';
 import Footer from '../components/Footer.astro';
-import SocialLinks from '../components/SocialLinks.astro';
-import Tags from '../components/Tags.astro';
-import ProjectThumb from '../components/ProjectThumb.astro';
 import { site } from '../data/site';
-import { experience, education } from '../data/experience';
 import { projects } from '../data/projects';
+import { archive } from '../data/archive';
+import { experience } from '../data/experience';
+import { photos } from '../lib/photos';
 import { withBase } from '../lib/url';
 
-const sections = [
-  { id: 'about', label: 'About' },
-  { id: 'experience', label: 'Experience' },
-  { id: 'projects', label: 'Projects' },
-];
+const workProjects = projects.filter((p) => p.group === 'project');
+const coursework = projects.filter((p) => p.group === 'coursework');
+const courseworkSchools: { school: string; items: typeof coursework }[] = [];
+for (const item of coursework) {
+  const school = item.school ?? '';
+  const existing = courseworkSchools.find((g) => g.school === school);
+  if (existing) {
+    existing.items.push(item);
+  } else {
+    courseworkSchools.push({ school, items: [item] });
+  }
+}
 
-const routes = [{ label: 'Film', href: withBase('/film/') }];
+const archiveYears = archive.map((item) => Number(item.year));
+const archiveEarliest = Math.min(...archiveYears);
+const archiveLatest = Math.max(...archiveYears);
+
+const sheetPhotos = photos.slice(0, 4);
+const frameNo = (i: number) => String(i + 1).padStart(2, '0');
 ---
 
-<Base>
-  <div class="frame">
-    <header class="side">
-      <div class="side-top">
-        <h1 class="name">{site.name}</h1>
-        <p class="role">{site.role}</p>
-        <p class="tagline">{site.tagline}</p>
+<Base description={site.description}>
+  <TopNav current="home" />
 
-        <nav class="anchors" aria-label="Sections">
-          {
-            sections.map(({ id, label }, i) => (
-              <a href={`#${id}`} class:list={[{ active: i === 0 }]} data-anchor={id}>
-                <span class="ind" />
-                <span>{label}</span>
-              </a>
-            ))
-          }
-        </nav>
+  <main id="main" class="page" tabindex="-1">
+    <section class="hero" aria-labelledby="hero-h">
+      <h1 id="hero-h">{site.name}</h1>
+      <p class="lede">
+        Software engineer in New York. At Bloomberg I build models that detect trader abuse such as
+        insider trading, excessive gifting and collusion.
+      </p>
+      <p class="hero-note">
+        Outside work I run and <a class="ilink" href={withBase('/film/')}>shoot film</a>.
+      </p>
+      <ul class="contact">
+        <li>
+          <a href={`mailto:${site.email}`}>{site.email}</a>
+        </li>
+        <li>
+          <a href={site.github} target="_blank" rel="noopener noreferrer"
+            >GitHub<span aria-hidden="true">&nbsp;↗</span><span class="sr-only"
+              >{' '}(opens in a new tab)</span
+            ></a
+          >
+        </li>
+        <li>
+          <a href={site.linkedin} target="_blank" rel="noopener noreferrer"
+            >LinkedIn<span aria-hidden="true">&nbsp;↗</span><span class="sr-only"
+              >{' '}(opens in a new tab)</span
+            ></a
+          >
+        </li>
+      </ul>
+    </section>
 
-        <nav class="routes" aria-label="Pages">
-          {
-            routes.map(({ label, href }) => (
-              <a href={href}>
-                {label} <span class="arr" aria-hidden="true">&rarr;</span>
-              </a>
-            ))
-          }
-        </nav>
-      </div>
+    <section id="work" class="sec" aria-labelledby="work-h">
+      <span class="fn" aria-hidden="true">01</span>
+      <h2 id="work-h">Work</h2>
 
-      <div class="side-bottom">
-        <SocialLinks />
-        <p class="mono-meta loc">{site.location}</p>
-      </div>
-    </header>
-
-    <main id="main">
-      <section id="about" aria-labelledby="about-title">
-        <h2 class="overline" id="about-title">About</h2>
-        <p>
-          I’m a software engineer at <a
-            class="ilink"
-            href="https://www.bloomberg.com/company/"
-            target="_blank"
-            rel="noopener noreferrer">Bloomberg</a
-          >, where I work on AI surveillance, building models that detect trader abuse such as
-          insider trading, excessive gifting, and collusion.
-        </p>
-        <p>
-          I spent my first few years at Bloomberg on a core C++ product that provided
-          derivatives-pricing snapshots to trading and risk teams, internal and external.
-        </p>
-        <p>
-          Away from the terminal I enjoy running and photography. Some of what I shoot ends up
-          on the <a class="ilink" href={withBase('/film/')}>film</a> page.
-        </p>
-      </section>
-
-      <section id="experience" aria-labelledby="experience-title">
-        <h2 class="overline" id="experience-title">Experience</h2>
-        <ol class="cards">
-          {
-            experience.map((job) => (
-              <li class:list={['card', { linked: Boolean(job.url) }]}>
-                <p class="meta mono-meta">{job.meta}</p>
-                <div>
+      <ul class="rows">
+        {
+          workProjects.map((project) => (
+            <li class="row">
+              <span class="when">{project.year}</span>
+              <div class="row-body">
+                <div class="row-head">
                   <h3>
-                    {job.url ? (
-                      <a class="card-title-link" href={job.url} target="_blank" rel="noopener noreferrer">
-                        {job.title} · {job.org}<span class="ext" aria-hidden="true">&#8599;</span>
-                        <span class="sr-only">(opens {job.org} in a new tab)</span>
-                      </a>
-                    ) : (
-                      <span>
-                        {job.title} · {job.org}
-                      </span>
-                    )}
+                    <a class="row-title" href={withBase(`/projects/${project.slug}/`)}>
+                      {project.name}<span aria-hidden="true">&nbsp;→</span>
+                    </a>
                   </h3>
-                  <p class="card-desc">{job.description}</p>
-                  <Tags tags={job.tags} />
+                  {project.links.length > 0 && (
+                    <ul class="row-links">
+                      {project.links.map((link) => (
+                        <li>
+                          <a href={link.href} target="_blank" rel="noopener noreferrer">
+                            {link.label}<span aria-hidden="true">&nbsp;↗</span><span class="sr-only">
+                              {' '}
+                              (opens in a new tab)</span
+                            >
+                          </a>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </div>
+                <p class="row-summary">{project.summary}</p>
+                <p class="stack">{project.stack.join(' · ')}</p>
+              </div>
+            </li>
+          ))
+        }
+      </ul>
+
+      {
+        courseworkSchools.map(({ school, items }) => (
+          <>
+            <h3 class="group-label">{school ? `Coursework, ${school}` : 'Coursework'}</h3>
+            <ul class="rows group-rows">
+              {items.map((item) => (
+                <li class="row">
+                  <span class="when">{item.year}</span>
+                  <div class="row-body">
+                    {item.links.length > 0 ? (
+                      <div class="row-head">
+                        <h4>{item.name}</h4>
+                        <ul class="row-links">
+                          {item.links.map((link) => (
+                            <li>
+                              <a href={link.href} target="_blank" rel="noopener noreferrer">
+                                {link.label}<span aria-hidden="true">&nbsp;↗</span><span class="sr-only">
+                                  {' '}
+                                  (opens in a new tab)</span
+                                >
+                              </a>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    ) : (
+                      <h4>{item.name}</h4>
+                    )}
+                    <p class="row-summary">{item.summary}</p>
+                    <p class="stack">{item.stack.join(' · ')}</p>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </>
+        ))
+      }
+
+      <details class="archive">
+        <summary>
+          Older projects, {archiveEarliest} to {archiveLatest} ({archive.length})
+        </summary>
+        <ul class="rows archive-rows">
+          {
+            archive.map((item) => (
+              <li class="row">
+                <span class="when">{item.year}</span>
+                <div class="row-body">
+                  <a class="archive-name" href={item.href} target="_blank" rel="noopener noreferrer">
+                    {item.name}<span aria-hidden="true">&nbsp;↗</span><span class="sr-only">
+                      {' '}
+                      (opens in a new tab)</span
+                    >
+                  </a>
+                  <p class="row-summary">{item.summary}</p>
                 </div>
               </li>
             ))
           }
-          <li class="card linked">
-            <p class="meta mono-meta">{education.meta}</p>
-            <div>
-              <h3>
-                <a class="card-title-link" href={education.url} target="_blank" rel="noopener noreferrer">
-                  {education.title} · {education.org}<span class="ext" aria-hidden="true">&#8599;</span>
-                  <span class="sr-only">(opens {education.org} in a new tab)</span>
-                </a>
-              </h3>
-              <p class="card-desc">{education.description}</p>
-            </div>
-          </li>
-        </ol>
-      </section>
+        </ul>
+      </details>
+    </section>
 
-      <section id="projects" aria-labelledby="projects-title">
-        <h2 class="overline" id="projects-title">Projects</h2>
-        <ol class="cards">
-          {
-            projects.map((project) => (
-              <li class:list={['card', { linked: Boolean(project.writeup ?? project.url) }]}>
-                <ProjectThumb kind={project.thumb} />
-                <div>
-                  <h3>
-                    {project.writeup ? (
-                      <a class="card-title-link" href={withBase(project.writeup)}>
-                        {project.title}<span class="ext ext-in" aria-hidden="true">&rarr;</span>
-                        <span class="sr-only">(read the write-up)</span>
-                      </a>
-                    ) : project.url ? (
-                      <a class="card-title-link" href={project.url} target="_blank" rel="noopener noreferrer">
-                        {project.title}<span class="ext" aria-hidden="true">&#8599;</span>
-                        <span class="sr-only">(opens GitHub repository in a new tab)</span>
-                      </a>
-                    ) : (
-                      <span>{project.title}</span>
-                    )}
-                  </h3>
-                  <p class="card-desc">{project.description}</p>
-                  <Tags tags={project.tags} />
-                </div>
-              </li>
-            ))
-          }
-        </ol>
-      </section>
+    <section id="experience" class="sec" aria-labelledby="experience-h">
+      <span class="fn" aria-hidden="true">02</span>
+      <h2 id="experience-h">Experience</h2>
 
-      <Footer />
-    </main>
-  </div>
+      <ul class="rows">
+        {
+          experience.map((job) => (
+            <li class="row">
+              <span class="when">{job.when}</span>
+              <div class="row-body">
+                <h3>
+                  <a class="row-title" href={job.url} target="_blank" rel="noopener noreferrer">
+                    {job.org}<span aria-hidden="true">&nbsp;↗</span><span class="sr-only">
+                      {' '}
+                      (opens in a new tab)</span
+                    >
+                  </a>
+                </h3>
+                <p class="role">{job.role}</p>
+                {job.paragraphs.map((paragraph) => (
+                  <p class="row-summary">{paragraph}</p>
+                ))}
+                {job.stack && <p class="stack">{job.stack.join(' · ')}</p>}
+              </div>
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+
+    <section id="film" class="sec" aria-labelledby="film-h">
+      <span class="fn" aria-hidden="true">03</span>
+      <h2 id="film-h">Film</h2>
+      <p class="film-intro">A roll from Mount Rainier, summer 2025.</p>
+
+      <ul class="sheet">
+        {
+          sheetPhotos.map((photo) => (
+            <li>
+              <img
+                src={photo.thumb.src}
+                srcset={photo.thumb.srcSet.attribute}
+                sizes="(max-width: 599px) 46vw, 170px"
+                width={photo.thumb.attributes.width}
+                height={photo.thumb.attributes.height}
+                alt={photo.label}
+                loading="lazy"
+                decoding="async"
+              />
+              <span class="frame-no" aria-hidden="true">
+                {frameNo(photo.index)}
+              </span>
+            </li>
+          ))
+        }
+      </ul>
+
+      <p class="film-more">
+        <a class="ilink" href={withBase('/film/')}>
+          All {photos.length} frames<span aria-hidden="true">&nbsp;→</span>
+        </a>
+      </p>
+    </section>
+  </main>
+
+  <Footer />
 </Base>
 
-<script>
-  // Scroll-spy: highlight the sidebar anchor of the section in view.
-  const anchors = [...document.querySelectorAll<HTMLAnchorElement>('[data-anchor]')];
-  const sections = anchors
-    .map((a) => document.getElementById(a.dataset.anchor!))
-    .filter((s): s is HTMLElement => s !== null);
-
-  const setActive = (id: string) => {
-    for (const a of anchors) {
-      const on = a.dataset.anchor === id;
-      a.classList.toggle('active', on);
-      if (on) a.setAttribute('aria-current', 'location');
-      else a.removeAttribute('aria-current');
-    }
-  };
-
-  const observer = new IntersectionObserver(
-    (entries) => {
-      for (const entry of entries) {
-        if (entry.isIntersecting) setActive(entry.target.id);
-      }
-    },
-    { rootMargin: '-30% 0px -60% 0px' }
-  );
-
-  for (const section of sections) observer.observe(section);
-</script>
-
 <style>
-  .frame {
-    max-width: 1240px;
-    margin: 0 auto;
-    padding: 5.5rem 3.5rem;
-    display: grid;
-    grid-template-columns: minmax(320px, 5fr) 7fr;
-    gap: 6rem;
+  /* ------------------------------------------------------------------ hero */
+  .hero {
+    padding-top: 3.5rem;
   }
 
-  /* ------------------------------------------------------------- sidebar */
-  .side {
-    position: sticky;
-    top: 5.5rem;
-    align-self: start;
-    height: calc(100vh - 11rem);
-    min-height: 480px;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-  }
-
-  .name {
+  .hero h1 {
     font-family: var(--display);
-    font-size: var(--text-name);
-    font-weight: 640;
-    letter-spacing: -0.035em;
-    line-height: 1.05;
-  }
-
-  .role {
-    margin-top: 0.85rem;
-    font-family: var(--display);
-    font-size: 1rem;
-    font-weight: 520;
-  }
-
-  .tagline {
-    margin-top: 0.6rem;
-    max-width: 34ch;
-    color: var(--muted);
-    font-size: 0.9375rem;
-  }
-
-  .anchors {
-    margin-top: 3.5rem;
-    display: flex;
-    flex-direction: column;
-    gap: 0.875rem;
-  }
-
-  .anchors a {
-    display: flex;
-    align-items: center;
-    gap: 0.75rem;
-    font-family: var(--mono);
-    font-size: var(--text-meta);
-    letter-spacing: 0.16em;
-    text-transform: uppercase;
-    color: var(--faint);
-    transition: color 0.18s var(--ease);
-  }
-
-  .anchors .ind {
-    height: 1px;
-    width: 20px;
-    background: var(--faint);
-    transition:
-      width 0.18s var(--ease),
-      background 0.18s var(--ease);
-  }
-
-  .anchors a:hover,
-  .anchors a.active {
+    font-size: clamp(2.25rem, 1.8rem + 2vw, 2.75rem);
+    font-weight: 600;
+    letter-spacing: -0.03em;
+    line-height: 1.08;
     color: var(--ink);
   }
 
-  .anchors a:hover .ind,
-  .anchors a.active .ind {
-    width: 44px;
-    background: var(--ink);
+  .lede {
+    margin-top: 1.25rem;
+    font-size: 1.125rem;
+    line-height: 1.55;
+    color: var(--ink);
+    max-width: 58ch;
   }
 
-  .routes {
-    margin-top: 1.75rem;
-    padding-top: 1.5rem;
-    border-top: 1px solid var(--border);
-    display: flex;
-    flex-direction: column;
-    gap: 0.75rem;
-    max-width: 220px;
-  }
-
-  .routes a {
-    font-family: var(--mono);
-    font-size: var(--text-meta);
-    letter-spacing: 0.16em;
-    text-transform: uppercase;
-    color: var(--faint);
-    padding: 13px 8px;
-    margin: -13px -8px;
-    align-self: flex-start;
-    transition: color 0.18s var(--ease);
-  }
-
-  .routes a:hover {
-    color: var(--accent);
-  }
-
-  .routes .arr {
-    margin-left: 2px;
-  }
-
-  .side-bottom {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 1rem;
-  }
-
-  /* ---------------------------------------------------------------- main */
-  main {
-    display: flex;
-    flex-direction: column;
-    gap: 5.5rem;
-    min-width: 0;
-  }
-
-  section .overline {
-    margin-bottom: 2rem;
-  }
-
-  #about p {
-    max-width: 62ch;
+  .hero-note {
+    margin-top: 0.9rem;
     color: var(--body);
   }
 
-  #about p + p {
-    margin-top: 1rem;
+  .contact {
+    margin-top: 1.25rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.25rem 0;
+    font-size: 0.875rem;
+    color: var(--muted);
   }
 
-  /* ---------------------------------------------------------- responsive */
-  @media (max-width: 1023px) {
-    .frame {
-      grid-template-columns: 1fr;
-      gap: 3.5rem;
-      padding: 3.5rem 2.25rem 4rem;
-    }
+  .contact li {
+    display: inline-flex;
+    align-items: baseline;
+  }
 
-    .side {
-      position: static;
-      height: auto;
-      min-height: 0;
-      display: block;
-    }
+  .contact li + li::before {
+    content: '·' / '';
+    margin-inline: 0.65rem;
+    color: var(--faint);
+  }
 
-    .anchors {
-      display: none;
-    }
+  .contact a {
+    display: inline-flex;
+    align-items: center;
+    min-width: 24px;
+    min-height: 24px;
+    text-decoration: underline;
+    text-decoration-color: var(--border-strong);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.2em;
+    transition:
+      color 0.15s var(--ease),
+      text-decoration-color 0.15s var(--ease);
+  }
 
-    .routes {
-      margin-top: 1.6rem;
-      padding-top: 1.4rem;
-      flex-direction: row;
-      gap: 1.75rem;
-      max-width: none;
-    }
+  .contact a:hover,
+  .contact a:focus-visible {
+    color: var(--ink);
+    text-decoration-color: var(--accent);
+  }
 
-    .side-bottom {
-      margin-top: 1.6rem;
-      justify-content: flex-start;
-      gap: 1.5rem;
-    }
+  /* ------------------------------------------------------------------ rows */
+  .row-body {
+    min-width: 0;
+  }
 
-    main {
-      gap: 4rem;
+  .row-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.25rem 1rem;
+  }
+
+  .row-body h3,
+  .row-body h4 {
+    font-family: var(--sans);
+    font-size: 1.0625rem;
+    font-weight: 600;
+    line-height: 1.45;
+    color: var(--ink);
+  }
+
+  .row-title {
+    display: inline;
+    padding-block: 2px;
+    text-decoration: underline;
+    text-decoration-color: transparent;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.2em;
+    transition: text-decoration-color 0.15s var(--ease);
+  }
+
+  .row-title:hover,
+  .row-title:focus-visible {
+    text-decoration-color: var(--accent);
+  }
+
+  .row-links {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.25rem 0.9rem;
+    font-size: 0.8125rem;
+    color: var(--muted);
+  }
+
+  .row-links a {
+    display: inline-flex;
+    align-items: center;
+    min-width: 24px;
+    min-height: 24px;
+    text-decoration: underline;
+    text-decoration-color: transparent;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.2em;
+    transition:
+      color 0.15s var(--ease),
+      text-decoration-color 0.15s var(--ease);
+  }
+
+  .row-links a:hover,
+  .row-links a:focus-visible {
+    color: var(--ink);
+    text-decoration-color: var(--accent);
+  }
+
+  .role {
+    margin-top: 0.15rem;
+    font-size: 0.875rem;
+    color: var(--muted);
+  }
+
+  .row-summary {
+    margin-top: 0.45rem;
+    color: var(--body);
+  }
+
+  .row-summary + .row-summary {
+    margin-top: 0.5rem;
+  }
+
+  .row-body .stack {
+    margin-top: 0.55rem;
+  }
+
+  /* ------------------------------------------------------------ coursework */
+  .group-label {
+    margin-top: 2.75rem;
+    font-family: var(--sans);
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--muted);
+  }
+
+  .group-rows {
+    margin-top: 1.25rem;
+  }
+
+  /* --------------------------------------------------------------- archive */
+  .archive {
+    margin-top: 2.25rem;
+  }
+
+  .archive summary {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    min-width: 24px;
+    min-height: 28px;
+    list-style: none;
+    cursor: pointer;
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--muted);
+    transition: color 0.15s var(--ease);
+  }
+
+  .archive summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .archive summary::marker {
+    content: '';
+  }
+
+  .archive summary::before {
+    content: '';
+    display: inline-block;
+    flex-shrink: 0;
+    width: 0.5em;
+    height: 0.5em;
+    background: var(--accent);
+    clip-path: polygon(0 0, 100% 50%, 0 100%);
+    transition: transform 0.15s var(--ease);
+  }
+
+  .archive[open] > summary::before {
+    transform: rotate(90deg);
+  }
+
+  .archive summary:hover,
+  .archive summary:focus-visible {
+    color: var(--ink);
+  }
+
+  .archive-rows {
+    margin-top: 1.35rem;
+  }
+
+  .archive-name {
+    display: inline-block;
+    max-width: 100%;
+    overflow-wrap: break-word;
+    padding-block: 2px;
+    font-family: var(--mono);
+    font-size: 0.875rem;
+    font-weight: 500;
+    line-height: 1.5;
+    color: var(--ink);
+    text-decoration: underline;
+    text-decoration-color: transparent;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.2em;
+    transition: text-decoration-color 0.15s var(--ease);
+  }
+
+  .archive-name:hover,
+  .archive-name:focus-visible {
+    text-decoration-color: var(--accent);
+  }
+
+  /* ------------------------------------------------------------------ film */
+  .film-intro {
+    margin-top: 1.25rem;
+    color: var(--body);
+  }
+
+  .sheet {
+    margin-top: 1.25rem;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.5rem;
+    padding: 0.5rem;
+    background: linear-gradient(var(--film-base-top), var(--film-base-bottom));
+    border-radius: 2px;
+  }
+
+  @media (max-width: 599px) {
+    .sheet {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
     }
   }
 
-  @media (max-width: 640px) {
-    .frame {
-      padding: 2.5rem 1.4rem 3rem;
+  .sheet li {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    min-width: 0;
+  }
+
+  .sheet img {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 3 / 2;
+    object-fit: cover;
+  }
+
+  .frame-no {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3em;
+    font-family: var(--mono);
+    font-size: 0.625rem;
+    line-height: 1;
+    letter-spacing: 0.18em;
+    font-variant-numeric: tabular-nums;
+    color: var(--accent);
+  }
+
+  .frame-no::before {
+    content: '';
+    display: inline-block;
+    width: 0.5em;
+    height: 0.5em;
+    background: currentColor;
+    clip-path: polygon(0 0, 100% 50%, 0 100%);
+  }
+
+  .film-more {
+    margin-top: 1.15rem;
+  }
+
+  .film-more a {
+    display: inline-flex;
+    align-items: center;
+    min-width: 24px;
+    min-height: 24px;
+  }
+
+  @media (max-width: 480px) {
+    .hero {
+      padding-top: 2.5rem;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .archive summary::before {
+      transition: none;
     }
   }
 </style>

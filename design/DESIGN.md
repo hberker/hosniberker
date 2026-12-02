@@ -2,6 +2,8 @@
 
 ## Brief
 
+> *Historical note: kept for context; the two-column sidebar layout and light leerob palette below were superseded by v2–v4.*
+
 Blend two references without cloning either:
 
 - **Layout** from [brittanychiang.com](https://brittanychiang.com) — a fixed
@@ -33,6 +35,8 @@ after `npm install` (they load fonts from `node_modules`):
 
 ## The shipped system
 
+> *Historical note: describes the initial v1 light-mode system, superseded by v2–v4.*
+
 - **Palette** — pure white ground with a Tailwind-gray text scale
   (`#111827` ink, `#6b7280` faint) and a single blue accent (`#2563eb`),
   used only where it carries meaning: links, active nav indicator, focus
@@ -63,6 +67,8 @@ four pages, responsive from 390px up.
 
 ## v2 — dark, borderless (July 2026)
 
+> *Historical note: superseded by v4 on accent colour (`#cf9254` replaces `#60a5fa`), body tracking, and entry hover washes/stretched links.*
+
 After living with the shipped light version, the direction changed on
 explicit feedback: the bordered white cards read as "clunky boxes," and a
 dark ground was what was wanted all along — specifically leerob.com's dark
@@ -92,6 +98,8 @@ Everything else — fonts, metric-adjusted fallbacks, layout grid,
 scroll-spy, lightbox — carries over unchanged.
 
 ## v3 — write-ups, the light table, and a footer (July 2026)
+
+> *Historical note: tag chips, the old colophon footer, and auto-playing the light table on open were replaced in v4.*
 
 Three additions, no theme changes:
 
@@ -128,3 +136,31 @@ headings only — the "monospace-esque" texture wanted from the font
 explorations, chosen over full-mono options; body stays Inter, metadata
 stays Geist Mono. Metric-adjusted Arial fallback (size-adjust 107%,
 measured) keeps CLS at zero. OG card regenerated to match.
+
+## v4 (December 2026)
+
+The sidebar, hover washes, stretched links, tag chips, and blue accent were removed in favour of a single-column layout (`max-width: 46rem`, `TopNav` + `<main class="page">` + `Footer`, with `/film/` keeping its wider `1140px` frame via the `wide` prop) and an amber accent borrowed from the film edge print.
+
+- **Tokens and type roles** (`src/styles/global.css`):
+  - Palette: `--bg: #09090b`, `--surface: #18181b`, `--ink: #e4e4e7`, `--body` / `--muted: #a1a1aa`, `--faint: #82828c`, hairline `--border` (`rgba(161, 161, 170, 0.14)`) and `--border-strong` (`rgba(161, 161, 170, 0.32)`), and `--accent: #cf9254` (7.5:1 on `#09090b`), replacing `#60a5fa` across CSS, `public/favicon.svg`, and `scripts/generate-og.mjs`. `::selection` uses `rgba(207, 146, 84, 0.28)`.
+  - Film base: `--film-base-top: #241710` and `--film-base-bottom: #1c120c`, shared by `/film/`, the home contact sheet, and the 404 blank frame.
+  - Type: Space Grotesk (`--display`) for `h1`, section `h2`s, and the site name in `TopNav`; Inter (`--sans`, body `letter-spacing: -0.011em`) for body text, `h3`, `h4`, and nav items; Geist Mono (`--mono`) for `.when`, `.stack`, `.mono-meta`, frame numbers, and edge print. Only the footer and film-strip edge print apply `text-transform: uppercase`. Every link and button has a visible `:focus-visible` outline (`2px solid var(--accent)`, offset `3px`).
+- **`▸NN` numbering:**
+  - Because none of the three shipped font subsets contain `U+25B8`, every newly added `▸` is drawn in CSS (`0.5em` inline-block with `clip-path: polygon(0 0, 100% 50%, 0 100%)` and `background: currentColor`).
+  - Home sections (`#work`, `#experience`, `#film`) and write-up body `h2`s open with a `1px` `--border` hairline and a right-aligned amber edge-print number (`.fn`, Geist Mono `0.625rem`, `letter-spacing: 0.18em`, `tabular-nums`) sitting on the hairline rather than inline before the heading. Home sections use `aria-hidden="true"` spans; write-up `h2`s use CSS `counter(h, decimal-leading-zero)` in generated content with empty alt text (`content: ... / ''`) so screen readers skip the numbers.
+  - The home contact sheet uses `.frame-no` (`▸01`–`▸04`), the archive `<details>` summary rotates its amber CSS triangle `90deg` when open (disabled under `prefers-reduced-motion`), and `404.astro` renders one cut undeveloped frame (`aria-hidden="true"`, `max-width: 18rem`) with the film-base gradient, top and bottom masked sprocket holes copied from `/film/`, an empty `3 / 2` undeveloped frame window, and a CSS-triangle `▸404` frame number below it. (`/film/` keeps its existing text glyphs inside the negative strips.)
+- **Row grammar:**
+  - Work (projects, coursework, and the `<details>` archive rows) and Experience share a two-column grid (`6.5rem minmax(0, 1fr)`, `1.25rem` column gap, `1.75rem` row gap) with `.when` in Geist Mono `0.75rem` `--faint` (`tabular-nums`). At `<=600px` it collapses to one column with `.when` above the title, hiding `.when:empty` (used on coursework with unknown years).
+  - Coursework is grouped by school, Stanford first, and a coursework row can carry links like a Work row; the CS230 row links its report PDF from `/reports/`.
+  - No pills, thumbnails, hover washes, card boxes, or stretched links. Links underline in amber on hover/focus; prose links (`.ilink`) keep a persistent `1px` amber underline.
+- **Write-up figures:** A transparent line drawing sits on a light `#f4f4f5` card (`0.75rem` padding inside the `1px` `--border` and `10px` radius), so its black strokes show on the dark theme, and keeps the card under forced colors (`forced-color-adjust: none`).
+- **Edge-print footer (`src/components/Footer.astro`):**
+  - Replaces the old colophon on every page with one uppercase Geist Mono `0.625rem` amber line (`Hosni Berker · New York · Built YYYY-MM-DD · <sha> · Source ↗`) under a `1px` hairline.
+  - Date (UTC `<time>`) and 7-character git SHA (or `GITHUB_SHA` fallback, omitted if unavailable) come from `src/lib/build.ts`. Separators are `aria-hidden="true"`, and each item wraps with its leading separator in a `white-space: nowrap` span so lines never break inside an item or strand a separator.
+- **Contact sheet and `/film/`:**
+  - `src/lib/photos.ts` centralizes photo loading (`[280, 420, 560]` WebP thumbnails and `1600`px WebP full images). Home `#film` displays the first four developed frames in `<ul class="sheet">` on the film-base gradient (`0.5rem` padding/gaps, `2px` radius, 4 across at `>=600px`, 2×2 below) with `▸01`–`▸04` underneath and an `"All N frames →"` link.
+  - `/film/` wraps each `.shot` as `<a href={full.src}>` (only plain primary clicks open the light table; middle-click/new-tab and no-JS open the full image) and opens the light table paused.
+- **OG card (`scripts/generate-og.mjs`):** Renders a `1200×630` `#09090b` card with the name/role block left-aligned at `96px` and vertically centered above a `120px` bottom film-edge band (`#241710` to `#1c120c`, 20 masked sprocket holes, and amber `▸ HBERKER.GITHUB.IO/HOSNIBERKER` edge print).
+- **Voice rules:**
+  - Copy is plain and specific, avoiding generic portfolio clichés, empty superlatives, aphorisms, rule-of-three flourishes, "not just X" phrasing, bold list lead-ins (`<li><strong>`), and em dashes (`U+2014`) in rendered HTML and the OG card.
+  - Headings use sentence case (proper nouns excepted), each page uses at most one colon-led definition, alt text/aria-labels/captions describe only what is shown or what the control does, and unknown facts (such as coursework years) are omitted rather than guessed.

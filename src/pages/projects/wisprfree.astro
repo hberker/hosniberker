@@ -1,69 +1,137 @@
 ---
 import Writeup from '../../layouts/Writeup.astro';
-
-const links = [{ label: 'GitHub', href: 'https://github.com/hberker/WisprFree' }];
 ---
 
-<Writeup
-  title="WisprFree"
-  description="A privacy-first voice-dictation tool that runs entirely offline: Whisper transcription cleaned up by a local LLM, with a personal dictionary, per-app tone profiles, and fine-tuning on your own corrections."
-  meta="Personal project · In active development"
-  tags={['Python', 'Whisper', 'Local LLMs', 'Electron', 'FastAPI']}
-  links={links}
->
+<Writeup slug="wisprfree">
   <p>
-    Every good dictation tool I tried wanted my audio in someone else's cloud. WisprFree is my
-    answer: press a hotkey anywhere in the OS, talk, and clean text appears at your cursor,
-    with nothing ever leaving the machine. No accounts, no telemetry, and the API daemon binds to
-    localhost only.
+    Every good dictation tool I tried wanted my audio in someone else’s cloud. WisprFree runs on my
+    own machine. I press Ctrl+Space, talk, press it again, and the cleaned-up text lands in
+    whatever app is in front.
   </p>
 
-  <h2>Two-stage pipeline</h2>
+  <h2>How it works</h2>
+
+  <figure class="pipeline-fig">
+    <ol class="pipeline">
+      <li><span class="step">Hotkey</span><span class="what">Ctrl+Space from any app</span></li>
+      <li><span class="step">Listen</span><span class="what">Mic audio, trimmed by voice activity detection</span></li>
+      <li><span class="step">Transcribe</span><span class="what">faster-whisper or whisper.cpp, primed with the personal dictionary</span></li>
+      <li><span class="step">Clean up</span><span class="what">A local model in Ollama tidies the text for the app in front</span></li>
+      <li><span class="step">Type</span><span class="what">Typed with native key events (CGEvent, SendInput, xdotool or wtype)</span></li>
+    </ol>
+    <figcaption>If Ollama is unreachable or cleanup is turned off, the raw transcript is typed instead.</figcaption>
+  </figure>
+
   <p>
-    Raw speech-to-text output is rarely what you meant to write. WisprFree splits the problem in
-    two:
+    Speech-to-text output is rarely what you meant to write, so there are two stages. Whisper gets
+    the words down, seeded with a personal dictionary so names and acronyms come out right. Then a
+    local LLM removes filler, fixes grammar, resolves self-corrections like “send it Tuesday, no,
+    Wednesday”, formats lists and applies spoken commands.
   </p>
-  <ul>
-    <li>
-      <strong>Transcribe.</strong> Whisper (via faster-whisper or whisper.cpp) converts audio to
-      text, seeded with a personal dictionary so names, jargon, and acronyms come out right the
-      first time.
-    </li>
-    <li>
-      <strong>Refine.</strong> A local LLM served by Ollama strips filler words, fixes grammar,
-      resolves mid-sentence self-corrections ("send it Tuesday, no, Wednesday"), and adapts tone to
-      the app you're dictating into.
-    </li>
-  </ul>
 
-  <h2>The parts I'm proud of</h2>
-  <ul>
-    <li>
-      <strong>Personal dictionary</strong>: a SQLite store of your vocabulary that biases both
-      stages. When the same correction keeps happening, WisprFree notices and suggests adding the
-      term.
-    </li>
-    <li>
-      <strong>Context awareness</strong>: it detects the active application (AppKit on macOS, Win32
-      on Windows, X11/Hyprland/Sway on Linux) and switches between casual, formal, and technical
-      tone profiles accordingly. Slack-you and email-you are different people.
-    </li>
-    <li>
-      <strong>It learns your voice</strong>: corrections are logged locally and can be used to
-      LoRA-fine-tune both stages: the cleanup model from your correction history, and Whisper itself
-      from recordings of you reading phonetically balanced sentences, with a held-out set to report
-      the actual word-error-rate improvement.
-    </li>
-    <li>
-      <strong>OS-native text injection</strong>: CGEvent on macOS, SendInput on Windows,
-      xdotool/wtype on Linux, so it works in any app, not just a browser extension's sandbox.
-    </li>
-  </ul>
-
+  <h2>Dictionary and tone</h2>
   <p>
-    The system runs as a Python daemon (FastAPI) with an Electron menu-bar app on top for settings,
-    dictionary editing, tone profiles, and correction history. Voice activity detection trims
-    silence before transcription; dictation audio lives only in memory unless you're intentionally
-    recording training data.
+    The dictionary is a SQLite table of names, jargon and acronyms. It feeds both stages: Whisper’s
+    initial prompt and the cleanup model’s system prompt. When I keep correcting the same word, the
+    app suggests adding it.
+  </p>
+  <p>
+    It also checks which app is in front (AppKit on macOS, Win32 on Windows, X11, Hyprland or Sway
+    on Linux) and picks a casual, formal or technical tone profile, so a Slack message comes out
+    more casual than an email.
+  </p>
+
+  <h2>Training on my corrections</h2>
+  <p>
+    Every correction I make is logged locally as a pair: what it typed and what I changed it to. A
+    LoRA fine-tune turns that history into a cleanup model tuned to how I write. I can start a run
+    by hand, or schedule one weekly or every N corrections.
+  </p>
+  <p>
+    Whisper can be tuned too. I read phonetically balanced sentences aloud, the trainer holds out
+    about 10% of the recordings, fine-tunes the checkpoint with LoRA and reports word error rate
+    before and after. The result is converted to CTranslate2 so faster-whisper can load it.
+  </p>
+
+  <h2>The app around it</h2>
+  <p>
+    A Python daemon (FastAPI) handles the hotkey and serves its API on 127.0.0.1:8765 only. An
+    Electron menu-bar app sits on top for settings, the dictionary, tone profiles and correction
+    history. Audio stays in memory unless I’m recording training data on purpose. The latency target
+    is 1 to 1.5 seconds end to end on an M-series Mac or a mid-range GPU.
   </p>
 </Writeup>
+
+<style>
+  .pipeline-fig {
+    container-type: inline-size;
+  }
+
+  .pipeline-fig figcaption {
+    margin-top: 1.1rem;
+  }
+
+  .pipeline {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.5rem;
+  }
+
+  .pipeline li {
+    position: relative;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+    padding-top: 0.65rem;
+    border-top: 2px solid var(--accent);
+  }
+
+  .pipeline li + li {
+    margin-top: 1.25rem;
+  }
+
+  .pipeline li + li::before {
+    content: '↓' / '';
+    position: absolute;
+    top: -1.3rem;
+    left: 0;
+    font-family: var(--mono);
+    font-size: 0.75rem;
+    line-height: 1;
+    color: var(--accent);
+  }
+
+  .step {
+    font-family: var(--mono);
+    font-size: 0.75rem;
+    line-height: 1.3;
+    color: var(--accent);
+  }
+
+  .what {
+    font-family: var(--sans);
+    font-size: 0.8125rem;
+    line-height: 1.45;
+    color: var(--muted);
+  }
+
+  @container (min-width: 40rem) {
+    .pipeline {
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 1.35rem;
+      align-items: start;
+    }
+
+    .pipeline li + li {
+      margin-top: 0;
+    }
+
+    .pipeline li + li::before {
+      content: '→' / '';
+      top: 0.65rem;
+      left: calc(-0.675rem - 0.35em);
+      line-height: 1.3;
+    }
+  }
+</style>

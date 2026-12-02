@@ -1,34 +1,112 @@
 ---
 import { site } from '../data/site';
+import { build } from '../lib/build';
+
+interface Props {
+  wide?: boolean;
+}
+
+const { wide = false } = Astro.props;
 ---
 
-<footer class="colophon">
-  <p class="mono-meta">
-    Designed &amp; built by {site.name} · Astro + GitHub Pages
-    · <a href="https://github.com/hberker/hosniberker" target="_blank" rel="noopener noreferrer"
-      >Source <span aria-hidden="true">&#8599;</span></a
-    >
-  </p>
+<footer class:list={['edge-print', { wide }]}>
+  <div class="edge-rule">
+    <div class="edge-clip dot-clip">
+      <p class="edge-line dot-list">
+        <span class="edge-item dot-item">{site.name}</span><span class="edge-item dot-item"
+          >{' '}<span class="sep" aria-hidden="true">·</span>{' '}{site.location}</span
+        ><span class="edge-item dot-item"
+          >{' '}<span class="sep" aria-hidden="true">·</span>{' '}Built <time datetime={build.date}
+            >{build.date}</time
+          ></span
+        >{
+          build.sha && (
+            <span class="edge-item dot-item">
+              {' '}
+              <span class="sep" aria-hidden="true">·</span>{' '}
+              <a href={`https://github.com/hberker/hosniberker/commit/${build.sha}`}>{build.sha}</a>
+            </span>
+          )
+        }<span class="edge-item dot-item"
+          >{' '}<span class="sep" aria-hidden="true">·</span>{' '}<a
+            href="https://github.com/hberker/hosniberker"
+            target="_blank"
+            rel="noopener noreferrer"
+            >Source<span aria-hidden="true">&nbsp;↗</span><span class="sr-only"
+              >{' '}(opens in a new tab)</span
+            ></a
+          ></span
+        >
+      </p>
+    </div>
+  </div>
 </footer>
 
 <style>
-  .colophon {
-    padding-top: 0.5rem;
+  .edge-print {
+    max-width: 46rem;
+    margin-inline: auto;
+    padding: 3.5rem 1.5rem 4rem;
   }
 
-  .colophon .mono-meta {
-    text-transform: none;
-    letter-spacing: 0.04em;
+  .edge-print.wide {
+    max-width: 1140px;
+    padding-inline: 3.5rem;
   }
 
-  .colophon a {
-    color: var(--faint);
-    padding: 10px 4px;
-    margin: -10px -4px;
-    transition: color 0.15s var(--ease);
+  .edge-rule {
+    border-top: 1px solid var(--border);
+    padding-top: 1.75rem;
   }
 
-  .colophon a:hover {
+  .edge-clip {
+    margin-inline: -6px;
+    padding-inline: 6px;
+  }
+
+  .edge-line {
+    align-items: baseline;
+    font-family: var(--mono);
+    font-size: 0.625rem;
+    line-height: max(26px, 2.4em);
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
     color: var(--accent);
+  }
+
+  .edge-item {
+    white-space: nowrap;
+  }
+
+  .edge-line a {
+    display: inline-flex;
+    align-items: center;
+    min-width: 24px;
+    min-height: 24px;
+    text-decoration: underline;
+    text-decoration-color: var(--border-strong);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.25em;
+    transition:
+      color 0.15s var(--ease),
+      text-decoration-color 0.15s var(--ease);
+  }
+
+  .edge-line a:hover,
+  .edge-line a:focus-visible {
+    color: var(--ink);
+    text-decoration-color: var(--accent);
+  }
+
+  @media (max-width: 640px) {
+    .edge-print.wide {
+      padding-inline: 1.4rem;
+    }
+  }
+
+  @media (max-width: 480px) {
+    .edge-print:not(.wide) {
+      padding-inline: 1rem;
+    }
   }
 </style>

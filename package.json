@@ -9,7 +9,6 @@
     "build": "astro build",
     "preview": "astro preview",
     "astro": "astro",
-    "photos:placeholders": "node scripts/generate-placeholder-photos.mjs",
     "og": "node scripts/generate-og.mjs"
   },
   "dependencies": {
@@ -25,8 +24,6 @@
     "@fontsource-variable/instrument-sans": "^5.2.8",
     "@fontsource-variable/jetbrains-mono": "^5.2.8",
     "@fontsource/ibm-plex-mono": "^5.2.7",
-    "axe-core": "^4.12.1",
-    "lighthouse": "^13.4.0",
     "playwright-core": "^1.61.1"
   }
 }

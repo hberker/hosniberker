@@ -12,9 +12,3 @@ rebuild.
   caption and alt text: `03-brooklyn-bridge-fog.jpg` → “brooklyn bridge fog”.
 - Astro generates optimized WebP thumbnails and lightbox sizes at build time,
   so drop in full-resolution files (they won't be shipped at full weight).
-
-## Replacing the placeholders
-
-The `placeholder-*.jpg` files are generated color studies
-(`scripts/generate-placeholder-photos.mjs`). Delete them once real photos are
-in; nothing references them by name.
