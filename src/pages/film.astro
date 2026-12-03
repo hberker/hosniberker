@@ -557,17 +557,15 @@ const singleFrame = photos.length <= 1;
     transition: transform 0.4s var(--ease);
   }
 
-  /* undeveloped C-41 negative overlay wipes away left to right to reveal the positive */
+  /* undeveloped C-41 negative overlay fades out to reveal the positive */
   .shot img.neg {
     position: absolute;
     inset: 0;
     z-index: 1;
     height: 100%;
     filter: url(#c41);
-    /* -1px stops the anti-aliased seam */
-    clip-path: inset(-1px);
     transition:
-      clip-path var(--t) var(--develop-ease) var(--d),
+      opacity var(--t) var(--develop-ease) var(--d),
       transform 0.4s var(--ease);
   }
 
@@ -577,14 +575,14 @@ const singleFrame = photos.length <= 1;
 
   .shot:focus-visible img.neg,
   .strips[data-developed] .shot img.neg {
-    clip-path: inset(-1px -1px -1px 100%);
+    opacity: 0;
     --t: var(--develop-in);
   }
 
   /* hover develops the negative into a positive */
   @media (hover: hover) {
     .shot:hover img.neg {
-      clip-path: inset(-1px -1px -1px 100%);
+      opacity: 0;
       --t: var(--develop-in);
       --d: 0s;
     }
