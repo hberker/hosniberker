@@ -3,22 +3,11 @@ import { Image } from 'astro:assets';
 import Writeup from '../../layouts/Writeup.astro';
 import sessionShot from '../../images/guitar/session.png';
 import earShot from '../../images/guitar/ear-training.png';
-
-const links = [{ label: 'GitHub', href: 'https://github.com/hberker/guitar-app' }];
 ---
 
-<Writeup
-  title="Guitar Trainer"
-  description="A dependency-free fretboard trainer that listens through the mic: autocorrelation pitch detection accurate to ~1 cent, a Karplus-Strong synth, and six practice modes with rhythm scoring."
-  meta="Personal project · In active development"
-  tags={['JavaScript', 'Web Audio', 'DSP']}
-  links={links}
->
+<Writeup slug="guitar-trainer">
   <p>
-    Fretboard drills only work if something is actually checking you. Guitar Trainer listens through
-    the microphone, hears which note you played, and advances automatically when you're right. No
-    clicking between reps, no taking your hands off the guitar. It's a single static page: no
-    frameworks, no libraries, no server.
+    Fretboard Trainer is a single static page written in plain JavaScript against the Web Audio API.
   </p>
 
   <figure>
@@ -26,67 +15,162 @@ const links = [{ label: 'GitHub', href: 'https://github.com/hberker/guitar-app' 
       src={sessionShot}
       widths={[480, 720, 1080, 1440]}
       sizes="(max-width: 720px) 94vw, 656px"
-      alt="A single-notes drill in progress: the app asks for D♯3 on the A string, with a live cents meter and signal bar below, and session stats underneath"
+      alt="Fretboard Trainer asking for D♯3 on the A string, above a live cents meter, a signal bar and session stats"
       format="webp"
+      loading="eager"
+      fetchpriority="high"
     />
     <figcaption>
-      A single-notes drill: the prompt, the live cents meter, and the clock already running.
+      A single-notes drill with the prompt, the live cents meter and the clock already running.
     </figcaption>
   </figure>
 
-  <h2>The listening part</h2>
-  <ul>
-    <li>
-      <strong>Pitch detection</strong>: autocorrelation with parabolic interpolation, written in
-      plain JavaScript against the Web Audio API, accurate to about one cent across the guitar's
-      range. A live tuner shows the cents meter and signal strength.
-    </li>
-    <li>
-      <strong>Sound synthesis</strong>: prompts and ear-training tones are generated with
-      Karplus-Strong plucked-string synthesis, so the app sounds like a guitar instead of a sine
-      beep. It also self-mutes while playing so it doesn't detect its own output.
-    </li>
-  </ul>
+  <h2>Hearing the note</h2>
+  <p>
+    Pitch detection is autocorrelation with parabolic interpolation, accurate to about one cent
+    across the guitar’s range. A tuner-style meter shows what the microphone hears. Prompts and
+    ear-training tones come from a Karplus-Strong plucked-string synth, so the app sounds like a
+    guitar instead of a sine wave, and matching pauses while the app is playing so it doesn’t hear
+    itself.
+  </p>
+
+  <button class="pluck" type="button" hidden>Play a Karplus-Strong pluck (A2, 110 Hz)</button>
+
+  <script is:inline>
+(() => {
+const b = document.querySelector('.pluck');
+if (!b) return;
+b.hidden = false;
+let c;
+b.addEventListener('click', () => {
+const A = window.AudioContext || window.webkitAudioContext;
+if (!A) return;
+if (!c) c = new A();
+else c.resume();
+const sr = c.sampleRate;
+const len = Math.round(sr * 2);
+const N = Math.round(sr / 110);
+const buf = c.createBuffer(1, len, sr);
+const y = buf.getChannelData(0);
+for (let i = 0; i < N; i++) y[i] = Math.random() * 2 - 1;
+for (let i = N; i < len; i++) y[i] = 0.996 * 0.5 * (y[i - N] + (y[i - N - 1] || 0));
+const src = c.createBufferSource();
+src.buffer = buf;
+const g = c.createGain();
+const t = c.currentTime;
+g.gain.setValueAtTime(0.3, t);
+g.gain.setValueAtTime(0.3, t + 1.85);
+g.gain.linearRampToValueAtTime(0, t + 2);
+src.connect(g);
+g.connect(c.destination);
+src.start(t);
+});
+})();
+</script>
 
   <figure>
     <Image
       src={earShot}
       widths={[480, 720, 1080, 1440]}
       sizes="(max-width: 720px) 94vw, 656px"
-      alt="Ear-training mode showing a mystery-note prompt on the low E string, plus the settings panel: fret range, difficulty tiers, metronome with auto-ramp, and per-string and per-scale practice toggles"
+      alt="Ear-training mode with a mystery note on the low E string. A large question mark sits above the cents meter, the signal bar and the Repeat, Hint, Skip and Stop buttons, with empty session stats below."
       format="webp"
     />
     <figcaption>
-      Ear training's mystery note, and the settings that shape every drill: fret range,
-      difficulty, metronome auto-ramp, strings and scales.
+      Ear training’s mystery note on the low E string, with the session stats below.
     </figcaption>
   </figure>
 
-  <h2>Six practice modes</h2>
-  <ul>
-    <li>
-      <strong>Single notes</strong>: find a named note on a named string against the clock; a focus
-      mode weights the drill toward your historically slowest positions.
-    </li>
-    <li>
-      <strong>Scale runs</strong>: major, minor, pentatonics, blues, and arpeggios from a given
-      position, optionally against a metronome with on-beat scoring.
-    </li>
-    <li><strong>Ear training</strong>: hunt a played pitch by ear, with difficulty tiers from "reference tone + string name" to "any octave, no hints." Miss patterns are logged by interval.</li>
-    <li><strong>Call &amp; response</strong>: transcribe 2–5 note phrases back note-for-note.</li>
-    <li>
-      <strong>Bends &amp; holds</strong>: bend to a target pitch or hold a note within ±20 cents
-      for three seconds; pure intonation training.
-    </li>
-    <li>
-      <strong>Daily workout</strong>: a fixed circuit chaining the other modes, with a summary
-      comparing today against previous sessions.
-    </li>
-  </ul>
+  <h2>Six modes</h2>
+  <dl class="modes">
+    <dt>Single notes</dt>
+    <dd>
+      Find a named note on a named string against the clock. The app shows the prompt and speaks
+      it. Focus mode weights prompts toward the notes I’m slowest at or skip most.
+    </dd>
+    <dt>Scale runs</dt>
+    <dd>
+      Major, natural minor, pentatonic and blues scales plus arpeggios, from a given string, fret
+      and starting finger, up or down. With the metronome on, each run gets an on-beat score, and
+      a perfect run can raise the tempo by 5 BPM.
+    </dd>
+    <dt>Ear training</dt>
+    <dd>
+      The app plays a note and you find it on the neck. Three tiers set how much help you get, and
+      misses are tallied by interval.
+    </dd>
+    <dt>Call and response</dt>
+    <dd>The app plays a phrase of two to five notes and you play it back.</dd>
+    <dt>Bends and holds</dt>
+    <dd>
+      Bend up a half or whole step and hold the target pitch, or keep a note within 20 cents for
+      three seconds.
+    </dd>
+    <dt>Daily workout</dt>
+    <dd>
+      A fixed circuit of 8 notes, 2 runs, 5 ear prompts, 2 phrases and 3 bends, ending with a
+      summary against the previous workout. A streak counter tracks practice days.
+    </dd>
+  </dl>
 
   <p>
-    Everything persists to local storage (response times, mistakes, per-string averages, miss
-    patterns) and renders as a <strong>fretboard heatmap</strong> of average find-times by
-    position, so the neck itself shows you what to practice next.
+    <kbd>S</kbd> or <kbd>→</kbd> skips a prompt, <kbd>H</kbd> shows a hint, <kbd>R</kbd> repeats the
+    cue and <kbd>N</kbd> starts a new run.
+  </p>
+
+  <h2>What it keeps</h2>
+  <p>
+    Times, mistakes, per-string averages and miss patterns stay in the browser’s local storage. The
+    single-notes history turns into a heatmap of average find-time for each fret position, which
+    shows where to practice next.
   </p>
 </Writeup>
+
+<style>
+  .pluck {
+    align-self: flex-start;
+    display: inline-flex;
+    align-items: center;
+    max-width: 100%;
+    text-align: left;
+    min-height: 36px;
+    padding: 0.45rem 0.9rem;
+    border: 1px solid var(--accent);
+    border-radius: 4px;
+    background: transparent;
+    font-family: var(--mono);
+    font-size: 0.75rem;
+    letter-spacing: 0.04em;
+    color: var(--ink);
+    transition: color 0.15s var(--ease);
+  }
+
+  .pluck[hidden] {
+    display: none;
+  }
+
+  .pluck:hover,
+  .pluck:focus-visible {
+    color: var(--accent);
+  }
+
+  .modes {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .modes dt {
+    font-family: var(--sans);
+    font-weight: 600;
+    color: var(--ink);
+  }
+
+  .modes dd + dt {
+    margin-top: 1rem;
+  }
+
+  .modes dd {
+    margin-top: 0.2rem;
+    color: var(--body);
+  }
+</style>

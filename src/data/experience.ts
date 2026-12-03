@@ -1,65 +1,70 @@
-export interface Experience {
-  meta: string;
-  title: string;
+export interface Role {
+  when: string;
   org: string;
-  url?: string;
-  description: string;
-  tags: string[];
+  url: string;
+  role: string;
+  paragraphs: string[];
+  stack?: string[];
 }
 
-export const experience: Experience[] = [
+export const experience: Role[] = [
   {
-    meta: '2023 – Present',
-    title: 'Senior Software Engineer',
+    when: '2023 – now',
     org: 'Bloomberg',
     url: 'https://www.bloomberg.com/company/',
-    description:
-      'Work on AI surveillance: training, fine-tuning, and deploying models that detect trader abuse such as insider trading, excessive gifting, and collusion, along with the annotation pipelines, deattribution, and evaluation datasets behind them. Spent the first years here on the C++ snapshot systems behind derivatives pricing, including a 90% response-time cut on a service handling 2.6M requests a day.',
-    tags: ['Python', 'Fine-tuning', 'Human-in-the-loop', 'Evals', 'C++'],
+    role: 'Senior Software Engineer',
+    paragraphs: [
+      'I work on AI surveillance. I train, fine-tune and deploy models that flag trader abuse, and I build the annotation pipelines, deattribution and evaluation datasets behind them.',
+      'My first years here were on the C++ snapshot systems behind derivatives pricing for trading and risk teams. There I cut response time by 90% on a service that handles 2.6M requests a day.',
+    ],
+    stack: ['Python', 'fine-tuning', 'evals', 'human-in-the-loop', 'C++'],
   },
   {
-    meta: 'Summer 2022',
-    title: 'Software Engineer Intern',
+    when: 'Summer 2022',
     org: 'Google',
     url: 'https://www.google.com/photos/about/',
-    description:
-      'Shipped image-editing features for the new Google Photos collage editor, integrating a facial-detection ML service into the post-editing workflow of a product with over a billion users. Wrote the design docs and drove the implementation reviews with engineers and PMs across Photos.',
-    tags: ['Image editing', 'ML integration', 'Design docs'],
+    role: 'Software Engineer Intern',
+    paragraphs: [
+      'Built image-editing features for the new collage editor in Google Photos (over a billion users) and wired a face-detection ML service into its post-editing flow. Wrote the design docs and led the implementation reviews with engineers and PMs across Photos.',
+    ],
   },
   {
-    meta: '2020 – 2022',
-    title: 'Software Engineer Intern',
+    when: '2020 – 2022',
     org: 'TechSmith',
     url: 'https://www.techsmith.com/camtasia/',
-    description:
-      'Across part-time and full-time rotations, delivered 25+ features for the Camtasia video editor on Windows, including an accessibility mode enabling users with limited mouse use to navigate the app, and end-to-end video processing tools serving 70M+ users.',
-    tags: ['C#', 'C++', 'XAML', 'Accessibility'],
+    role: 'Software Engineer Intern',
+    paragraphs: [
+      'Several part-time and full-time stints on the Camtasia video editor for Windows. Shipped 25+ features, among them an accessibility mode that lets people with limited mouse use get around the app, and end-to-end video processing tools serving 70M+ users.',
+    ],
+    stack: ['C#', 'C++', 'XAML'],
   },
   {
-    meta: 'Summer 2021',
-    title: 'Software Engineer Intern',
+    when: 'Summer 2021',
     org: 'Vectorworks',
     url: 'https://www.vectorworks.net',
-    description:
-      'Built Python tools for processing localization text and merging relational datasets, working directly with a director to improve internal data workflows.',
-    tags: ['Python', 'Data tooling'],
+    role: 'Software Engineer Intern',
+    paragraphs: [
+      'Wrote Python tools that process localization text and merge relational datasets, working directly with a director on internal data workflows.',
+    ],
+    stack: ['Python'],
   },
   {
-    meta: '2019 – 2020',
-    title: 'Software Engineering Intern',
+    when: '2019 – 2020',
     org: 'Fraunhofer USA',
     url: 'https://www.fraunhofer.org',
-    description:
-      'Programmed and tested a Raspberry Pi tool that monitored temperature during diamond-creation experiments, converting analog sensor readings through an ADC for logging and analysis.',
-    tags: ['Python', 'Raspberry Pi', 'Sensors'],
+    role: 'Software Engineering Intern',
+    paragraphs: [
+      'Programmed and tested a Raspberry Pi monitor that logged temperature during diamond-creation experiments. It read analog sensors through an ADC.',
+    ],
+    stack: ['Python', 'Raspberry Pi'],
+  },
+  {
+    when: '2023',
+    org: 'University of Michigan',
+    url: 'https://cse.engin.umich.edu',
+    role: 'BSE, Computer Science',
+    paragraphs: [
+      'Magna cum laude. Coursework in advanced operating systems, computer vision, computer networks and quantum computing.',
+    ],
   },
 ];
-
-export const education = {
-  meta: '2023',
-  title: 'BSE, Computer Science',
-  org: 'University of Michigan',
-  url: 'https://cse.engin.umich.edu',
-  description:
-    'Magna cum laude. Coursework in advanced operating systems, computer vision, computer networks, and quantum computing.',
-} as const;

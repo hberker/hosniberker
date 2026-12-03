@@ -3,14 +3,19 @@
  * Regenerates public/og.png (the social-share card) by rendering an HTML
  * template in headless Chromium. Run after changing name/role/branding:
  *   node scripts/generate-og.mjs
- * Requires a Chromium binary; set CHROMIUM_PATH if it isn't auto-detected.
+ * Requires Chrome, or set CHROMIUM_PATH to a Chromium/Chrome binary.
  */
 import { chromium } from 'playwright-core';
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
-import { extname, join } from 'node:path';
+import { extname, join, resolve, sep } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { site } from '../src/data/site.ts';
 
-const ROOT = new URL('..', import.meta.url).pathname;
+const ROOT = fileURLToPath(new URL('..', import.meta.url));
+const FONT_ROOT = resolve(ROOT, 'node_modules/@fontsource-variable') + sep;
+const esc = (s) =>
+  s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 
 const html = `<!DOCTYPE html><html><head><meta charset="utf-8"><style>
 @font-face{font-family:'Inter Variable';src:url('/node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2') format('woff2-variations');font-weight:100 900}
@@ -18,65 +23,81 @@ const html = `<!DOCTYPE html><html><head><meta charset="utf-8"><style>
 @font-face{font-family:'Space Grotesk Variable';src:url('/node_modules/@fontsource-variable/space-grotesk/files/space-grotesk-latin-wght-normal.woff2') format('woff2-variations');font-weight:300 700}
 *{margin:0;box-sizing:border-box}
 body{width:1200px;height:630px;background:#09090b;font-family:'Inter Variable',sans-serif;
-  display:flex;flex-direction:column;justify-content:space-between;padding:88px 96px;position:relative;overflow:hidden}
-.rule{width:72px;height:2px;background:#60a5fa;margin-bottom:40px}
+  display:flex;flex-direction:column;position:relative;overflow:hidden}
+.hero{flex:1;display:flex;flex-direction:column;justify-content:center;padding:0 96px}
 h1{font-family:'Space Grotesk Variable',sans-serif;font-size:88px;font-weight:640;letter-spacing:-0.035em;color:#e4e4e7;line-height:1.02}
 .role{margin-top:26px;font-family:'Space Grotesk Variable',sans-serif;font-size:32px;color:#a1a1aa;font-weight:480}
-.bottom{display:flex;justify-content:space-between;align-items:baseline;
-  font-family:'Geist Mono Variable',monospace;font-size:20px;letter-spacing:.12em;color:#82828c;text-transform:uppercase}
-.cards{position:absolute;right:96px;top:96px;display:flex;flex-direction:column;gap:26px}
-.mini{width:250px;display:flex;gap:16px;padding:12px 16px;border-radius:12px}
-.mini:first-child{background:rgba(161,161,170,.09);box-shadow:inset 0 1px 0 0 rgba(161,161,170,.12)}
-.mini .dot{width:46px;height:7px;border-radius:4px;background:rgba(161,161,170,.3);margin-top:4px}
-.mini .lines{flex:1;display:flex;flex-direction:column;gap:8px}
-.mini .l1{height:7px;border-radius:4px;background:rgba(228,228,231,.7);width:80%}
-.mini .l2{height:7px;border-radius:4px;background:rgba(161,161,170,.3);width:55%}
-.mini:first-child .l1{background:#60a5fa;opacity:.85}
-.mini:nth-child(2){opacity:.6}.mini:nth-child(3){opacity:.35}
+.film-band{
+  --pp:60px;--ph:30px;--py:14px;
+  --hole:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 16' preserveAspectRatio='none'%3E%3Crect x='9.6' y='0' width='12.8' height='16' rx='3' fill='%23000'/%3E%3C/svg%3E");
+  width:1200px;height:120px;flex-shrink:0;
+  display:flex;align-items:center;padding:0 96px calc(var(--py) + var(--ph));
+  background:linear-gradient(#241710,#1c120c);
+  box-shadow:inset 0 1px 0 rgb(255 228 200 / 0.09);
+  -webkit-mask-image:linear-gradient(#000,#000),var(--hole);
+  -webkit-mask-position:0 0,left 0 bottom var(--py);
+  -webkit-mask-size:100% 100%,var(--pp) var(--ph);
+  -webkit-mask-repeat:no-repeat,repeat-x;
+  -webkit-mask-composite:xor;
+  mask-image:linear-gradient(#000,#000),var(--hole);
+  mask-position:0 0,left 0 bottom var(--py);
+  mask-size:100% 100%,var(--pp) var(--ph);
+  mask-repeat:no-repeat,repeat-x;
+  mask-composite:exclude;
+}
+.edge{display:inline-flex;align-items:center;gap:0.4em;
+  font-family:'Geist Mono Variable',monospace;font-size:20px;line-height:1;
+  letter-spacing:0.18em;text-transform:uppercase;color:#cf9254}
+.edge::before{content:'';display:inline-block;width:0.5em;height:0.5em;
+  background:currentColor;clip-path:polygon(0 0,100% 50%,0 100%)}
 </style></head><body>
-<div>
-  <div class="rule"></div>
-  <h1>Hosni Berker</h1>
-  <p class="role">Senior Software Engineer — New York, NY</p>
+<div class="hero">
+  <h1>${esc(site.name)}</h1>
+  <p class="role">${esc(site.role)} · ${esc(site.location)}</p>
 </div>
-<div class="cards">
-  <div class="mini"><div class="dot"></div><div class="lines"><div class="l1"></div><div class="l2"></div></div></div>
-  <div class="mini"><div class="dot"></div><div class="lines"><div class="l1"></div><div class="l2"></div></div></div>
-  <div class="mini"><div class="dot"></div><div class="lines"><div class="l1"></div><div class="l2"></div></div></div>
+<div class="film-band">
+  <span class="edge">hberker.github.io/hosniberker</span>
 </div>
-<div class="bottom"><span>hberker.github.io</span><span>Systems · AI · Film</span></div>
 </body></html>`;
 
 // tiny static server so Chromium can load the woff2 files
 const server = createServer(async (req, res) => {
-  if (req.url === '/') {
-    res.writeHead(200, { 'Content-Type': 'text/html' });
-    return res.end(html);
-  }
   try {
-    const data = await readFile(join(ROOT, decodeURIComponent(req.url.split('?')[0])));
+    const { pathname } = new URL(req.url || '/', 'http://127.0.0.1');
+    if (pathname === '/') {
+      res.writeHead(200, { 'Content-Type': 'text/html' });
+      return res.end(html);
+    }
+    const rel = decodeURIComponent(pathname).replace(/^\/+/, '');
+    const filePath = resolve(ROOT, rel);
+    if (!filePath.startsWith(FONT_ROOT)) {
+      return res.writeHead(404).end();
+    }
+    const data = await readFile(filePath);
     res.writeHead(200, {
-      'Content-Type': extname(req.url) === '.woff2' ? 'font/woff2' : 'application/octet-stream',
+      'Content-Type': extname(filePath) === '.woff2' ? 'font/woff2' : 'application/octet-stream',
     });
     res.end(data);
   } catch {
     res.writeHead(404).end();
   }
 });
-await new Promise((r) => server.listen(0, r));
+await new Promise((r) => server.listen(0, '127.0.0.1', r));
 const { port } = server.address();
 
-const executablePath =
-  process.env.CHROMIUM_PATH ??
-  (await import('node:fs').then((fs) =>
-    fs.existsSync('/opt/pw-browsers/chromium') ? '/opt/pw-browsers/chromium' : undefined
-  ));
-
-const browser = await chromium.launch({ executablePath });
-const page = await browser.newPage({ viewport: { width: 1200, height: 630 } });
-await page.goto(`http://localhost:${port}/`, { waitUntil: 'networkidle' });
-await page.waitForTimeout(300);
-await page.screenshot({ path: join(ROOT, 'public/og.png') });
-await browser.close();
-server.close();
-console.log('public/og.png regenerated');
+let browser;
+try {
+  browser = await chromium.launch(
+    process.env.CHROMIUM_PATH
+      ? { executablePath: process.env.CHROMIUM_PATH }
+      : { channel: 'chrome' }
+  );
+  const page = await browser.newPage({ viewport: { width: 1200, height: 630 } });
+  await page.goto(`http://127.0.0.1:${port}/`, { waitUntil: 'networkidle' });
+  await page.waitForTimeout(300);
+  await page.screenshot({ path: join(ROOT, 'public/og.png') });
+  console.log('public/og.png regenerated');
+} finally {
+  await browser?.close();
+  server.close();
+}

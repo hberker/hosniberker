@@ -1,61 +1,116 @@
+import { withBase } from '../lib/url';
+
+export interface ProjectLink {
+  label: 'Code' | 'Try it' | 'Video' | 'Product site' | 'Report (PDF)';
+  href: string;
+}
+
 export interface Project {
-  title: string;
-  description: string;
-  tags: string[];
-  /** key into the ProjectThumb SVG set */
-  thumb: 'wispr' | 'guitar' | 'search' | 'os' | 'quantum' | 'cnote';
-  url?: string;
-  /** internal write-up route (takes precedence over url as the card target) */
-  writeup?: string;
+  slug: string; // write-up route /projects/<slug>/
+  name: string;
+  year: string; // '' when unknown
+  kind: string; // write-up meta line
+  school?: string; // coursework school
+  status?: string; // write-up meta line
+  summary: string; // row text, write-up lede and meta description
+  stack: string[];
+  links: ProjectLink[];
+  group: 'project' | 'coursework';
+  writeup?: boolean;
 }
 
 export const projects: Project[] = [
   {
-    title: 'WisprFree',
-    description:
-      'A privacy-first voice-dictation tool that runs entirely offline: Whisper transcription cleaned up by a local LLM, with a personal dictionary, per-app tone profiles, and LoRA fine-tuning on your own corrections.',
-    tags: ['Python', 'Whisper', 'Local LLMs', 'Electron'],
-    thumb: 'wispr',
-    url: 'https://github.com/hberker/WisprFree',
-    writeup: '/projects/wisprfree/',
+    slug: 'wisprfree',
+    name: 'WisprFree',
+    year: '2026',
+    kind: 'Personal project',
+    status: 'Last updated Jul 2026',
+    summary:
+      'Offline dictation for macOS, Windows and Linux. Whisper transcribes, a local LLM tidies the text, and the result is typed at the cursor.',
+    stack: ['Python', 'faster-whisper', 'Ollama', 'Electron'],
+    links: [{ label: 'Code', href: 'https://github.com/hberker/WisprFree' }],
+    group: 'project',
+    writeup: true,
   },
   {
-    title: 'Guitar Trainer',
-    description:
-      'A dependency-free fretboard trainer that listens through the mic: autocorrelation pitch detection accurate to ~1 cent, a Karplus-Strong synth, and six practice modes with rhythm scoring.',
-    tags: ['JavaScript', 'Web Audio', 'DSP'],
-    thumb: 'guitar',
-    url: 'https://github.com/hberker/guitar-app',
-    writeup: '/projects/guitar-trainer/',
+    slug: 'guitar-trainer',
+    name: 'Fretboard Trainer',
+    year: '2026',
+    kind: 'Personal project',
+    status: 'Live',
+    summary:
+      'Guitar practice drills that listen through the microphone. It hears the note you played, checks it and moves on, so your hands stay on the guitar.',
+    stack: ['JavaScript', 'Web Audio API'],
+    links: [
+      { label: 'Try it', href: 'https://hberker.github.io/guitar-app/' },
+      { label: 'Code', href: 'https://github.com/hberker/guitar-app' },
+    ],
+    group: 'project',
+    writeup: true,
   },
   {
-    title: 'Distributed Search Engine',
-    description:
-      'A distributed Wikipedia search engine: crawling, document parsing, MapReduce-based inverted indexing, and PageRank ranking across 6M+ documents.',
-    tags: ['Python', 'MapReduce', 'PageRank'],
-    thumb: 'search',
+    slug: 'cnote',
+    name: 'C-Note',
+    year: '2023',
+    kind: 'Team capstone',
+    summary:
+      'Our AR/VR capstone at Michigan. Middle schoolers snap physical puzzle pieces into a chain, and an iOS app turns the chain into sound.',
+    stack: ['Unity', 'C#', 'AR'],
+    links: [
+      { label: 'Video', href: 'https://www.youtube.com/watch?v=ISGjMeqMMFM' },
+      { label: 'Code', href: 'https://github.com/Jableman19/CNote' },
+      { label: 'Product site', href: 'https://piyawatm.wixsite.com/c-note' },
+    ],
+    group: 'project',
+    writeup: true,
   },
   {
-    title: 'Operating System Libraries',
-    description:
-      'Core OS components engineered in C++: a thread library, a virtual-memory pager, and a multithreaded network file system.',
-    tags: ['C++', 'Concurrency', 'Virtual memory'],
-    thumb: 'os',
+    slug: 'attention-gated-steering',
+    name: 'Attention-Gated Steering',
+    year: '2026',
+    kind: 'Coursework',
+    school: 'Stanford University',
+    summary:
+      'Solo final project for CS230 Deep Learning. A small attention gate steers a frozen Gemma 3 12B to lie or to tell the truth. On five deception scenarios it never trained on, steering toward the truth made 55.3% of replies honest, against 50.7% for the best baseline.',
+    stack: ['PyTorch', 'Hugging Face', 'Gemma 3 12B'],
+    links: [{ label: 'Report (PDF)', href: withBase('/reports/attention-gated-steering.pdf') }],
+    group: 'coursework',
   },
   {
-    title: 'Quantum Constraint Solver',
-    description:
-      'Grover’s algorithm for Boolean satisfiability: classical SAT problems translated into quantum search circuits and run on IBM Quantum hardware.',
-    tags: ['Python', 'Grover’s algorithm', 'IBM Quantum'],
-    thumb: 'quantum',
+    slug: 'search',
+    name: 'Distributed search engine',
+    year: '',
+    kind: 'Coursework',
+    school: 'University of Michigan',
+    summary:
+      'A search engine over 6M+ Wikipedia documents, with crawling, parsing, a MapReduce-built inverted index and PageRank ranking.',
+    stack: ['Python', 'MapReduce', 'PageRank'],
+    links: [],
+    group: 'coursework',
   },
   {
-    title: 'C-Note',
-    description:
-      'An augmented-reality app that teaches music students sound design through physical puzzle pieces, turning abstract audio concepts into hands-on play.',
-    tags: ['Unity', 'C#', 'AR'],
-    thumb: 'cnote',
-    url: 'https://github.com/Jableman19/CNote',
-    writeup: '/projects/cnote/',
+    slug: 'quantum',
+    name: 'Quantum constraint solver',
+    year: '',
+    kind: 'Coursework',
+    school: 'University of Michigan',
+    summary:
+      'Turns Boolean satisfiability problems into Grover search circuits and runs them on IBM Quantum hardware.',
+    stack: ['Python', 'Grover’s algorithm', 'IBM Quantum'],
+    links: [],
+    group: 'coursework',
+  },
+  {
+    slug: 'os',
+    name: 'Operating system libraries',
+    year: '',
+    kind: 'Coursework',
+    school: 'University of Michigan',
+    summary:
+      'A thread library, a virtual-memory pager and a multithreaded network file system, in C++.',
+    stack: ['C++', 'concurrency', 'virtual memory'],
+    links: [],
+    group: 'coursework',
   },
 ];
