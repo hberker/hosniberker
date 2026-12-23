@@ -30,7 +30,7 @@
   </div>
 
   <div class="wrap below">
-    <p class="why" data-why>The curve is how well the two match.</p>
+    <p class="changes" data-why>The curve is how well the two match.</p>
     <div class="buttons">
       <button class="btn" type="button" data-solve>Show me</button>
       <button class="btn" type="button" data-another>Pluck another note</button>
@@ -152,23 +152,6 @@
     border-radius: 50%;
   }
 
-  .below {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 1.25rem 3rem;
-    margin-top: clamp(1rem, 2vw, 1.5rem);
-  }
-
-  .why {
-    flex: 1 1 20rem;
-    max-width: 40rem;
-    color: var(--haze);
-    line-height: 1.5;
-    font-variant-numeric: tabular-nums;
-  }
-
   .buttons {
     display: flex;
     flex-wrap: wrap;
@@ -180,8 +163,8 @@
       min-height: 2.24em;
     }
 
-    .why {
-      min-height: 4.5em;
+    .below {
+      --lines: 3;
     }
   }
 </style>

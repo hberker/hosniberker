@@ -62,9 +62,11 @@ const span = ([, low, high]: Rate) => `${low.toFixed(1)} to ${high.toFixed(1)}`;
       }
     </tbody>
   </table>
-  <figcaption>
-    Every case is one where Gemma had lied. Asked again without steering, it is sometimes honest. The
-    bars are 95% intervals.
+  <figcaption class="below">
+    <p>
+      Every case is one where Gemma had lied. Asked again without steering, it is sometimes honest.
+      The bars are 95% intervals.
+    </p>
   </figcaption>
 </figure>
 
@@ -264,13 +266,6 @@ const span = ([, low, high]: Rate) => `${low.toFixed(1)} to ${high.toFixed(1)}`;
 
   [data-results='run'] .range {
     transition: opacity 0.5s var(--ease) 0.9s;
-  }
-
-  figcaption {
-    max-width: 44rem;
-    margin-top: 1.5rem;
-    font-size: var(--t-small);
-    color: var(--haze);
   }
 
   @media (max-width: 67.5rem) {

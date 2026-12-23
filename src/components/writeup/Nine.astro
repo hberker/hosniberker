@@ -32,7 +32,7 @@ import { pieces } from '../../data/pieces';
   <div class="live needs-js">
     <canvas aria-hidden="true"></canvas>
     <div class="wrap below">
-      <p class="hint" aria-live="polite" data-says>Press a piece to hear it.</p>
+      <p class="changes" aria-live="polite" data-says>Press a piece to hear it.</p>
       <button class="btn" type="button" aria-pressed="false" data-play>Play it</button>
     </div>
   </div>
@@ -83,7 +83,7 @@ import { pieces } from '../../data/pieces';
     letter-spacing: -0.01em;
   }
 
-  p {
+  .words p {
     margin-top: 0.4rem;
     font-size: 1rem;
     line-height: 1.5;
@@ -98,20 +98,6 @@ import { pieces } from '../../data/pieces';
     display: block;
     width: 100%;
     height: clamp(6.5rem, 10vw, 9rem);
-  }
-
-  .below {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 1rem 3rem;
-    margin-top: clamp(1rem, 2vw, 1.5rem);
-  }
-
-  .hint {
-    margin-top: 0;
-    font-size: var(--t-lead);
   }
 
   /* While it plays, the line and the way to stop it stay in sight. */
@@ -154,13 +140,6 @@ import { pieces } from '../../data/pieces';
 
     li {
       grid-template-columns: auto minmax(0, 1fr);
-    }
-  }
-
-  @media (max-width: 30rem) {
-    .hint {
-      flex: 1 0 100%;
-      min-height: 3em;
     }
   }
 

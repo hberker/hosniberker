@@ -215,6 +215,37 @@ button {
   }
 }
 
+/* The row under a figure: what it says on the left, what you can do with it on the right. */
+.below {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem 3rem;
+  margin-top: clamp(1.25rem, 2.2vw, 1.75rem);
+}
+
+.below > p {
+  max-width: 40rem;
+  line-height: 1.5;
+  color: var(--haze);
+  font-variant-numeric: tabular-nums;
+  text-wrap: balance;
+}
+
+.below b {
+  font-weight: 450;
+  color: var(--cloud);
+}
+
+/* Words that change while the figure is used keep their room, so the page never moves. */
+@media (max-width: 45rem) {
+  .below > .changes {
+    flex: 1 0 100%;
+    min-height: calc(var(--lines, 2) * 1.5em);
+  }
+}
+
 /* The one button style: used for every control on every figure. */
 .btn {
   display: inline-flex;

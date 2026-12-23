@@ -53,7 +53,7 @@ const chain: { id: PieceId; added: string; removed: string }[] = [
     </ul>
   </div>
   <div class="wrap below">
-    <p class="hint needs-js" aria-live="polite" data-says>Click a piece to take it out of the chain.</p>
+    <p class="changes needs-js" aria-live="polite" data-says>Click a piece to take it out of the chain.</p>
     <button class="btn needs-js" type="button" aria-pressed="false" data-play>Play it</button>
   </div>
 </div>
@@ -140,20 +140,6 @@ const chain: { id: PieceId; added: string; removed: string }[] = [
     transform: translateY(2.6rem);
   }
 
-  .below {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 1rem 3rem;
-    margin-top: clamp(1rem, 2vw, 1.5rem);
-  }
-
-  .hint {
-    font-size: var(--t-lead);
-    color: var(--haze);
-  }
-
   /* On a phone the chain runs down the page, so every stage of the wave shows. */
   @media (max-width: 45rem) {
     .pieces {
@@ -194,13 +180,6 @@ const chain: { id: PieceId; added: string; removed: string }[] = [
 
     button[data-piece][aria-pressed='false'] .name {
       transform: none;
-    }
-  }
-
-  @media (max-width: 30rem) {
-    .hint {
-      flex: 1 0 100%;
-      min-height: 3em;
     }
   }
 </style>

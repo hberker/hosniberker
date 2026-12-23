@@ -27,8 +27,8 @@ const apps = [
       ))
     }
   </div>
-  <div class="below">
-    <figcaption>What the cleanup model is told, depending on the app in front.</figcaption>
+  <figcaption class="below">
+    <p>What the cleanup model is told, depending on the app in front.</p>
     <div class="apps needs-js" role="group" aria-label="App in front">
       {
         apps.map(({ name }, i) => (
@@ -38,7 +38,7 @@ const apps = [
         ))
       }
     </div>
-  </div>
+  </figcaption>
 </figure>
 
 <script>
@@ -59,7 +59,7 @@ const apps = [
     display: grid;
   }
 
-  p {
+  .lines p {
     grid-area: 1 / 1;
     font-size: clamp(min(1.625rem, 8.125vw), 3.7vw, 3.25rem);
     font-weight: 350;
@@ -71,7 +71,7 @@ const apps = [
       visibility 0s;
   }
 
-  p[hidden] {
+  .lines p[hidden] {
     display: block;
     visibility: hidden;
     opacity: 0;
@@ -82,20 +82,6 @@ const apps = [
     color: var(--sky);
   }
 
-  .below {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 1.25rem 3rem;
-    margin-top: clamp(1.75rem, 3vw, 2.75rem);
-  }
-
-  figcaption {
-    max-width: 30rem;
-    color: var(--haze);
-  }
-
   .apps {
     display: flex;
     flex-wrap: wrap;
@@ -103,7 +89,7 @@ const apps = [
   }
 
   @media (max-width: 30rem), print {
-    p {
+    .lines p {
       text-indent: 0;
     }
   }

@@ -25,7 +25,7 @@ const midi = STRINGS[first.string].open + first.fret;
   </div>
 
   <div class="wrap below">
-    <p class="heard" aria-live="polite" data-heard>Click a string to play it.</p>
+    <p class="changes" aria-live="polite" data-heard>Click a string to play it.</p>
     <button class="btn" type="button" data-hint>Show me</button>
   </div>
 </div>
@@ -155,31 +155,4 @@ const midi = STRINGS[first.string].open + first.fret;
     }
   }
 
-  .below {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 1rem 3rem;
-    margin-top: clamp(1rem, 2vw, 1.5rem);
-  }
-
-  .heard {
-    min-height: 1.5em;
-    font-size: var(--t-lead);
-    color: var(--haze);
-    font-variant-numeric: tabular-nums;
-  }
-
-  .heard :global(b) {
-    font-weight: 450;
-    color: var(--cloud);
-  }
-
-  @media (max-width: 30rem) {
-    .heard {
-      flex: 1 0 100%;
-      min-height: 3em;
-    }
-  }
 </style>

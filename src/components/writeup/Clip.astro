@@ -33,10 +33,10 @@ const { still, alt, av1, h264 } = Astro.props;
       <source src={h264} type={'video/mp4; codecs="avc1.640028"'} />
     </video>
   </div>
-  <div class="wrap below">
-    <figcaption><slot /></figcaption>
+  <figcaption class="wrap below">
+    <p><slot /></p>
     <button class="btn needs-js" type="button" data-play>Replay</button>
-  </div>
+  </figcaption>
 </figure>
 
 <script>
@@ -75,19 +75,6 @@ const { still, alt, av1, h264 } = Astro.props;
     aspect-ratio: 16 / 9;
     max-height: 94svh;
     object-fit: cover;
-  }
-
-  .below {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 1rem 3rem;
-    margin-top: 1.25rem;
-  }
-
-  figcaption {
-    color: var(--haze);
   }
 
   @media print {

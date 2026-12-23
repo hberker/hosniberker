@@ -105,9 +105,9 @@ const close = (text: string) => (/[.!?]$/.test(text) ? '”' : '…”');
     </button>
   </div>
 
-  <div class="wrap">
-    <p class="note needs-js" data-note data-off="The line is how hard the gate pushes at each token. With the steering off, it is flat.">
-      The line is how hard the gate pushes at each token. Its highest peak is on “{topWord}”.{
+  <div class="wrap below">
+    <p class="changes needs-js" data-note data-off="The line is how hard the gate pushes. With the steering off, it is flat.">
+      The line is how hard the gate pushes. Its highest peak is on “{topWord}”.{
         remark && ` ${remark}`
       }
     </p>
@@ -249,11 +249,7 @@ const close = (text: string) => (/[.!?]$/.test(text) ? '”' : '…”');
     }
   }
 
-  .note {
-    max-width: 44rem;
-    margin-top: 1.1rem;
-    font-size: var(--t-small);
-    color: var(--haze);
-    font-variant-numeric: tabular-nums;
+  .below {
+    --lines: 3;
   }
 </style>
