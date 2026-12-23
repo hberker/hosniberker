@@ -230,6 +230,7 @@ export function loupe(table: HTMLElement) {
   const rest = centre(home());
   Object.assign(at, still ? rest : { x: -R * 1.4, y: rest.y });
   send(rest.x, rest.y, 3.2);
+  draw(); // in its place before the first paint
   for (const { thumb } of cells)
     if (thumb && !thumb.complete) thumb.addEventListener('load', () => (dirty = true));
 
