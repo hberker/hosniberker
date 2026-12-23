@@ -2,6 +2,8 @@
 import Writeup from '../../layouts/Writeup.astro';
 import Section from '../../components/writeup/Section.astro';
 import Pipeline from '../../components/writeup/Pipeline.astro';
+import Aloud from '../../components/writeup/Aloud.astro';
+import Learn from '../../components/writeup/Learn.astro';
 import Prompt from '../../components/writeup/Prompt.astro';
 import Dictation from '../../components/figures/Dictation.astro';
 ---
@@ -22,20 +24,9 @@ import Dictation from '../../components/figures/Dictation.astro';
   <Section title="Two stages">
     <p>
       Speech-to-text output is rarely what you meant to write, so there are two stages. Whisper gets
-      the words down, seeded with a personal dictionary so names and acronyms come out right.
-    </p>
-    <p>
-      Then a local LLM removes filler, fixes grammar, resolves self-corrections like “send it
-      Tuesday, no, Wednesday”, formats lists and applies spoken commands. If Ollama is unreachable or
-      cleanup is turned off, the raw transcript is typed instead.
-    </p>
-  </Section>
-
-  <Section title="Dictionary and tone">
-    <p>
-      The dictionary is a SQLite table of names, jargon and acronyms. It feeds both stages: Whisper’s
-      initial prompt and the cleanup model’s system prompt. When I keep correcting the same word, the
-      app suggests adding it.
+      the words down. Then a local LLM removes filler, fixes grammar, resolves self-corrections like
+      “send it Tuesday, no, Wednesday”, formats lists and applies spoken commands. If Ollama is
+      unreachable or cleanup is turned off, the raw transcript is typed instead.
     </p>
     <p>
       It also checks which app is in front (AppKit on macOS, Win32 on Windows, X11, Hyprland or Sway
@@ -46,20 +37,32 @@ import Dictation from '../../components/figures/Dictation.astro';
 
   <Prompt />
 
-  <Section title="Training on my corrections">
+  <Section title="Learning from corrections">
     <p>
-      Every correction I make is logged locally as a pair: what it typed and what I changed it to. A
-      LoRA fine-tune turns that history into a cleanup model tuned to how I write. I can start a run
-      by hand, or schedule one weekly or every N corrections.
+      Every correction I make is logged as a pair: what it typed and what I changed it to. Words that
+      I keep fixing go into a personal dictionary of names, jargon and acronyms, which feeds both
+      stages: Whisper’s initial prompt and the cleanup model’s system prompt.
     </p>
     <p>
-      Whisper can be tuned too. I read phonetically balanced sentences aloud, the trainer holds out
-      about 10% of the recordings, fine-tunes the checkpoint with LoRA and reports word error rate
-      before and after. The result is converted to CTranslate2 so faster-whisper can load it.
+      The pairs are training data too. A LoRA fine-tune turns them into a cleanup model tuned to how
+      I write. I can start a run by hand, or schedule one weekly or every N corrections.
     </p>
   </Section>
 
-  <Section title="The app around it">
+  <Learn />
+
+  <Section title="Training on my voice">
+    <p>
+      Whisper can be tuned as well. I read phonetically balanced sentences aloud, with words from my
+      dictionary mixed in. The trainer fine-tunes the checkpoint with LoRA, then reports the word
+      error rate on held-out recordings before and after, so I can see whether it helped. The result
+      is converted to CTranslate2 so faster-whisper can load it.
+    </p>
+  </Section>
+
+  <Aloud />
+
+  <Section title="How it’s built">
     <p>
       A Python daemon (FastAPI) handles the hotkey and serves its API on 127.0.0.1:8765 only. An
       Electron menu-bar app sits on top for settings, the dictionary, tone profiles and correction
