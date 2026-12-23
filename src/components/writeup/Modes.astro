@@ -1,0 +1,154 @@
+---
+// The six ways to practise, drawn on one string. Higher up is a higher pitch, to
+// scale: a semitone is the same step in every drawing.
+import Drawings from './Drawings.astro';
+
+const BASE = 88;
+const SEMITONE = 5.2;
+const RIGHT = 'H2000"/>';
+const n = (v: number) => Number(v.toFixed(1));
+
+/** Notes held one after another, as steps: [semitones, width]. It comes from the string and goes back. */
+function steps(from: number, notes: [number, number][], semitone = SEMITONE, r = 2.5) {
+  let [x, y] = [from, BASE];
+  let d = `H${n(x)}`;
+  const to = (level: number) => {
+    const s = Math.sign(level - y);
+    const c = Math.min(r, Math.abs(level - y) / 2);
+    d += `H${n(x - c)}q${n(c)} 0 ${n(c)} ${n(s * c)}V${n(level - s * c)}q0 ${n(s * c)} ${n(c)} ${n(s * c)}`;
+    y = level;
+  };
+  for (const [pitch, width] of notes) {
+    if (BASE - pitch * semitone !== y) to(BASE - pitch * semitone);
+    x += width;
+  }
+  if (y !== BASE) to(BASE);
+  return { d: `${d}H${n(x)}`, x };
+}
+
+const dot = (x: number, y: number, r = 8) => `<circle class="dot" cx="${n(x)}" cy="${n(y)}" r="${r}"/>`;
+const ring = (x: number, y: number, r = 8) => `<circle class="ring" cx="${n(x)}" cy="${n(y)}" r="${r}"/>`;
+
+/** A bend: up from the note, over the target by a little, and still. */
+const bend = (x: number, w: number, h: number) =>
+  `H${n(x)}c${n(w * 0.42)} 0 ${n(w * 0.4)} ${n(-h * 1.03)} ${n(w * 0.82)} ${n(-h * 1.03)}q${n(w * 0.1)} 0 ${n(w * 0.18)} ${n(h * 0.03)}`;
+
+function singleNotes() {
+  const wires = Array.from({ length: 6 }, (_, i) => 14 + 68 * ((1 - 2 ** (-i / 12)) / (1 - 2 ** (-1 / 12))));
+  const [y, h] = [BASE, 30];
+  return [
+    ...wires.map((x) => `<path class="wire" d="M${n(x)} ${y - h}V${y + h}"/>`),
+    `<path d="M-2000 ${BASE}${RIGHT}`,
+    dot((wires[3] + wires[4]) / 2, y, 10),
+  ].join('');
+}
+
+function scaleRuns() {
+  const major = [0, 2, 4, 5, 7, 9, 11, 12];
+  const w = 18;
+  const run = [...major, ...major.slice(0, -1).reverse()].map((p): [number, number] => [p, w]);
+  const { d } = steps(14, run);
+  const top = 14 + w * 7.5;
+  return [
+    `<path d="M-2000 ${BASE}${d}${RIGHT}`,
+    dot(14 + w / 2, BASE),
+    dot(top, BASE - 12 * SEMITONE),
+    dot(14 + w * 14.5, BASE),
+  ].join('');
+}
+
+function earTraining() {
+  let d = '';
+  for (let x = 14; x <= 236; x += 0.75) {
+    const t = (x - 14) / 222;
+    const swell = Math.min(1, t * 26) * Math.exp(-t * 3.4) * (1 - t);
+    d += `L${x} ${n(BASE + 50 * swell * (Math.sin(t * 92) * 0.78 + Math.sin(t * 184 + 1) * 0.22))}`;
+  }
+  return `<path d="M-2000 ${BASE}H14${d}${RIGHT}${ring(278, BASE, 10)}`;
+}
+
+function callAndResponse() {
+  const phrase: [number, number][] = [[3, 28], [7, 28], [10, 28], [7, 34]];
+  const call = steps(14, phrase);
+  const answer = steps(call.x + 34, phrase);
+  return [
+    `<path d="M-2000 ${BASE}${call.d}${RIGHT}`,
+    `<path class="accent" d="M${n(call.x + 34)} ${BASE}${answer.d}"/>`.replace(/H[\d.]+/, ''),
+  ].join('');
+}
+
+function bends() {
+  const [x, w, h] = [58, 84, 12 * SEMITONE];
+  const top = BASE - h;
+  let held = `M${n(x + w)} ${n(top)}`;
+  for (let i = 0; i <= 136; i += 2)
+    held += `L${x + w + i} ${n(top + Math.sin(i * 0.19) * 3.2 * (1 - i / 170) * Math.min(1, i / 12))}`;
+  const end = x + w + 136;
+  return [
+    `<rect class="band" x="${x + w - 26}" y="${n(top - 11)}" width="${136 + 40}" height="22" rx="11"/>`,
+    `<path d="M-2000 ${BASE}${bend(x, w, h)}"/>`,
+    `<path d="M${end} ${n(top)}q4 0 6 6L${end + 14} ${BASE - 6}q2 6 8 6${RIGHT}`,
+    `<path class="accent" d="${held}"/>`,
+  ].join('');
+}
+
+/** The circuit: 8 notes, 2 runs, 5 ear prompts, 2 phrases and 3 bends. */
+function workout() {
+  const marks: string[] = [];
+  let d = '';
+  let x = 14;
+  for (let i = 0; i < 8; i++, x += 11) marks.push(dot(x, BASE, 3.75));
+  x += 4;
+  for (let i = 0; i < 2; i++, x += 5) {
+    const run = steps(x, [[2, 4.5], [4, 4.5], [6, 4.5], [8, 4.5]], 2.6, 1);
+    d += run.d;
+    x = run.x;
+  }
+  x += 9;
+  for (let i = 0; i < 5; i++, x += 14) marks.push(ring(x, BASE, 4.5));
+  x += 1;
+  for (let i = 0; i < 2; i++, x += 5) {
+    const phrase = steps(x, [[4, 6], [8, 6], [4, 6]], 2.6, 1);
+    d += phrase.d;
+    x = phrase.x;
+  }
+  x += 3;
+  for (let i = 0; i < 3; i++, x += 26) d += `${bend(x, 17, 22)}V${BASE - 2}q0 2 2 2`;
+  return `<path d="M-2000 ${BASE}${d}${RIGHT}${marks.join('')}`;
+}
+
+const modes = [
+  {
+    name: 'Single notes',
+    text: 'Find a named note on a named string against the clock. Focus mode asks more often for the notes you’re slowest at.',
+    drawing: singleNotes(),
+  },
+  {
+    name: 'Scale runs',
+    text: 'Up or down a scale or an arpeggio, from a given fret and finger. With the metronome on, each run gets an on-beat score.',
+    drawing: scaleRuns(),
+  },
+  {
+    name: 'Ear training',
+    text: 'The app plays a note and you find it by ear. Three levels set how much help you get, and misses are counted by interval.',
+    drawing: earTraining(),
+  },
+  {
+    name: 'Call and response',
+    text: 'The app plays a phrase of two to five notes and you play it back.',
+    drawing: callAndResponse(),
+  },
+  {
+    name: 'Bends and holds',
+    text: 'Bend up a half or whole step and hold the pitch, or keep a note within 20 cents for three seconds.',
+    drawing: bends(),
+  },
+  {
+    name: 'Daily workout',
+    text: '8 notes, 2 runs, 5 ear prompts, 2 phrases and 3 bends, then a summary against the last workout.',
+    drawing: workout(),
+  },
+];
+---
+
+<Drawings items={modes} columns={3} width={360} accent="rock" />

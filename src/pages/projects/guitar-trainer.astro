@@ -1,38 +1,10 @@
 ---
-import { Image } from 'astro:assets';
 import Writeup from '../../layouts/Writeup.astro';
 import Section from '../../components/writeup/Section.astro';
 import Slide from '../../components/writeup/Slide.astro';
+import Heat from '../../components/writeup/Heat.astro';
+import Modes from '../../components/writeup/Modes.astro';
 import Neck from '../../components/figures/Neck.astro';
-import drill from '../../images/guitar/drill.png';
-import heatmap from '../../images/guitar/heatmap.png';
-
-const modes = [
-  {
-    name: 'Single notes',
-    text: 'Find a named note on a named string against the clock. The app shows the prompt and speaks it. Focus mode weights prompts toward the notes I’m slowest at or skip most.',
-  },
-  {
-    name: 'Scale runs',
-    text: 'Major, natural minor, pentatonic and blues scales plus arpeggios, from a given string, fret and starting finger, up or down. With the metronome on, each run gets an on-beat score, and a perfect run can raise the tempo by 5 BPM.',
-  },
-  {
-    name: 'Ear training',
-    text: 'The app plays a note and you find it on the neck. Three tiers set how much help you get, and misses are tallied by interval.',
-  },
-  {
-    name: 'Call and response',
-    text: 'The app plays a phrase of two to five notes and you play it back.',
-  },
-  {
-    name: 'Bends and holds',
-    text: 'Bend up a half or whole step and hold the target pitch, or keep a note within 20 cents for three seconds.',
-  },
-  {
-    name: 'Daily workout',
-    text: 'A fixed circuit of 8 notes, 2 runs, 5 ear prompts, 2 phrases and 3 bends, ending with a summary against the previous workout. A streak counter tracks practice days.',
-  },
-];
 ---
 
 <Writeup slug="guitar-trainer">
@@ -53,97 +25,44 @@ const modes = [
 
   <Slide />
 
-  <Section title="Hands stay on the guitar">
+  <Section title="Six modes">
     <p>
-      Fretboard Trainer is a single static page in plain JavaScript against the Web Audio API. Hold
-      the right note for a fraction of a second and it logs your time and moves on, so there is
-      nothing to click.
-    </p>
-    <figure>
-      <Image
-        class="card"
-        src={drill}
-        widths={[600, 1200, 1800]}
-        sizes="(max-width: 860px) 92vw, 576px"
-        format="webp"
-        alt="The app in its dark theme. It asks for a G sharp 3 on the G string and hears one, 7 cents sharp, after 1.7 seconds."
-      />
-    </figure>
-    <p>
-      Prompts and ear-training tones come from a Karplus-Strong plucked-string synth, the same one
-      that plays on this page, so the app sounds like a guitar instead of a sine wave. Matching pauses
-      while it is playing, so it doesn’t hear itself.
+      Every mode shows or plays a prompt and then listens. Hold the right note for a fraction of a
+      second, and it logs the time and moves on to the next one.
     </p>
   </Section>
 
-  <Section title="Six modes">
-    <dl>
-      {
-        modes.map(({ name, text }) => (
-          <div>
-            <dt>{name}</dt>
-            <dd>{text}</dd>
-          </div>
-        ))
-      }
-    </dl>
-    <p class="fine">
-      <kbd>S</kbd> skips a prompt, <kbd>H</kbd> shows a hint, <kbd>R</kbd> repeats the cue and <kbd
-        >N</kbd
-      > starts a new run.
-    </p>
-  </Section>
+  <Modes />
 
   <Section title="What it keeps">
     <p>
       Times, mistakes, per-string averages and miss patterns stay in the browser’s local storage.
-      The single-notes history turns into a heatmap of average find time for each fret position,
+      The single-notes history turns into a heatmap of how long each fret position takes to find,
       which shows where to practice next.
     </p>
-    <figure>
-      <Image
-        class="card"
-        src={heatmap}
-        widths={[600, 1200, 1800]}
-        sizes="(max-width: 860px) 92vw, 576px"
-        format="webp"
-        alt="A grid of six strings by sixteen frets. Drilled positions are shaded from pale blue, found fast, to dark blue, found slowly."
-      />
-      <figcaption class="fine">The heatmap after a scripted session of 34 notes.</figcaption>
-    </figure>
+  </Section>
+
+  <Heat />
+
+  <Section title="How it’s built">
+    <p>
+      Fretboard Trainer is a single static page in plain JavaScript against the Web Audio API, with
+      no libraries and no build step.
+    </p>
+    <p>
+      Prompts and ear-training tones come from a Karplus-Strong plucked-string synth, the same one
+      that plays on this page, so the app sounds like a guitar instead of a sine wave. Matching
+      pauses while it is playing, so it doesn’t hear itself.
+    </p>
+    <p class="fine">
+      Keys: <kbd>S</kbd> skips a prompt, <kbd>H</kbd> shows a hint, <kbd>R</kbd> repeats the cue and <kbd
+        >N</kbd
+      > starts a new run.
+    </p>
   </Section>
 </Writeup>
 
 <style>
-  .card {
-    width: 100%;
-    height: auto;
-    border-radius: 0.625rem;
-  }
-
-  figure {
-    margin-block: 0.75rem;
-  }
-
-  figcaption {
-    margin-top: 0.75rem;
-  }
-
-  dl {
-    display: grid;
-    gap: 1.5rem;
-  }
-
-  dt {
-    font-size: var(--t-lead);
-    line-height: 1.4;
-    color: var(--cloud);
-  }
-
-  dd {
-    margin-top: 0.25rem;
-  }
-
   kbd {
     font: inherit;
     font-weight: 600;

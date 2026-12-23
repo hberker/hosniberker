@@ -1,0 +1,264 @@
+---
+/**
+ * The heatmap that the app keeps, on a neck like the one at the top of the page
+ * instead of in a grid. The slower a note was found, the larger and brighter its dot.
+ */
+import { STRINGS, noteMarkup, noteName } from '../../lib/notes';
+import practice from '../../data/practice.json';
+
+const FRETS = 15;
+const INLAYS = [3, 5, 7, 9, 12, 15];
+const GAUGE = [1.1, 1.35, 1.7, 2.2, 2.8, 3.5]; // as in scripts/neck.ts
+
+/** How far along the neck the wire of fret n is. The neck runs on for a little after the last. */
+const wire = (n: number) => (1 - 2 ** (-n / 12)) / (1 - 2 ** (-(FRETS + 0.7) / 12));
+const place = (n: number) => (wire(n) + wire(n - 1)) / 2;
+
+const found = new Map<string, number[]>();
+for (const [string, fret, ms] of practice) {
+  const key = `${string - 1} ${fret}`;
+  found.set(key, [...(found.get(key) ?? []), ms]);
+}
+const spots = [...found]
+  .map(([key, times]) => {
+    const [string, fret] = key.split(' ').map(Number);
+    const midi = STRINGS[string].open + fret;
+    const secs = times.reduce((a, b) => a + b) / times.length / 1000;
+    return { string, fret, midi, secs };
+  })
+  .sort((a, b) => a.string - b.string || a.fret - b.fret);
+
+const all = spots.map((s) => s.secs);
+const [fast, slow] = [Math.min(...all), Math.max(...all)];
+const heat = (secs: number) => ((secs - fast) / (slow - fast)).toFixed(3);
+const slowest = spots.find((s) => s.secs === slow)!;
+const where = ({ midi, string, fret }: (typeof spots)[number]) =>
+  `<b>${noteMarkup(midi)}</b> on the ${STRINGS[string].name} string, ${fret ? `fret ${fret}` : 'open'}`;
+const say = (spot: (typeof spots)[number]) => `${where(spot)}: ${spot.secs.toFixed(1)} seconds.`;
+const caption = `A scripted session of ${practice.length} notes. The slowest to find was ${where(slowest)}.`;
+---
+
+<figure class="heat" data-heat>
+  <div class="board">
+    <div aria-hidden="true">
+      {Array.from({ length: FRETS + 1 }, (_, n) => <i class="wire" style={`--u:${wire(n).toFixed(4)}`} />)}
+      {INLAYS.map((n) => <span class="number" style={`--u:${place(n).toFixed(4)}`}>{n}</span>)}
+      {
+        STRINGS.map(({ name, wound }, i) => (
+          <>
+            <i class:list={['string', { wound }]} style={`--v:${i / 5};--gauge:${GAUGE[i]}px`} />
+            <span class="name" style={`--v:${i / 5}`}>
+              {name.at(-1)}
+            </span>
+          </>
+        ))
+      }
+    </div>
+    <ul>
+      {
+        spots.map((s) => (
+          <li
+            class:list={{ open: s.fret === 0, dark: Number(heat(s.secs)) < 0.25 }}
+            style={`--u:${s.fret ? place(s.fret).toFixed(4) : 0};--v:${s.string / 5};--heat:${heat(s.secs)}`}
+            data-say={say(s)}
+          >
+            {s.fret === 0 && <span aria-hidden="true">{STRINGS[s.string].name.at(-1)}</span>}
+            <span class="sr-only">
+              {noteName(s.midi).replace('#', ' sharp')}, {STRINGS[s.string].name} string,{' '}
+              {s.fret ? `fret ${s.fret}` : 'open'}: {s.secs.toFixed(1)} seconds
+            </span>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+  <figcaption class="wrap below">
+    <p class="changes" data-says set:html={caption} />
+    <div class="legend">
+      {fast.toFixed(1)} s
+      {[0, 0.25, 0.5, 0.75, 1].map((h) => <i style={`--heat:${h}`} />)}
+      {slow.toFixed(1)} s
+    </div>
+  </figcaption>
+</figure>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-heat]').forEach((root) => {
+    const says = root.querySelector<HTMLElement>('[data-says]')!;
+    const caption = says.innerHTML;
+    let lit: HTMLElement | undefined;
+    const light = (spot?: HTMLElement) => {
+      lit?.removeAttribute('data-lit');
+      lit = spot;
+      lit?.setAttribute('data-lit', '');
+      says.innerHTML = lit?.dataset.say ?? caption;
+    };
+    const spots = [...root.querySelectorAll<HTMLElement>('[data-say]')];
+    const board = root.querySelector<HTMLElement>('.board')!;
+    // Whichever dot is nearest, as some of them are too small to point at.
+    const point = (e: PointerEvent) => {
+      let [best, near]: [HTMLElement | undefined, number] = [undefined, 34];
+      for (const spot of spots) {
+        const box = spot.getBoundingClientRect();
+        const d = Math.hypot(box.x + box.width / 2 - e.clientX, box.y + box.height / 2 - e.clientY);
+        if (d < near) [best, near] = [spot, d];
+      }
+      if (best !== lit) light(best);
+    };
+    board.addEventListener('pointermove', (e) => e.pointerType === 'mouse' && point(e));
+    board.addEventListener('pointerleave', (e) => e.pointerType === 'mouse' && light());
+    board.addEventListener('click', (e) => point(e as PointerEvent));
+  });
+</script>
+
+<style>
+  .heat {
+    container-type: inline-size;
+  }
+
+  .board {
+    --nut: max(3.25rem, (100cqw - min(100cqw, var(--wide))) / 2 + var(--gutter));
+    --x: calc(var(--nut) + (100% - var(--nut)) * var(--u));
+    --y: calc(1.5rem + (100% - 4.75rem) * var(--v));
+    position: relative;
+    height: clamp(16rem, 23vw, 20rem);
+  }
+
+  .board * {
+    --x: calc(var(--nut) + (100% - var(--nut)) * var(--u));
+    --y: calc(1.5rem + (100% - 4.75rem) * var(--v));
+  }
+
+  .wire,
+  .string,
+  .number,
+  .name,
+  li {
+    position: absolute;
+  }
+
+  .wire {
+    left: var(--x);
+    top: 1.5rem;
+    bottom: 3.25rem;
+    width: 1.5px;
+    margin-left: -0.75px;
+    background: rgb(241 238 231 / 0.2);
+  }
+
+  .wire:first-child {
+    top: calc(1.5rem - 4px);
+    bottom: calc(3.25rem - 4px);
+    width: 4px;
+    margin-left: -2px;
+    border-radius: 2px;
+    background: var(--cloud);
+  }
+
+  .string {
+    inset: var(--y) 0 auto;
+    height: var(--gauge);
+    margin-top: calc(var(--gauge) / -2);
+    background: var(--cloud);
+    opacity: 0.4;
+  }
+
+  .wound {
+    background: var(--rock);
+  }
+
+  .number {
+    left: var(--x);
+    bottom: 0;
+    font-size: var(--t-small);
+    line-height: 1.5rem;
+    color: var(--dim);
+    transform: translateX(-50%);
+  }
+
+  .name,
+  .open {
+    display: grid;
+    place-items: center;
+    font-size: 1rem;
+    line-height: 1;
+  }
+
+  .name {
+    left: calc(var(--nut) / 2 - 0.8125rem);
+    top: calc(var(--y) - 0.8125rem);
+    width: 1.625rem;
+    height: 1.625rem;
+    border-radius: 50%;
+    background: var(--ground);
+    color: var(--dim);
+  }
+
+  li,
+  .legend i {
+    --size: calc(min(0.6rem, 2.2cqw) + min(1.15rem, 2.6cqw) * var(--heat));
+    width: var(--size);
+    height: var(--size);
+    border-radius: 50%;
+    background: color-mix(in oklab, var(--rock) calc(42% + 58% * var(--heat)), var(--ground));
+    print-color-adjust: exact;
+  }
+
+  li {
+    left: calc(var(--x) - var(--size) / 2);
+    top: calc(var(--y) - var(--size) / 2);
+    box-shadow: 0 0 0 3px var(--ground);
+    transition: box-shadow 0.2s var(--ease);
+  }
+
+  li[data-lit] {
+    box-shadow:
+      0 0 0 3px var(--ground),
+      0 0 0 5px var(--cloud);
+  }
+
+  .open {
+    --size: 1.625rem;
+    left: calc(var(--nut) / 2 - var(--size) / 2);
+    font-weight: 600;
+    color: var(--ground);
+  }
+
+  .open.dark {
+    color: var(--cloud);
+  }
+
+  .heat :global(.note) {
+    white-space: nowrap;
+  }
+
+  .heat :global(.sharp) {
+    display: inline-block;
+    width: 0.36em;
+    height: 0.655em;
+    margin-left: 0.05em;
+    overflow: visible;
+    vertical-align: 0.12em;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.9;
+    stroke-linecap: round;
+  }
+
+  .legend {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    color: var(--haze);
+    font-variant-numeric: tabular-nums;
+  }
+
+  @media (forced-colors: active) {
+    li,
+    .wire,
+    .string,
+    .legend i {
+      background: CanvasText;
+    }
+  }
+</style>
