@@ -6,7 +6,7 @@ import { withBase } from '../lib/url';
 ---
 
 <section id="film" aria-labelledby="film-h">
-  <div class="wrap head">
+  <div class="wrap split">
     <h2 id="film-h">Film</h2>
     <div class="about">
       <p>I also shoot film. This frame is from Mount Rainier, summer 2025.</p>
@@ -52,21 +52,13 @@ import { withBase } from '../lib/url';
 </script>
 
 <style>
-  .head {
-    display: grid;
-    grid-template-columns: repeat(12, minmax(0, 1fr));
-    column-gap: 2rem;
-  }
-
   h2 {
-    grid-column: 1 / span 6;
     font-size: var(--t-section);
     line-height: 1.05;
     letter-spacing: -0.025em;
   }
 
   .about {
-    grid-column: 7 / -1;
     padding-top: 0.45rem;
     font-size: var(--t-lead);
     line-height: 1.5;
@@ -123,11 +115,5 @@ import { withBase } from '../lib/url';
     inset: 0 auto 0 calc(var(--done) * 100%);
     width: 2.25px;
     background: var(--cloud);
-  }
-
-  @media (max-width: 860px) {
-    .head {
-      display: block;
-    }
   }
 </style>

@@ -15,7 +15,7 @@ const places = new Intl.ListFormat('en').format(
 <Base title="Film" description={`Film photographs by Hosni Berker. ${places}.`} card="film">
   <Header current="film" />
   <main id="main" tabindex="-1">
-    <div class="wrap head">
+    <div class="wrap split head">
       <h1>Film</h1>
       <p>
         My negatives on a light table.{' '}
@@ -38,15 +38,11 @@ const places = new Intl.ListFormat('en').format(
 
 <style>
   .head {
-    display: grid;
-    grid-template-columns: repeat(12, minmax(0, 1fr));
-    column-gap: 2rem;
     align-items: end;
     padding-block: clamp(1.5rem, 4vw, 3.5rem) clamp(2rem, 4vw, 3.5rem);
   }
 
   h1 {
-    grid-column: 1 / span 6;
     font-size: var(--t-page);
     line-height: 0.95;
     letter-spacing: -0.035em;
@@ -54,7 +50,6 @@ const places = new Intl.ListFormat('en').format(
   }
 
   .head p {
-    grid-column: 7 / -1;
     max-width: 32rem;
     font-size: var(--t-lead);
     line-height: 1.5;
@@ -82,10 +77,6 @@ const places = new Intl.ListFormat('en').format(
   }
 
   @media (max-width: 860px) {
-    .head {
-      display: block;
-    }
-
     .head p {
       margin-top: 1.25rem;
     }

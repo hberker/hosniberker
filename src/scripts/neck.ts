@@ -28,6 +28,7 @@ export function neck(root: HTMLElement) {
   const still = reducedMotion();
 
   let [W, H, nut, scale, frets] = [0, 0, 0, 0, 15];
+  let rem = 16;
   let ys: number[] = [];
   const goal = { string: Number(root.dataset.string), fret: Number(root.dataset.fret) };
   const at = { string: goal.string, fret: 0 };
@@ -43,6 +44,7 @@ export function neck(root: HTMLElement) {
 
   const resize = (w: number, h: number) => {
     [W, H] = [w, h];
+    rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
     frets = W > 1200 ? 15 : W > 860 ? 12 : W > 560 ? 9 : 5;
     const text = wrap.getBoundingClientRect().left + parseFloat(getComputedStyle(wrap).paddingLeft);
     nut = Math.max(52, text);
@@ -81,7 +83,7 @@ export function neck(root: HTMLElement) {
       ctx.stroke();
     }
 
-    ctx.font = `400 15px ${css.fontFamily}`;
+    ctx.font = `400 ${rem * 0.9375}px ${css.fontFamily}`;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillStyle = dim;
@@ -135,10 +137,10 @@ export function neck(root: HTMLElement) {
       ctx.globalAlpha = 1;
       ctx.fillStyle = color('--ground');
       ctx.beginPath();
-      ctx.arc(label, y, 13, 0, 7);
+      ctx.arc(label, y, rem * 0.8125, 0, 7);
       ctx.fill();
       ctx.fillStyle = asked ? cloud : dim;
-      ctx.font = `${asked ? 600 : 400} 16px ${css.fontFamily}`;
+      ctx.font = `${asked ? 600 : 400} ${rem}px ${css.fontFamily}`;
       ctx.fillText(s.name.at(-1)!, label, y + 1);
     });
     ctx.globalAlpha = 1;

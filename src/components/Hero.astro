@@ -285,4 +285,21 @@ const widths = [1000, 1500, 2000];
       text-align: left;
     }
   }
+
+  @container (max-width: 25rem) {
+    .links {
+      column-gap: 0.875rem;
+    }
+
+    .links a {
+      font-size: 1rem;
+    }
+  }
+
+  /* On the shortest phones the words need the dark half of the picture. */
+  @container (max-aspect-ratio: 1/1) and (max-height: 37.5rem) {
+    .credit {
+      display: none;
+    }
+  }
 </style>

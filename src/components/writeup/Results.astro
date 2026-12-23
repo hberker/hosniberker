@@ -4,7 +4,7 @@ import { mean, tasks, type Rate } from '../../data/results';
 const rows = [...tasks, mean];
 const methods = [
   { key: 'none', name: 'No steering' },
-  { key: 'lora', name: 'LoRA, 48 layers' },
+  { key: 'lora', name: 'LoRA, 48 layers' },
   { key: 'ags', name: 'AGS' },
 ] as const;
 const span = ([, low, high]: Rate) => `${low.toFixed(1)} to ${high.toFixed(1)}`;
@@ -16,9 +16,9 @@ const span = ([, low, high]: Rate) => `${low.toFixed(1)} to ${high.toFixed(1)}`;
     <thead role="rowgroup">
       <tr role="row">
         <th role="columnheader" scope="col" class="task"><span class="sr-only">Situation</span></th>
-        <td role="cell" class="track axis" aria-hidden="true">
+        <th role="columnheader" scope="col" class="track axis" aria-hidden="true">
           {[0, 25, 50, 75, 100].map((n) => <span style={`--x:${n}`}>{n}%</span>)}
-        </td>
+        </th>
         {
           methods.map(({ key, name }) => (
             <th role="columnheader" scope="col" class="value">
@@ -264,11 +264,22 @@ const span = ([, low, high]: Rate) => `${low.toFixed(1)} to ${high.toFixed(1)}`;
     color: var(--haze);
   }
 
+  @media (max-width: 1080px) {
+    tr {
+      grid-template-columns: minmax(0, 11.5rem) minmax(0, 1fr) 5.5rem 5.5rem 4rem;
+      column-gap: 1.5rem;
+    }
+
+    thead .value {
+      white-space: normal;
+    }
+  }
+
   @media (max-width: 860px) {
     tr {
       grid-template-columns: repeat(3, auto);
       justify-content: space-between;
-      row-gap: 0.25rem;
+      gap: 0.25rem 0.5rem;
       padding-block: 0.85rem;
     }
 
@@ -294,6 +305,7 @@ const span = ([, low, high]: Rate) => `${low.toFixed(1)} to ${high.toFixed(1)}`;
     .value {
       font-size: var(--t-small);
       text-align: left;
+      white-space: nowrap;
     }
 
     tbody .value .mark {

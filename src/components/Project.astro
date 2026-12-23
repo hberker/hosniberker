@@ -14,7 +14,7 @@ const page = project.writeup ? withBase(`/projects/${slug}/`) : undefined;
 ---
 
 <article class="project" aria-labelledby={`${slug}-name`}>
-  <header class="wrap head">
+  <header class="wrap split">
     <h3 id={`${slug}-name`}>
       <a href={page} style={page && `view-transition-name:${slug}`}><ProjectName project={project} /></a>
     </h3>
@@ -52,15 +52,7 @@ const page = project.writeup ? withBase(`/projects/${slug}/`) : undefined;
     gap: clamp(2.5rem, 4.5vw, 4.25rem);
   }
 
-  .head {
-    display: grid;
-    grid-template-columns: repeat(12, minmax(0, 1fr));
-    column-gap: 2rem;
-    align-items: start;
-  }
-
   h3 {
-    grid-column: 1 / span 6;
     font-size: var(--t-section);
     font-weight: 350;
     line-height: 1.05;
@@ -78,7 +70,6 @@ const page = project.writeup ? withBase(`/projects/${slug}/`) : undefined;
   }
 
   .about {
-    grid-column: 7 / -1;
     padding-top: 0.45rem;
     font-size: var(--t-lead);
     line-height: 1.5;
@@ -101,10 +92,6 @@ const page = project.writeup ? withBase(`/projects/${slug}/`) : undefined;
   }
 
   @media (max-width: 860px) {
-    .head {
-      display: block;
-    }
-
     .about {
       max-width: 34rem;
       padding-top: 0.9rem;

@@ -60,7 +60,7 @@ const pieces = [
     </ul>
   </div>
   <div class="wrap below">
-    <p class="hint" aria-live="polite" data-says>Click a piece to take it out of the chain.</p>
+    <p class="hint needs-js" aria-live="polite" data-says>Click a piece to take it out of the chain.</p>
     <button class="btn needs-js" type="button" aria-pressed="false" data-play>Play it</button>
   </div>
 </div>
@@ -78,6 +78,19 @@ const pieces = [
   .stage {
     position: relative;
     padding-block: 1rem clamp(3rem, 4.5vw, 4rem);
+  }
+
+  /* A plain line through the pieces, for when there is no script to bend it. */
+  .stage::before {
+    content: '';
+    position: absolute;
+    inset: calc(1rem + var(--tile) * 0.507 - 1px) 0 auto;
+    height: 2px;
+    background: var(--cloud);
+  }
+
+  .pieces[data-live] .stage::before {
+    display: none;
   }
 
   canvas {
@@ -199,6 +212,13 @@ const pieces = [
       gap: 2.5rem;
     }
 
+    .stage::before {
+      inset: 0 auto 0 calc(var(--gutter) + 1.5rem + var(--tile) * 0.503 - 1px);
+      width: 2px;
+      height: auto;
+    }
+
+    .stage::before,
     canvas {
       mask-image: linear-gradient(transparent, #000 3rem, #000 calc(100% - 5rem), transparent);
     }

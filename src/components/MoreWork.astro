@@ -9,7 +9,7 @@ const count = words[archive.length] ?? String(archive.length);
 ---
 
 <div class="more">
-  <section class="wrap group" aria-labelledby="michigan-h">
+  <section class="wrap split" aria-labelledby="michigan-h">
     <h3 id="michigan-h">Coursework at Michigan</h3>
     <ul class="list">
       {
@@ -23,7 +23,7 @@ const count = words[archive.length] ?? String(archive.length);
     </ul>
   </section>
 
-  <section class="wrap group" aria-labelledby="older-h">
+  <section class="wrap split" aria-labelledby="older-h">
     <h3 id="older-h">Older projects</h3>
     <details>
       <summary>
@@ -54,22 +54,10 @@ const count = words[archive.length] ?? String(archive.length);
     gap: clamp(4rem, 7vw, 6.5rem);
   }
 
-  .group {
-    display: grid;
-    grid-template-columns: repeat(12, minmax(0, 1fr));
-    column-gap: 2rem;
-  }
-
   h3 {
-    grid-column: 1 / span 6;
     font-size: var(--t-title);
     line-height: 1.2;
     letter-spacing: -0.02em;
-  }
-
-  .list,
-  details {
-    grid-column: 7 / -1;
   }
 
   .list {
@@ -129,12 +117,7 @@ const count = words[archive.length] ?? String(archive.length);
   }
 
   @media (max-width: 860px) {
-    .group {
-      display: block;
-    }
-
-    .list,
-    details {
+    .list {
       margin-top: 1.75rem;
     }
 

@@ -7,7 +7,7 @@ import { experience } from '../data/experience';
   <ol>
     {
       experience.map((job, i) => (
-        <li class:list={{ now: i === 0 }}>
+        <li class:list={['split', { now: i === 0 }]}>
           <h3>
             <a href={job.url}>{job.org}</a>
           </h3>
@@ -42,14 +42,7 @@ import { experience } from '../data/experience';
     margin-top: clamp(3rem, 6vw, 5.5rem);
   }
 
-  li {
-    display: grid;
-    grid-template-columns: repeat(12, minmax(0, 1fr));
-    column-gap: 2rem;
-  }
-
   h3 {
-    grid-column: 1 / span 6;
     font-size: var(--t-title);
     line-height: 1.2;
     letter-spacing: -0.02em;
@@ -64,7 +57,6 @@ import { experience } from '../data/experience';
   }
 
   .job {
-    grid-column: 7 / -1;
     display: grid;
     gap: 0.75rem;
     padding-top: 0.3rem;
@@ -87,10 +79,6 @@ import { experience } from '../data/experience';
   }
 
   @media (max-width: 860px) {
-    li {
-      display: block;
-    }
-
     .job {
       padding-top: 0.6rem;
     }

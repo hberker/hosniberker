@@ -59,6 +59,8 @@
 }
 
 html {
+  /* Everything is set in rem, so on a large monitor the whole page grows a little. */
+  font-size: clamp(100%, 75% + 0.28vw, 125%);
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
   background: var(--ground);
@@ -149,6 +151,24 @@ button {
 .link:focus-visible {
   color: var(--sky);
   text-decoration-color: currentColor;
+}
+
+/* The one layout: a title in the left half and its text in the right. On a small
+   screen the text goes under the title. */
+.split {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 2rem;
+}
+
+.split > :last-child {
+  grid-column: 2;
+}
+
+@media (max-width: 860px) {
+  .split {
+    display: block;
+  }
 }
 
 /* The one button style: used for every control on every figure. */

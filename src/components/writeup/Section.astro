@@ -6,27 +6,20 @@ interface Props {
 const { title } = Astro.props;
 ---
 
-<section class="wrap">
+<section class="wrap split">
   {title && <h2>{title}</h2>}
   <div class="text"><slot /></div>
 </section>
 
 <style>
-  section {
-    display: grid;
-    grid-template-columns: repeat(12, minmax(0, 1fr));
-    gap: 1.25rem 2rem;
-  }
-
   h2 {
-    grid-column: 1 / span 5;
+    max-width: 82%;
     font-size: var(--t-section);
     line-height: 1.05;
     letter-spacing: -0.025em;
   }
 
   .text {
-    grid-column: 7 / -1;
     display: grid;
     gap: 1.25rem;
     max-width: 36rem;
@@ -49,13 +42,16 @@ const { title } = Astro.props;
   }
 
   @media (max-width: 860px) {
-    h2,
-    .text {
-      grid-column: 1 / -1;
+    h2 {
+      max-width: none;
     }
 
     .text {
       padding-top: 0;
+    }
+
+    h2 + .text {
+      padding-top: 1.25rem;
     }
   }
 </style>

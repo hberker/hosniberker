@@ -26,6 +26,8 @@ export function pieces(root: HTMLElement) {
   let loud = 0;
   let sound: ReturnType<typeof chain> | undefined;
 
+  root.toggleAttribute('data-live', true);
+
   const resize = (w: number, h: number) => {
     [W, H] = [w, h];
     vertical = w <= 720;
