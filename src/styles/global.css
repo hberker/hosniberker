@@ -75,6 +75,9 @@
   --space-wide: clamp(8rem, 16vw, 15rem); /* between one piece of work and the next */
   --wide: 88rem;
   --text: 38rem;
+  /* Where the name on the home page begins and ends, for the words that line up
+     with it. It follows from the name's --size in Hero.astro. */
+  --name-edge: max(6.3%, 50% - 0.9275 * max(100svh, 36rem));
 
   --ease: cubic-bezier(0.22, 0.8, 0.24, 1);
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);

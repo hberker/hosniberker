@@ -132,6 +132,14 @@ const home = withBase('/');
     visibility: hidden;
   }
 
+  /* Beside the name in one line, the links end where it does. */
+  @media (min-width: 36rem) and (min-aspect-ratio: 1/1) {
+    .over-sky:not(.is-solid) .inner {
+      max-width: none;
+      padding-inline: var(--name-edge);
+    }
+  }
+
   .over-sky:not(.is-solid) nav a {
     color: var(--ink);
     font-weight: 500;

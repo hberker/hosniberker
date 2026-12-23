@@ -256,6 +256,11 @@ light table. Elsewhere it is a 48 px copy, blurred and inlined, about 1.3 KB eac
   on scroll and never show a gap. The percentages in `Hero.astro` put them back exactly where they came from.
 - The name stands between the sky and the ridges, multiplied, so that it takes the light of the
   clouds behind it.
+- The words at the foot and the links in the sky line up with the two ends of the name, by
+  `--name-edge`, so the opening is one block at any width.
+- The foot of the photograph darkens into the page, and a little more behind the words alone, so that
+  the valley keeps its light. No checker can judge text on a photograph, so its contrast was measured
+  from the pixels: at least 5:1 in windows from 1000 × 600 to 3440 × 1300.
 - The scan's sky was full of colour noise and compression blocks. Its brightness went through a
   guided filter, which leaves the edges of the clouds alone, and its colour through a wide blur.
   Then it was dithered back to 8 bits.
@@ -264,8 +269,8 @@ light table. Elsewhere it is a 48 px copy, blurred and inlined, about 1.3 KB eac
 - The mist between the ridges and the peak is a small fragment shader at half resolution. It starts
   once the name is up, so that compiling it can't make the rise stutter.
 - The layers would load one by one, in blocks. So the first thing on screen is a 48 px copy of the
-  photograph, blurred. When all the layers and the typeface have arrived, the
-  photograph comes into focus and the name rises. After 6 seconds it stops waiting.
+  photograph, blurred. When all the layers and the typeface have arrived, the photograph comes into
+  focus and the name rises. After 6 seconds it stops waiting.
 
 ### Motion
 
