@@ -11,6 +11,7 @@ export function audio() {
     out.connect(ac.destination);
     shared = { ac, out };
   }
-  if (shared.ac.state === 'suspended') void shared.ac.resume();
+  // suspended until a click, and on a phone interrupted by a call
+  if (shared.ac.state !== 'running') void shared.ac.resume();
   return shared;
 }

@@ -78,6 +78,9 @@ export function pluck(freq: number, seconds: number, sampleRate: number) {
   const out = new Float32Array(Math.floor(sampleRate * seconds));
   const ring = new Float32Array(n);
   for (let i = 0; i < n; i++) ring[i] = Math.random() * 2 - 1;
+  // Centre the burst. The loop never averages an offset away, and it eats headroom.
+  const mean = ring.reduce((a, b) => a + b) / n;
+  for (let i = 0; i < n; i++) ring[i] -= mean;
   let at = 0;
   for (let i = 0; i < out.length; i++) {
     const now = ring[at];

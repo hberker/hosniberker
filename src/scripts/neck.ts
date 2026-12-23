@@ -260,8 +260,10 @@ export function neck(root: HTMLElement) {
   // Mouse: play on the way down, and strum by dragging. Touch: play on a tap,
   // so that a swipe down the page stays a swipe.
   let dragging = false;
+  let byTouch = false; // a click doesn't say so itself in every browser
   board.addEventListener('pointerdown', (e) => {
-    if (e.pointerType === 'touch' || e.button !== 0) return;
+    byTouch = e.pointerType === 'touch';
+    if (byTouch || e.button !== 0) return;
     e.preventDefault();
     dragging = true;
     const p = locate(e);
@@ -283,8 +285,7 @@ export function neck(root: HTMLElement) {
   });
   board.addEventListener('click', (e) => {
     const byKey = e.detail === 0;
-    const byTouch = (e as PointerEvent).pointerType === 'touch';
-    if (byTouch) {
+    if (byTouch && !byKey) {
       const p = locate(e);
       move(p.string, p.fret);
       describe();

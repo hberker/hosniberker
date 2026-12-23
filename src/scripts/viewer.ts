@@ -118,6 +118,14 @@ export function viewer(dialog: HTMLDialogElement) {
   });
 
   // Swiping moves the scroller by itself; the label follows whichever is centred.
-  reel.addEventListener('scrollend', () => label(Math.round(reel.scrollLeft / reel.clientWidth)));
+  const settled = () => label(Math.round(reel.scrollLeft / reel.clientWidth));
+  if ('onscrollend' in window) reel.addEventListener('scrollend', settled);
+  else {
+    let quiet = 0;
+    reel.addEventListener('scroll', () => {
+      clearTimeout(quiet);
+      quiet = window.setTimeout(settled, 120);
+    });
+  }
   addEventListener('resize', () => dialog.open && go(now, false));
 }

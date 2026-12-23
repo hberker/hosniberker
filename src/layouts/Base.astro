@@ -61,6 +61,7 @@ const cardImage = new URL(withBase(`/cards/${card}.jpg`), Astro.site);
     <meta name="twitter:image:alt" content={cardAlt} />
 
     <meta name="theme-color" content={themeColor} />
+    <meta name="format-detection" content="telephone=no" />
     <slot name="head" />
     <noscript>
       <style>

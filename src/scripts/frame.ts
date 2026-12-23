@@ -42,15 +42,16 @@ export function onFrame(el: Element, draw: (t: number, dt: number) => void) {
   };
 }
 
-/** Runs `fn` the first time that much of `el` is in view. */
+/** Runs `fn` the first time that much of `el` is in view, or as much as fits. */
 export function onFirstView(el: Element, fn: () => void, threshold = 0.45) {
+  const fits = innerHeight / Math.max(1, el.getBoundingClientRect().height);
   const io = new IntersectionObserver(
     (entries) => {
       if (!entries.some((e) => e.isIntersecting)) return;
       io.disconnect();
       fn();
     },
-    { threshold }
+    { threshold: Math.min(threshold, fits * 0.7) }
   );
   io.observe(el);
 }
