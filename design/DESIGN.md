@@ -218,6 +218,9 @@ a 2560 px monitor gets the same page, larger.
   the gutter, the name and the fretboard's string names stay clear of it.
 - Breakpoints are in rem, so a reader who sets large text gets the narrow layout early. The ones for
   photographs are in px.
+- Every figure ends in the same row, `.below`: what it says on the left, what you can do with it on the
+  right. Words in it that change (`.changes`) keep their room on a phone, so that the page never moves.
+- In a write-up, text and figures take turns, `--space` apart.
 - `.btn` is the only outlined thing on the site. There are no cards, dividers, tags, section
   numbers or arrows.
 - Space does the separating: `--space-wide` between pieces of work, `--space` between the sections
@@ -232,11 +235,32 @@ a 2560 px monitor gets the same page, larger.
 - **Gate**: the strength of the gate at each token, in replies from the report's test set.
   Set-ups are summarised, replies are quoted, and every cut is marked with an ellipsis.
 - **Pieces**: a synth in Web Audio. Taking a piece out of the chain changes the sound and the line.
-- **Slide**: autocorrelation by hand, on the samples that the detector gets.
-- **Results**: the five situations with their 95% intervals, as a table with marks on it.
 
-The markup carries the words of each figure. The script adds the motion, and draws only while the
-figure is on screen. Sound starts on a press and stops when its figure leaves.
+These four are on the home page and open their write-ups. The write-ups have more:
+
+- **Drawings**: a row of small drawings on one line, each with a name and a sentence. `Pipeline` has
+  WisprFree's five steps, `Modes` the six ways to practise with Fretboard Trainer, and `Steps` what the gate
+  does with a token. The peaks in its third drawing are the ones from the figure above it.
+- **Prompt**: what WisprFree tells its cleanup model, for three apps.
+- **Learn**: a word that is corrected three times goes into the dictionary. The example comes from the
+  app's tests.
+- **Aloud**: ten sentences from the app's own reading list, recorded along the line. The tenth is held out.
+- **Slide**: autocorrelation by hand, on the samples that the detector gets.
+- **Heat**: Fretboard Trainer's heatmap, on a neck like the one above it. Both the size and the shade of a
+  dot say how long the note took to find. The data is a scripted session of 110 notes that was
+  played into the app, and the caption says so.
+- **Layers**: where each steering method changes the model, with an area for the number of parameters.
+  The marks are the ones in the results.
+- **Results**: the five situations with their 95% intervals, as a table with marks on it.
+- **Nine**: all of C-Note's pieces, in the app's own words. Press one and it plays, and the line is an
+  oscilloscope for it. The icons are redrawn from the printed cards.
+- **Clip**: the app on a phone, from Zach Behrman's page, where it was a small GIF. It plays once and
+  stays on its last frame.
+
+The markup carries the words of each figure, and its result. The script adds the motion, and draws only
+while the figure is on screen. Sound starts on a press and stops when its figure leaves. On paper the
+drawings and charts are finished, and the ones that need a screen are left out. In high contrast the
+marks take the reader's own colours.
 
 ### The light table
 
@@ -290,7 +314,8 @@ light table. Elsewhere it is a 48 px copy, blurred and inlined, about 1.3 KB eac
 - The CSS is inlined in every page. The first paint waits for nothing, and going back always lands
   in the right place: with separate files, Chrome could restore the scroll position from a layout
   that was missing half of its styles.
-- With `prefers-reduced-motion`, every figure shows its result and stays still.
+- With `prefers-reduced-motion`, every figure shows its result and stays still. Buttons that only play a
+  movement again (`.needs-motion`) are gone.
 
 ### Voice
 

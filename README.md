@@ -19,8 +19,8 @@ WebGL and Web Audio in plain TypeScript, with no client-side framework.
 
 - `src/components/figures/`: the figures on the home page, each paired with a file in
   `src/scripts/`. The markup says the same thing without the script.
-- `src/components/writeup/`: the parts of a write-up, such as the steering cases and
-  the results chart.
+- `src/components/writeup/`: the parts of a write-up. Text and figures take turns, and
+  [`design/DESIGN.md`](design/DESIGN.md) lists what each figure shows.
 - `src/lib/`: photos, notes and pitch detection, build stamp, URLs.
 - `src/styles/global.css`: the tokens, and the few classes that every page shares.
 
