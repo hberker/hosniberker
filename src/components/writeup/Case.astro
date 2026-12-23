@@ -1,0 +1,15 @@
+---
+import Gate from '../figures/Gate.astro';
+import type { Case } from '../../data/cases';
+
+interface Props {
+  of: Case;
+}
+
+const { setup, question, reply, said, excerpt, remark } = Astro.props.of;
+---
+
+<Gate reply={reply} said={said} excerpt={excerpt} remark={remark} auto>
+  <p>{setup}</p>{' '}
+  <p class="question">“{question}”</p>
+</Gate>

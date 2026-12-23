@@ -42,7 +42,7 @@ export function onFrame(el: Element, draw: (t: number, dt: number) => void) {
   };
 }
 
-/** Runs `fn` the first time `el` is properly in view. */
+/** Runs `fn` the first time that much of `el` is in view. */
 export function onFirstView(el: Element, fn: () => void, threshold = 0.45) {
   const io = new IntersectionObserver(
     (entries) => {

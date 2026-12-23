@@ -22,7 +22,7 @@ export function gate(root: HTMLElement) {
   const button = get<HTMLButtonElement>('[data-switch]');
   const note = get('[data-note]');
   const spoken = get('[data-spoken]');
-  const defaultNote = note.innerHTML;
+  const [noteOn, noteOff] = [note.innerHTML, note.dataset.off!];
   const max = Number(root.dataset.max);
   const css = getComputedStyle(root);
   const [cloud, meadow] = ['--cloud', '--meadow'].map((n) => css.getPropertyValue(n).trim());
@@ -44,6 +44,7 @@ export function gate(root: HTMLElement) {
   let pen = Infinity; // how many tokens have been written
   let hover = -1;
   let touched = false;
+  let spare = 1; // how visible the lines are that the steered reply has no words for
 
   const measure = () => {
     const box = stage.getBoundingClientRect();
@@ -72,6 +73,7 @@ export function gate(root: HTMLElement) {
     rows.forEach((base, row) => {
       const pts = points.filter((p) => p.row === row);
       const lifted = pts.some((p) => p.level > 0.01);
+      ctx.globalAlpha = pts.length ? 1 : spare;
 
       if (lifted) {
         ctx.strokeStyle = 'rgb(241 238 231 / 0.16)';
@@ -118,9 +120,11 @@ export function gate(root: HTMLElement) {
     root.toggleAttribute('data-writing', on && !still);
     root.toggleAttribute('data-on', on);
     pen = still ? Infinity : on ? 0 : -1;
-    if (!on) show(-1);
+    hover = -1;
+    note.innerHTML = on ? noteOn : noteOff;
     if (still) {
       for (const p of points) p.level = on ? p.push : 0;
+      spare = on ? 0 : 1;
       draw();
     }
   }
@@ -131,7 +135,7 @@ export function gate(root: HTMLElement) {
     const p = points[i];
     note.innerHTML = p
       ? `“${word(p.el) || 'new line'}” is pushed by ${p.push.toFixed(2)}% of the activation’s norm.`
-      : defaultNote;
+      : noteOn;
     if (still) draw();
   }
   const word = (el: HTMLElement) => el.textContent!.replace(/[&<>]/g, '');
@@ -158,11 +162,11 @@ export function gate(root: HTMLElement) {
   stage.addEventListener('pointerdown', point);
   stage.addEventListener('pointerleave', () => show(-1));
 
-  if (root.dataset.auto === undefined || still) {
-    set(false);
-  } else {
-    set(false);
-    onFirstView(root, () => window.setTimeout(() => !touched && set(true), 1900), 0.6);
+  set(false);
+  if (root.dataset.auto !== undefined && !still) {
+    // Once the first line can be read, give the unsteered reply a moment.
+    const line = get('.w');
+    onFirstView(line, () => window.setTimeout(() => !touched && set(true), 1900), 1);
   }
   fitCanvas(ctx, resize);
   document.fonts.ready.then(() => resize(W, H));
@@ -176,6 +180,9 @@ export function gate(root: HTMLElement) {
       for (const b of bits) if (Number(b.dataset.i) < pen) b.toggleAttribute('data-seen', true);
     }
     let moving = hover >= 0;
+    const rest = (on ? 0 : 1) - spare;
+    spare += rest * Math.min(1, dt * 8);
+    if (Math.abs(rest) > 0.004) moving = true;
     points.forEach((p, i) => {
       const goal = on && i < pen ? p.push : 0;
       const d = goal - p.level;

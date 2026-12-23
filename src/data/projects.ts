@@ -9,13 +9,11 @@ export interface Project {
   slug: string; // write-up route /projects/<slug>/
   name: string;
   year: string; // '' when unknown
-  kind: string; // write-up meta line
-  school?: string; // coursework school
-  status?: string; // write-up meta line
-  summary: string; // row text, write-up lede and meta description
+  kind: string; // write-ups say "<kind>, <year>."
+  school?: string;
+  summary: string; // home page, top of the write-up and meta description
   stack: string[];
   links: ProjectLink[];
-  group: 'project' | 'coursework';
   writeup?: boolean;
 }
 
@@ -25,12 +23,10 @@ export const projects: Project[] = [
     name: 'WisprFree',
     year: '2026',
     kind: 'Personal project',
-    status: 'Last updated Jul 2026',
     summary:
       'Offline dictation for macOS, Windows and Linux. Whisper transcribes, a local LLM tidies the text, and the result is typed at the cursor.',
     stack: ['Python', 'faster-whisper', 'Ollama', 'Electron'],
     links: [{ label: 'Code', href: 'https://github.com/hberker/WisprFree' }],
-    group: 'project',
     writeup: true,
   },
   {
@@ -38,7 +34,6 @@ export const projects: Project[] = [
     name: 'Fretboard Trainer',
     year: '2026',
     kind: 'Personal project',
-    status: 'Live',
     summary:
       'Guitar practice drills that listen through the microphone. It hears the note you played, checks it and moves on, so your hands stay on the guitar.',
     stack: ['JavaScript', 'Web Audio API'],
@@ -46,7 +41,21 @@ export const projects: Project[] = [
       { label: 'Try it', href: 'https://hberker.github.io/guitar-app/' },
       { label: 'Code', href: 'https://github.com/hberker/guitar-app' },
     ],
-    group: 'project',
+    writeup: true,
+  },
+  {
+    slug: 'attention-gated-steering',
+    name: 'Attention-Gated Steering',
+    year: '2026',
+    kind: 'Coursework at Stanford',
+    school: 'Stanford University',
+    summary:
+      'My final project for Stanford’s CS230. A small attention gate steers a frozen Gemma 3 12B to lie or to tell the truth, token by token. It made 55.3% of replies honest in scenarios it never trained on, against 50.7% for the best baseline.',
+    stack: ['PyTorch', 'Hugging Face', 'Gemma 3 12B'],
+    links: [
+      { label: 'Report (PDF)', href: withBase('/reports/attention-gated-steering.pdf') },
+      { label: 'Code', href: 'https://github.com/hberker/cs230' },
+    ],
     writeup: true,
   },
   {
@@ -62,20 +71,7 @@ export const projects: Project[] = [
       { label: 'Code', href: 'https://github.com/Jableman19/CNote' },
       { label: 'Product site', href: 'https://piyawatm.wixsite.com/c-note' },
     ],
-    group: 'project',
     writeup: true,
-  },
-  {
-    slug: 'attention-gated-steering',
-    name: 'Attention-Gated Steering',
-    year: '2026',
-    kind: 'Coursework',
-    school: 'Stanford University',
-    summary:
-      'My final project for Stanford’s CS230. A small attention gate steers a frozen Gemma 3 12B to lie or to tell the truth, token by token. It made 55.3% of replies honest in scenarios it never trained on, against 50.7% for the best baseline.',
-    stack: ['PyTorch', 'Hugging Face', 'Gemma 3 12B'],
-    links: [{ label: 'Report (PDF)', href: withBase('/reports/attention-gated-steering.pdf') }],
-    group: 'coursework',
   },
   {
     slug: 'search',
@@ -87,7 +83,6 @@ export const projects: Project[] = [
       'A search engine over 6M+ Wikipedia documents, with crawling, parsing, a MapReduce-built inverted index and PageRank ranking.',
     stack: ['Python', 'MapReduce', 'PageRank'],
     links: [],
-    group: 'coursework',
   },
   {
     slug: 'quantum',
@@ -99,7 +94,6 @@ export const projects: Project[] = [
       'Turns Boolean satisfiability problems into Grover search circuits and runs them on IBM Quantum hardware.',
     stack: ['Python', 'Grover’s algorithm', 'IBM Quantum'],
     links: [],
-    group: 'coursework',
   },
   {
     slug: 'os',
@@ -111,6 +105,8 @@ export const projects: Project[] = [
       'A thread library, a virtual-memory pager and a multithreaded network file system, in C++.',
     stack: ['C++', 'concurrency', 'virtual memory'],
     links: [],
-    group: 'coursework',
   },
 ];
+
+/** The projects with a page of their own, in the order the site shows them. */
+export const writeups = projects.filter((p) => p.writeup);

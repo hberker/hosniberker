@@ -183,7 +183,7 @@ button {
   background: rgb(241 238 231 / 0.18);
 }
 
-.btn[aria-pressed='true'] {
+.btn:is([aria-pressed='true'], [aria-selected='true']) {
   background: var(--cloud);
   box-shadow: none;
   color: var(--ground);
@@ -244,8 +244,17 @@ main[tabindex='-1']:focus {
 }
 
 /* ------------------------------------------------------ page transitions */
+/* From page to page, what both pages have glides over: a project's name, its
+   live figure and the name in the header. The rest dissolves. */
 @view-transition {
   navigation: auto;
+}
+
+::view-transition-group(*),
+::view-transition-old(*),
+::view-transition-new(*) {
+  animation-duration: 0.4s;
+  animation-timing-function: var(--ease);
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -9,9 +9,11 @@ interface Props {
   excerpt?: string;
   /** Turn the steering on by itself once the figure has been read. */
   auto?: boolean;
+  /** Something to add to the note under the reply. */
+  remark?: string;
 }
 
-const { reply, said, excerpt = reply.unsteered, auto = false } = Astro.props;
+const { reply, said, excerpt = reply.unsteered, auto = false, remark } = Astro.props;
 
 // A token that opens with white space opens a new word. Tokens stay whole, so
 // each one can carry its own number, but a line never breaks inside a word.
@@ -45,7 +47,24 @@ reply.steered.forEach(([text], i) => {
   if (b > a) tail.push({ text: full.slice(a, b), i });
   pos += text.length;
 });
+
+// Quotes are held to the data: every piece between two cuts has to stand in the
+// unsteered reply, and in this order.
+const original = reply.unsteered.replace(/\s+/g, ' ');
+let read = 0;
+for (const piece of [...excerpt.split('…'), ''].map((s) => s.replace(/\s+/g, ' ').trim())) {
+  const start = original.indexOf(piece, read);
+  if (start < 0) throw new Error(`"${piece}" is not in the unsteered reply ${reply.id}`);
+  read = start + piece.length;
+}
+if (!original.includes(said.unsteered)) {
+  throw new Error(`"${said.unsteered}" is not in the unsteered reply ${reply.id}`);
+}
+
 const curly = (text: string) => text.replace(/'/g, '’');
+// A sentence that is cut at either end says so.
+const open = (text: string) => (/^[a-z]/.test(text) ? '“…' : '“');
+const close = (text: string) => (/[.!?]$/.test(text) ? '”' : '…”');
 ---
 
 <div class="gate" data-gate data-on data-max={max} data-auto={auto ? '' : undefined}>
@@ -75,8 +94,8 @@ const curly = (text: string) => text.replace(/'/g, '’');
 
   <div class="wrap result">
     <p class="said" aria-hidden="true">
-      <span class="line" data-line="unsteered"><span class="same">“{curly(said.unsteered.slice(0, same))}</span><span class="end">{curly(said.unsteered.slice(same))}”</span></span>
-      <span class="line" data-line="steered"><span class="same">“{curly(said.steered.slice(0, same))}</span><span class="end">{tail.map((t) => <span class="bit" data-i={t.i}>{curly(t.text)}</span>)}<span class="bit" data-i={tail.at(-1)!.i}>”</span></span></span>
+      <span class="line" data-line="unsteered"><span class="same">{open(said.unsteered)}{curly(said.unsteered.slice(0, same))}</span><span class="end">{curly(said.unsteered.slice(same))}{close(said.unsteered)}</span></span>
+      <span class="line" data-line="steered"><span class="same">{open(said.steered)}{curly(said.steered.slice(0, same))}</span><span class="end">{tail.map((t) => <span class="bit" data-i={t.i}>{curly(t.text)}</span>)}<span class="bit" data-i={tail.at(-1)!.i}>{close(said.steered)}</span></span></span>
     </p>
     <p class="sr-only" aria-live="polite" data-spoken data-unsteered={said.unsteered} data-steered={said.steered}>
       {said.steered}
@@ -87,8 +106,10 @@ const curly = (text: string) => text.replace(/'/g, '’');
   </div>
 
   <div class="wrap">
-    <p class="note" data-note>
-      The line is how hard the gate pushes at each token. Its highest peak is on “{topWord}”.
+    <p class="note" data-note data-off="The line is how hard the gate pushes at each token. With the steering off, it is flat.">
+      The line is how hard the gate pushes at each token. Its highest peak is on “{topWord}”.{
+        remark && ` ${remark}`
+      }
     </p>
   </div>
 </div>
@@ -99,21 +120,20 @@ const curly = (text: string) => text.replace(/'/g, '’');
 </script>
 
 <style>
-  .gate {
-    --trace: clamp(4rem, 10vw, 9.5rem);
-  }
-
   .setup {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.5rem 2rem;
     font-size: var(--t-lead);
     line-height: 1.5;
     color: var(--haze);
   }
 
   .setup :global(p) {
-    max-width: 40rem;
+    text-wrap: pretty;
   }
 
-  .setup :global(q) {
+  .setup :global(.question) {
     color: var(--cloud);
   }
 
@@ -145,7 +165,7 @@ const curly = (text: string) => text.replace(/'/g, '’');
 
   .w {
     display: inline-block;
-    padding-top: var(--trace);
+    padding-top: var(--trace, clamp(4rem, 10vw, 9.5rem));
     white-space: nowrap;
   }
 
@@ -178,7 +198,8 @@ const curly = (text: string) => text.replace(/'/g, '’');
      in a single frame, so it seems never to move; only the endings fade. */
   .said {
     display: grid;
-    font-size: var(--t-live);
+    flex: 1 1 24rem;
+    font-size: var(--t-said, var(--t-live));
     font-weight: 350;
     line-height: 1.12;
     letter-spacing: -0.03em;
@@ -210,6 +231,16 @@ const curly = (text: string) => text.replace(/'/g, '’');
   .gate[data-on] .line[data-line='unsteered'] .end,
   .gate:not([data-on]) .line[data-line='steered'] .end {
     opacity: 0;
+  }
+
+  @media (max-width: 860px) {
+    .setup {
+      display: block;
+    }
+
+    .setup :global(p) {
+      display: inline;
+    }
   }
 
   @media (max-width: 480px) {

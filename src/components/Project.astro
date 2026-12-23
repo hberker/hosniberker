@@ -1,4 +1,5 @@
 ---
+import ProjectName from './ProjectName.astro';
 import { projects } from '../data/projects';
 import { withBase } from '../lib/url';
 
@@ -10,14 +11,12 @@ const { slug } = Astro.props;
 const project = projects.find((p) => p.slug === slug);
 if (!project) throw new Error(`No project with the slug "${slug}" in src/data/projects.ts`);
 const page = project.writeup ? withBase(`/projects/${slug}/`) : undefined;
-// Break names at spaces only, never at the hyphen in "Attention-Gated".
-const name = project.name.split(' ');
 ---
 
 <article class="project" aria-labelledby={`${slug}-name`}>
   <header class="wrap head">
     <h3 id={`${slug}-name`}>
-      <a href={page}>{name.map((word, i) => <>{i > 0 && ' '}<span>{word}</span></>)}</a>
+      <a href={page} style={page && `view-transition-name:${slug}`}><ProjectName project={project} /></a>
     </h3>
     <div class="about">
       <p>{project.summary}</p>
@@ -44,7 +43,7 @@ const name = project.name.split(' ');
       </ul>
     </div>
   </header>
-  <slot />
+  <div style={page && `view-transition-name:${slug}-figure`}><slot /></div>
 </article>
 
 <style>
@@ -68,11 +67,9 @@ const name = project.name.split(' ');
     letter-spacing: -0.025em;
   }
 
-  h3 span {
-    white-space: nowrap;
-  }
-
   h3 a {
+    display: block;
+    width: fit-content;
     transition: color 0.2s var(--ease);
   }
 

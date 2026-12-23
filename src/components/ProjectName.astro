@@ -1,0 +1,20 @@
+---
+import type { Project } from '../data/projects';
+
+interface Props {
+  project: Project;
+}
+
+// Break names at spaces only, never at the hyphen in "Attention-Gated".
+const { project } = Astro.props;
+---
+
+{project.name.split(' ').map((word, i) => <>{i > 0 && ' '}<span class="word">{word}</span></>)}
+
+<style>
+  .word {
+    display: inline-block;
+    white-space: nowrap;
+    text-indent: 0;
+  }
+</style>

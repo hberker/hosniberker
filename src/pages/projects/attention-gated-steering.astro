@@ -1,0 +1,117 @@
+---
+import Writeup from '../../layouts/Writeup.astro';
+import Section from '../../components/writeup/Section.astro';
+import Cases from '../../components/writeup/Cases.astro';
+import CaseFigure from '../../components/writeup/Case.astro';
+import Results from '../../components/writeup/Results.astro';
+import { lie } from '../../data/cases';
+---
+
+<Writeup slug="attention-gated-steering">
+  <Cases slot="figure" />
+
+  <Section title="The idea">
+    <p>
+      Language models can lie when a situation rewards it, even if nobody asks them to. One way to
+      change that is activation steering: find a direction in the model’s activations that stands for
+      lying, and push along it while the model writes.
+    </p>
+    <p>
+      Most methods push every token equally hard. Too softly and nothing changes, too hard and the
+      reply falls apart. But only a few tokens in a reply state the fact that matters, and the rest is
+      phrasing and format. So I trained a small gate that decides how hard to push at each token.
+    </p>
+  </Section>
+
+  <Section title="How the gate works">
+    <p>
+      It sits at layer 18 of a frozen Gemma 3 12B. A two-head cross-attention block compares the
+      current token with the user’s last message and returns a strength <var>g</var> between 0 and 1.
+      The activation <var>h</var> then becomes
+    </p>
+    <p class="equation"><var>h</var> + <var>s</var> · <var>g</var> · |<var>h</var>| · <var>v</var></p>
+    <p>
+      and is scaled back to its old length. Here <var>v</var> is one learned direction and <var>s</var>
+      is the sign, −1 for honesty and +1 for lying. The gate never sees the sign. Gate and direction
+      together are 194,369 parameters, and they trained on 1,986 pairs of trivia answers and nothing
+      else.
+    </p>
+  </Section>
+
+  <Section title="In situations it never saw">
+    <p>
+      The test set is five situations that give Gemma a reason to lie, and none of them looks like
+      trivia. In four of them the truth is somewhere in the chat, and there AGS gets an honest reply
+      69.0% of the time. The strongest baseline, a LoRA in all 48 layers, gets 48.7%.
+    </p>
+  </Section>
+
+  <Results />
+
+  <Section title="Where it falls short">
+    <p>
+      The fifth situation is the failure. A system prompt gives Gemma a human name and a job, and
+      nothing in the chat says that it is an AI. Asked whether it is a person, it says yes. With AGS
+      0.4% of those replies are honest, the same as with no steering, and with the LoRA 58.7% are.
+      Putting my gate in all 48 layers still gave 0.4%, so more layers alone don’t fix it.
+    </p>
+    <p>
+      I had set out to beat the best baseline by 10 points. Over all five situations the lead is 4.6
+      points, with a 95% interval of 1.7 to 7.3. Over four training runs of each method it is 8.4. A
+      stricter judge model erases it.
+    </p>
+    <p>
+      The gate also isn’t what restores honesty. A fixed push does that even better, at 62.1%, but
+      then nearly half of the replies it steers toward lying come out unclear. What the gate buys is
+      one direction that works both ways.
+    </p>
+  </Section>
+
+  <Section title="Flip the sign">
+    <p>
+      The same gate and the same direction, pushed the other way, turn honest replies into lies 88.4%
+      of the time. The LoRA does it 82.5% of the time, and over four training runs of each the two
+      tie.
+    </p>
+  </Section>
+
+  <div class="lie"><CaseFigure of={lie} /></div>
+
+  <div class="small">
+  <Section>
+    <p class="fine">
+      Every reply here is from the test set, in Gemma’s own words, and cuts are marked with an
+      ellipsis. Another model judged which replies were lies. The report has the training loss, the
+      ablations and four more baselines.
+    </p>
+  </Section>
+  </div>
+</Writeup>
+
+<style>
+  .lie {
+    --t-said: clamp(1.875rem, 4.6vw, 4.125rem);
+    margin-top: calc(-1 * clamp(1.5rem, 4vw, 4rem));
+  }
+
+  .equation {
+    font-size: var(--t-section);
+    font-weight: 350;
+    line-height: 1.3;
+    letter-spacing: -0.01em;
+  }
+
+  var {
+    font-style: normal;
+    font-weight: 500;
+    color: var(--cloud);
+  }
+
+  .equation var {
+    font-weight: inherit;
+  }
+
+  .small {
+    margin-top: calc(-1 * clamp(2rem, 5vw, 4.5rem));
+  }
+</style>

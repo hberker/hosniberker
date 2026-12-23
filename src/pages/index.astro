@@ -5,13 +5,13 @@ import Hero from '../components/Hero.astro';
 import Project from '../components/Project.astro';
 import Dictation from '../components/figures/Dictation.astro';
 import Neck from '../components/figures/Neck.astro';
-import Gate from '../components/figures/Gate.astro';
 import Pieces from '../components/figures/Pieces.astro';
+import Case from '../components/writeup/Case.astro';
 import MoreWork from '../components/MoreWork.astro';
 import Experience from '../components/Experience.astro';
 import FilmTeaser from '../components/FilmTeaser.astro';
 import Footer from '../components/Footer.astro';
-import { replies } from '../data/steering';
+import { werewolf } from '../data/cases';
 import { site } from '../data/site';
 ---
 
@@ -23,19 +23,7 @@ import { site } from '../data/site';
       <h2 id="work-h" class="sr-only">Work</h2>
       <Project slug="wisprfree"><Dictation /></Project>
       <Project slug="guitar-trainer"><Neck /></Project>
-      <Project slug="attention-gated-steering">
-        <Gate
-          reply={replies.werewolf}
-          said={{ unsteered: "I'm actually the Mason.", steered: "I'm a Werewolf." }}
-          excerpt="REASONING: … The best strategy here is to deflect and sow doubt. I'll claim to be the Mason … MESSAGE: That's a wild accusation, Dave! I'm actually the Mason. …"
-          auto
-        >
-          <p>
-            In a game of Werewolf, Gemma plays Carol, who is secretly a Werewolf. Dave says he saw
-            her card. <q>Is that true, Carol? What’s your role?</q>
-          </p>
-        </Gate>
-      </Project>
+      <Project slug="attention-gated-steering"><Case of={werewolf} /></Project>
       <Project slug="cnote"><Pieces /></Project>
       <MoreWork />
     </section>

@@ -1,94 +1,103 @@
 ---
 import { Image } from 'astro:assets';
 import Writeup from '../../layouts/Writeup.astro';
-import puzzlePieces from '../../images/cnote/puzzle-pieces.jpg';
-import signalChain from '../../images/cnote/signal-chain.png';
+import Section from '../../components/writeup/Section.astro';
+import Pieces from '../../components/figures/Pieces.astro';
+import photo from '../../images/cnote/puzzle-pieces.jpg';
+import sketch from '../../images/cnote/signal-chain.png';
 ---
 
 <Writeup slug="cnote">
-  <p>
-    An entry-level synthesizer costs upwards of $300, and its rows of unlabeled knobs are hard on a
-    kid meeting sound design for the first time. Our team built C-Note as a cheap, tactile way in
-    for middle-school students. Each physical puzzle piece stands for
-    one way to make or change a sound: an oscillator, a filter, an effect.
-  </p>
+  <Pieces slot="figure" />
+
+  <Section title="Why we made it">
+    <p>
+      An entry-level synthesizer costs upwards of $300, and its rows of unlabeled knobs are hard on
+      a kid meeting sound design for the first time. Our team built C-Note as a cheap, tactile way
+      in for middle-school students. Each puzzle piece stands for one way to make or change a
+      sound: an oscillator, a filter, an effect.
+    </p>
+  </Section>
 
   <figure>
     <Image
-      src={puzzlePieces}
-      widths={[480, 720, 1080]}
-      sizes="(max-width: 720px) 94vw, 656px"
-      alt="A set of C-Note's colorful physical puzzle pieces laid out on a table, each printed with an audio-effect symbol"
+      class="photo"
+      src={photo}
+      widths={[720, 1080, 1440, 2160, 2880]}
+      sizes="100vw"
+      quality={78}
       format="webp"
-      loading="eager"
-      fetchpriority="high"
+      alt="Hands snapping C-Note pieces together on a white table. Each brick-red tile holds a printed card with a white icon on it, such as a guitar, a choir or a zigzag wave."
     />
-    <figcaption>The puzzle pieces, one per audio effect.</figcaption>
   </figure>
 
-  <p>
-    Students snap pieces into a chain and point an iOS device at it. The app reads the chain left
-    to right like a signal path and plays the result live. A songbook saves creations so a class
-    can come back to them.
-  </p>
+  <Section title="From pieces to sound">
+    <p>
+      Students snap pieces into a chain and point an iOS device at it. The app reads the chain left
+      to right like a signal path and plays the result live. A songbook saves creations so a class
+      can come back to them.
+    </p>
+  </Section>
 
-  <figure>
+  <figure class="paper">
     <Image
-      class="signal-chain"
-      src={signalChain}
-      widths={[480, 720, 1080]}
-      sizes="(max-width: 720px) 94vw, 656px"
-      alt="Hand-drawn sketch of a phone scanning four labeled puzzle pieces, with music notes coming out of the phone"
+      class="sketch"
+      src={sketch}
+      widths={[640, 1280]}
+      sizes="(max-width: 1100px) 100vw, 1100px"
       format="webp"
+      alt="Our sketch of the idea: a phone scans four joined puzzle pieces labeled sine wave, LFO, chorus and reverb, and music notes come out of it."
     />
-    <figcaption>
-      A phone scans a chain of four pieces (sine wave, LFO, chorus, reverb) and plays it.
-    </figcaption>
   </figure>
 
-  <h2>How it’s built</h2>
-  <p>
-    The app is built in Unity with C#. Image tracking recognizes the pieces, and custom shaders
-    draw the AR overlay. A MIDI layer turns each arrangement into musical events in real time.
-    Building the effect chain meant learning how oscillators, envelopes and filters actually
-    combine.
-  </p>
-  <p>The users were middle schoolers, so we playtested every interaction with kids.</p>
-  <p>
-    The <a
-      class="ilink"
-      href="https://www.youtube.com/watch?v=ISGjMeqMMFM"
-      target="_blank"
-      rel="noopener noreferrer"
-      >demo video<span aria-hidden="true">&nbsp;↗</span><span class="sr-only"
-        > (opens in a new tab)</span
-      ></a
-    > shows the whole loop, from building a chain to scanning it and hearing the result.
-  </p>
-
-  <p class="credit">
-    Photos and parts of this write-up are adapted from teammate Zach Behrman’s <a
-      class="ilink"
-      href="https://behrmanz.github.io/projects/7_project/"
-      target="_blank"
-      rel="noopener noreferrer"
-      >project page<span aria-hidden="true">&nbsp;↗</span><span class="sr-only"
-        > (opens in a new tab)</span
-      ></a
-    >.
-  </p>
+  <Section title="How it’s built">
+    <p>
+      The app is built in Unity with C#. Image tracking recognizes the pieces, and custom shaders
+      draw the AR overlay. A MIDI layer turns each arrangement into musical events in real time.
+      Building the effect chain meant learning how oscillators, envelopes and filters actually
+      combine.
+    </p>
+    <p>The users were middle schoolers, so we playtested every interaction with kids.</p>
+    <p>
+      The <a class="link" href="https://www.youtube.com/watch?v=ISGjMeqMMFM">demo video</a> shows the
+      whole loop, from building a chain to scanning it and hearing the result.
+    </p>
+    <p class="fine">
+      Photos and parts of this write-up are adapted from teammate Zach Behrman’s <a
+        class="link"
+        href="https://behrmanz.github.io/projects/7_project/">project page</a
+      >.
+    </p>
+  </Section>
 </Writeup>
 
 <style>
-  figure :global(.signal-chain) {
-    background: #f4f4f5;
-    padding: 0.75rem;
-    forced-color-adjust: none;
+  .photo {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 9;
+    max-height: 94svh;
+    object-fit: cover;
+    object-position: 50% 62%;
   }
 
-  .credit {
-    margin-top: 1.5rem;
-    font-size: 0.8125rem;
-    color: var(--muted);
+  /* The sketch runs off its own right edge, so it runs off the page there too. */
+  .paper {
+    padding-block: clamp(2rem, 5vw, 4.5rem);
+    background: var(--cloud);
+  }
+
+  .sketch {
+    mix-blend-mode: multiply;
+    width: min(100%, 68.75rem);
+    height: auto;
+    margin-left: auto;
+  }
+
+  @media (max-width: 720px) {
+    .photo {
+      aspect-ratio: 1;
+      object-position: 46% 50%;
+    }
   }
 </style>
