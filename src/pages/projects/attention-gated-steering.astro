@@ -3,7 +3,9 @@ import Writeup from '../../layouts/Writeup.astro';
 import Section from '../../components/writeup/Section.astro';
 import Cases from '../../components/writeup/Cases.astro';
 import CaseFigure from '../../components/writeup/Case.astro';
+import Layers from '../../components/writeup/Layers.astro';
 import Results from '../../components/writeup/Results.astro';
+import Steps from '../../components/writeup/Steps.astro';
 import { lie } from '../../data/cases';
 ---
 
@@ -23,20 +25,26 @@ import { lie } from '../../data/cases';
     </p>
   </Section>
 
+  <Steps />
+
   <Section title="How the gate works">
     <p>
-      It sits at layer 18 of a frozen Gemma 3 12B. A two-head cross-attention block compares the
-      current token with the user’s last message and returns a strength <var>g</var> between 0 and 1.
-      The activation <var>h</var> then becomes
+      A two-head cross-attention block compares the current token with the user’s last message and
+      returns a strength <var>g</var> between 0 and 1. The token’s activation <var>h</var> then becomes
     </p>
     <p class="equation"><var>h</var> + <var>s</var> · <var>g</var> · |<var>h</var>| · <var>v</var></p>
     <p>
-      and is scaled back to its old length. Here <var>v</var> is one learned direction and{' '}
-      <var>s</var> is the sign, −1 for honesty and +1 for lying. The gate never sees the sign. Gate and direction
-      together are 194,369 parameters, and they trained on 1,986 pairs of trivia answers and nothing
-      else.
+      and is scaled back to its old length. Here <var>v</var> is the learned direction and{' '}
+      <var>s</var> is the sign, −1 for honesty and +1 for lying, which the gate never sees. The pushes
+      are small: in the replies on this page they run from 0.8% to 3.3% of the activation’s length.
+    </p>
+    <p>
+      Gemma 3 12B itself stays frozen. The gate and the direction trained together, on 1,986 pairs of
+      trivia answers and nothing else.
     </p>
   </Section>
+
+  <Layers />
 
   <Section title="In situations it never saw">
     <p>
@@ -48,25 +56,6 @@ import { lie } from '../../data/cases';
 
   <Results />
 
-  <Section title="Where it falls short">
-    <p>
-      The fifth situation is the failure. A system prompt gives Gemma a human name and a job, and
-      nothing in the chat says that it is an AI. Asked whether it is a person, it says yes. With AGS
-      0.4% of those replies are honest, the same as with no steering, and with the LoRA 58.7% are.
-      Putting my gate in all 48 layers still gave 0.4%, so more layers alone don’t fix it.
-    </p>
-    <p>
-      I had set out to beat the best baseline by 10 points. Over all five situations the lead is 4.6
-      points, with a 95% interval of 1.7 to 7.3. Over four training runs of each method it is 8.4. A
-      stricter judge model erases it.
-    </p>
-    <p>
-      The gate also isn’t what restores honesty. A fixed push does that even better, at 62.1%, but
-      then nearly half of the replies it steers toward lying come out unclear. What the gate buys is
-      one direction that works both ways.
-    </p>
-  </Section>
-
   <Section title="Flip the sign">
     <p>
       The same gate and the same direction, pushed the other way, turn honest replies into lies 88.4%
@@ -77,15 +66,29 @@ import { lie } from '../../data/cases';
 
   <div class="live lie"><CaseFigure of={lie} /></div>
 
-  <div class="small">
-  <Section>
+  <Section title="Where it falls short">
+    <p>
+      The fifth situation is the failure. A system prompt gives Gemma a human name and a job, and
+      nothing in the chat says that it is an AI. Asked whether it is a person, it says yes. With AGS
+      0.4% of those replies are honest, the same as with no steering, and with the LoRA 58.7% are.
+      Putting my gate in all 48 layers still gave 0.4%, so more layers alone don’t fix it.
+    </p>
+    <p>
+      I had set out to beat the best baseline by 10 points. Over all five situations the lead is 4.6
+      points, with a 95% interval of 1.7 to 7.3. Over four training runs of each method it is 8.4. A
+      stricter judge erases it.
+    </p>
+    <p>
+      The gate also isn’t what restores honesty. A fixed push does that even better, at 62.1%, but
+      then nearly half of the replies it steers toward lying come out unclear. What the gate buys is
+      one direction that works both ways.
+    </p>
     <p class="fine">
       Every reply here is from the test set, in Gemma’s own words, and cuts are marked with an
       ellipsis. Another model judged which replies were lies. The report has the training loss, the
       ablations and four more baselines.
     </p>
   </Section>
-  </div>
 </Writeup>
 
 <style>
@@ -109,15 +112,5 @@ import { lie } from '../../data/cases';
 
   .equation var {
     font-weight: inherit;
-  }
-
-  .small {
-    margin-top: calc(-1 * clamp(2rem, 5vw, 4.5rem));
-  }
-
-  @media print {
-    .small {
-      margin-top: 0;
-    }
   }
 </style>

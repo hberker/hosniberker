@@ -1,0 +1,147 @@
+---
+/**
+ * What the two best methods add to Gemma, and where: one mark for every layer that is
+ * changed, with an area for the number of parameters in it. The marks are the ones that
+ * the results use. The counts are from table A1 of the report.
+ */
+const LAYERS = 48;
+const methods = [
+  { key: 'lora', name: 'LoRA, 48 layers', total: 921_600, layers: [...Array(LAYERS).keys()] },
+  { key: 'ags', name: 'AGS, layer 18', total: 194_369, layers: [18] },
+];
+const biggest = Math.max(...methods.map((m) => m.total / m.layers.length));
+---
+
+<figure class="layers" data-layers>
+  {
+    methods.map(({ key, name, total, layers }) => (
+      <div class={key}>
+        <p class="wrap name">
+          <span>{name}</span>
+          <span class="count">{total.toLocaleString('en-US')} parameters</span>
+        </p>
+        <div class="line" aria-hidden="true">
+          <div class="wrap">
+            <div class="marks">
+              {[...Array(LAYERS).keys()].map((n) => (
+                <i class="tick" style={`--n:${n}`} />
+              ))}
+              {layers.map((n) => (
+                <i class="mark" style={`--n:${n};--share:${Math.sqrt(total / layers.length / biggest).toFixed(4)}`} />
+              ))}
+            </div>
+          </div>
+        </div>
+      </div>
+    ))
+  }
+  <figcaption class="wrap below">
+    <p>A mark for each layer that a method changes, with an area for its parameters.</p>
+  </figcaption>
+</figure>
+
+<script>
+  import { onFirstView, reducedMotion } from '../../scripts/frame';
+
+  const figure = document.querySelector<HTMLElement>('[data-layers]')!;
+  if (!reducedMotion()) {
+    figure.dataset.layers = 'waiting';
+    onFirstView(figure, () => (figure.dataset.layers = 'run'), 0.6);
+  }
+</script>
+
+<style>
+  .layers {
+    --big: clamp(1.25rem, 3.3vw, 2.75rem); /* the largest mark, across */
+    --small: calc(var(--big) * 0.3143); /* and the ones on the first line */
+  }
+
+  .ags {
+    margin-top: clamp(1.5rem, 3vw, 2.5rem);
+  }
+
+  .name {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0 1rem;
+    font-size: var(--t-lead);
+    line-height: 1.4;
+  }
+
+  .count {
+    color: var(--haze);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .line {
+    position: relative;
+  }
+
+  .line::before {
+    content: '';
+    position: absolute;
+    inset: calc(50% - 1px) 0 auto;
+    height: 2px;
+    background: var(--cloud);
+  }
+
+  .marks {
+    position: relative;
+    height: clamp(3.75rem, 6vw, 5rem);
+  }
+
+  i {
+    position: absolute;
+    top: 50%;
+    left: calc(var(--small) / 2 + (100% - var(--small)) * var(--n) / 47);
+    translate: -50% -50%;
+    print-color-adjust: exact;
+  }
+
+  .tick {
+    width: 1px;
+    height: 1.75rem;
+    background: var(--rule);
+  }
+
+  .mark {
+    width: calc(var(--big) * var(--share));
+    height: calc(var(--big) * var(--share));
+    border-radius: 50%;
+    background: var(--ground);
+    box-shadow: inset 0 0 0 clamp(1.25px, 0.14vw, 2px) var(--cloud);
+  }
+
+  .ags .mark {
+    background: var(--meadow);
+    box-shadow: none;
+  }
+
+  @media screen {
+    [data-layers='waiting'] .mark {
+      scale: 0;
+    }
+  }
+
+  [data-layers='run'] .mark {
+    transition: scale 0.5s var(--ease) calc(var(--n) * 22ms);
+  }
+
+  [data-layers='run'] .ags .mark {
+    transition: scale 0.8s var(--ease) 1.3s;
+  }
+
+  @media (forced-colors: active) {
+    .tick,
+    .line::before,
+    .ags .mark {
+      background: CanvasText;
+      forced-color-adjust: none;
+    }
+
+    .lora .mark {
+      border: 1px solid CanvasText;
+    }
+  }
+</style>
