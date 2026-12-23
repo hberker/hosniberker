@@ -3,6 +3,7 @@
  * The heatmap that the app keeps, on a neck like the one at the top of the page
  * instead of in a grid. The slower a note was found, the larger and brighter its dot.
  */
+import Changes from '../Changes.astro';
 import { STRINGS, noteMarkup, noteName } from '../../lib/notes';
 import practice from '../../data/practice.json';
 
@@ -35,7 +36,10 @@ const slowest = spots.find((s) => s.secs === slow)!;
 const where = ({ midi, string, fret }: (typeof spots)[number]) =>
   `<b>${noteMarkup(midi)}</b> on the ${STRINGS[string].name} string, ${fret ? `fret ${fret}` : 'open'}`;
 const say = (spot: (typeof spots)[number]) => `${where(spot)}: ${spot.secs.toFixed(1)} seconds.`;
-const caption = `A scripted session of ${practice.length} notes. The slowest to find was ${where(slowest)}.`;
+const session = `A scripted session of ${practice.length} notes.`;
+const caption = `The slowest to find was ${where(slowest)}.`;
+const plain = `${noteName(slowest.midi)} on the ${STRINGS[slowest.string].name} string, fret ${slowest.fret}`;
+const longest = `${session}\nThe slowest to find was ${plain}.`;
 ---
 
 <figure class="heat" data-heat>
@@ -73,7 +77,10 @@ const caption = `A scripted session of ${practice.length} notes. The slowest to 
     </ul>
   </div>
   <figcaption class="wrap below">
-    <p class="changes" data-says set:html={caption} />
+    <Changes longest={longest}>
+      {session}
+      <span class="says" data-says set:html={caption} />
+    </Changes>
     <div class="legend">
       {fast.toFixed(1)} s
       {[0, 0.25, 0.5, 0.75, 1].map((h) => <i style={`--heat:${h}`} />)}
@@ -248,6 +255,10 @@ const caption = `A scripted session of ${practice.length} notes. The slowest to 
     stroke: currentColor;
     stroke-width: 1.9;
     stroke-linecap: round;
+  }
+
+  .says {
+    display: block;
   }
 
   .legend {

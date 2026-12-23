@@ -4,13 +4,23 @@
  * of each other; the copy slides, and the curve below is the detector's own
  * score for how well the two match at that shift.
  */
+import Changes from '../Changes.astro';
+
+const later = 'Less of the two overlaps, so this peak is lower. The app takes the highest.';
+const longest = [later, 'The recording has 44,100 samples a second, and 44,100 / 238.4 is 185.0 Hz.'];
 ---
 
 <figure class="live slide needs-js" data-slide>
   <div class="wrap">
-    <p class="says" aria-live="polite" data-says>
-      Slide the <span class="copy">copy</span> until it matches again.
-    </p>
+    <div class="says">
+      <Changes
+        longest={['It matches here too, after seven vibrations.', 'It repeats every 238 samples. That’s an F#.']}
+        aria-live="polite"
+        data-says
+      >
+        Slide the <span class="copy">copy</span> until it matches again.
+      </Changes>
+    </div>
   </div>
 
   <div class="stage" data-stage>
@@ -30,7 +40,7 @@
   </div>
 
   <div class="wrap below">
-    <p class="changes" data-why>The curve is how well the two match.</p>
+    <Changes longest={longest} data-why data-later={later}>The curve is how well the two match.</Changes>
     <div class="buttons">
       <button class="btn" type="button" data-solve>Show me</button>
       <button class="btn" type="button" data-another>Pluck another note</button>
@@ -49,6 +59,10 @@
     font-weight: 350;
     line-height: 1.12;
     letter-spacing: -0.025em;
+  }
+
+  .says :global(p) {
+    align-items: end;
   }
 
   .copy {
@@ -156,15 +170,5 @@
     display: flex;
     flex-wrap: wrap;
     gap: 0.5rem;
-  }
-
-  @media (max-width: 45rem) {
-    .says {
-      min-height: 2.24em;
-    }
-
-    .below {
-      --lines: 3;
-    }
   }
 </style>

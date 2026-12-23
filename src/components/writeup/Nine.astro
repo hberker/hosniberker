@@ -3,6 +3,7 @@
  * All nine pieces, with what the app says about each. They work like the chain at
  * the top of the page: press them to put them in, and the line is what comes out.
  */
+import Changes from '../Changes.astro';
 import Tile from '../figures/Tile.astro';
 import { pieces } from '../../data/pieces';
 ---
@@ -32,7 +33,13 @@ import { pieces } from '../../data/pieces';
   <div class="live needs-js">
     <canvas aria-hidden="true"></canvas>
     <div class="wrap below">
-      <p class="changes" aria-live="polite" data-says>Press a piece to hear it.</p>
+      <Changes
+        longest="Für Elise on a square wave, with a low-pass filter and a high-pass filter."
+        aria-live="polite"
+        data-says
+      >
+        Press a piece to hear it.
+      </Changes>
       <button class="btn" type="button" aria-pressed="false" data-play>Play it</button>
     </div>
   </div>

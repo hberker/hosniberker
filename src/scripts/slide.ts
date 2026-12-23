@@ -156,8 +156,7 @@ export function slide(root: HTMLElement) {
           'two',
           ['', '', 'two', 'three', 'four', 'five', 'six', 'seven'][match] ?? String(match)
         );
-        why.textContent =
-          'This peak is lower, because less of the sound overlaps. The detector takes the highest one, which is the first.';
+        why.textContent = why.dataset.later!;
       } else {
         says.innerHTML = ask;
       }

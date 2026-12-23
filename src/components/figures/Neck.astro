@@ -1,16 +1,23 @@
 ---
+import Changes from '../Changes.astro';
 import { STRINGS, noteMarkup } from '../../lib/notes';
 
 // The same first question everywhere: C sharp, fourth fret of the A string.
 const first = { string: 4, fret: 4 };
 const midi = STRINGS[first.string].open + first.fret;
+
+const longest = [
+  'Heard C# at 1108.7 Hz. That is the high E string.',
+  'Heard C# at 1108.7 Hz. Right note, wrong string.',
+  'Heard C# at 1108.7 Hz. Found in over a minute.',
+];
 ---
 
 <div class="neck needs-js" data-neck data-string={first.string} data-fret={first.fret}>
-  <div class="wrap">
-    <p class="ask" aria-live="polite" data-ask>
+  <div class="wrap ask">
+    <Changes longest="Find G# on the high E string" aria-live="polite" data-ask>
       Find <span class="what" set:html={noteMarkup(midi)} /> on the {STRINGS[first.string].name} string
-    </p>
+    </Changes>
   </div>
 
   <div class="board" data-board>
@@ -25,7 +32,7 @@ const midi = STRINGS[first.string].open + first.fret;
   </div>
 
   <div class="wrap below">
-    <p class="changes" aria-live="polite" data-heard>Click a string to play it.</p>
+    <Changes longest={longest} aria-live="polite" data-heard>Click a string to play it.</Changes>
     <button class="btn" type="button" data-hint>Show me</button>
   </div>
 </div>
@@ -41,10 +48,17 @@ const midi = STRINGS[first.string].open + first.fret;
     font-weight: 350;
     line-height: 1.08;
     letter-spacing: -0.03em;
+  }
+
+  .ask :global(p) {
+    align-items: end; /* spare room goes above it, away from the strings */
+  }
+
+  .ask :global([data-ask]) {
     transition: opacity 0.25s var(--ease);
   }
 
-  .ask[data-swap] {
+  .ask :global([data-swap]) {
     opacity: 0;
   }
 
@@ -154,5 +168,4 @@ const midi = STRINGS[first.string].open + first.fret;
       opacity: 0.45;
     }
   }
-
 </style>

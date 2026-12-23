@@ -28,15 +28,25 @@
   font-display: block;
 }
 
-/* National Park runs at the width of Arial and Roboto (measured ratios 0.995
-   and 1.002), so only the vertical metrics need overriding for a swap without
-   layout shift. */
+/* What stands in until National Park is here, at the same width and height so that
+   nothing moves when it arrives. Running text is as wide as Arial and Roboto to
+   within 1%. Titles are lighter and about 3% narrower. */
 @font-face {
   font-family: 'National Park Fallback';
   src: local('Arial'), local('Liberation Sans'), local('Roboto');
-  size-adjust: 100%;
-  ascent-override: 103%;
-  descent-override: 30%;
+  size-adjust: 99%;
+  ascent-override: 104%;
+  descent-override: 30.3%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: 'National Park Fallback';
+  src: local('Arial'), local('Liberation Sans'), local('Roboto');
+  font-weight: 200 399;
+  size-adjust: 97%;
+  ascent-override: 106.2%;
+  descent-override: 30.9%;
   line-gap-override: 0%;
 }
 
@@ -218,7 +228,6 @@ button {
 /* The row under a figure: what it says on the left, what you can do with it on the right. */
 .below {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 1rem 3rem;
@@ -233,16 +242,45 @@ button {
   text-wrap: balance;
 }
 
+/* The controls keep their width, and the words make do with the rest. */
+.below > :not(p) {
+  flex: none;
+  max-width: 100%;
+}
+
 .below b {
   font-weight: 450;
   color: var(--cloud);
 }
 
-/* Words that change while the figure is used keep their room, so the page never moves. */
+/* Words that change lie over invisible copies of the longest ones (see Changes.astro). */
+.changes {
+  display: grid;
+  align-items: center;
+}
+
+.changes > * {
+  grid-area: 1 / 1;
+}
+
+.changes > i {
+  font-style: normal;
+  white-space: pre-line;
+  visibility: hidden;
+}
+
+.changes > i::before {
+  content: attr(data-room);
+}
+
 @media (max-width: 45rem) {
+  .below {
+    flex-wrap: wrap;
+  }
+
   .below > .changes {
     flex: 1 0 100%;
-    min-height: calc(var(--lines, 2) * 1.5em);
+    align-items: start;
   }
 }
 

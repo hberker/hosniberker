@@ -203,9 +203,10 @@ A figure gets one accent. Nothing outside the figures gets any until it is hover
 
 National Park, in one variable file, for everything. Its rounded ends come from the routed
 wooden signs in the parks, and they match the round caps of the line. The fallback is Arial or
-Roboto, which run at the same width, with their vertical metrics overridden. Text gives the
-preloaded file a tenth of a second before it shows in the fallback. The name in the hero never does:
-it waits. The font has no sharp sign, so `src/lib/notes.ts` draws one.
+Roboto, scaled to the same width and height, and once more for titles, whose lighter weight runs
+3% narrower. Text gives the preloaded file a tenth of a second before it shows in the fallback.
+The name in the hero never does: it waits. The font has no sharp sign, so `src/lib/notes.ts` draws
+one.
 
 Sizes are the `--t-*` tokens. Everything is in rem and the root grows slightly with the window, so
 a 2560 px monitor gets the same page, larger.
@@ -218,8 +219,10 @@ a 2560 px monitor gets the same page, larger.
   the gutter, the name and the fretboard's string names stay clear of it.
 - Breakpoints are in rem, so a reader who sets large text gets the narrow layout early. The ones for
   photographs are in px.
-- Every figure ends in the same row, `.below`: what it says on the left, what you can do with it on the
-  right. Words in it that change (`.changes`) keep their room on a phone, so that the page never moves.
+- The row under a figure, `.below`, is the same everywhere: what it says on the left, what you can do with
+  it on the right. A row of drawings has a name and a sentence under each drawing instead.
+- Using a figure never moves the page. Words that change go in `Changes.astro`, which keeps the room of
+  the longest ones under them. Counting lines or letters was not enough, as it depends on the width.
 - In a write-up, text and figures take turns, `--space` apart.
 - `.btn` is the only outlined thing on the site. There are no cards, dividers, tags, section
   numbers or arrows.

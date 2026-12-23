@@ -1,0 +1,19 @@
+---
+/**
+ * Words under a figure that change while it is used. Invisible copies of the longest
+ * of them keep their room, so that nothing on the page moves when they do.
+ */
+interface Props {
+  longest: string | string[];
+  class?: string;
+  /** Everything else goes on the element that the script writes to. */
+  [attribute: string]: unknown;
+}
+
+const { longest, class: className, ...rest } = Astro.props;
+---
+
+<p class:list={['changes', className]}>
+  <span {...rest}><slot /></span>
+  {[longest].flat().map((words) => <i aria-hidden="true" data-room={words} />)}
+</p>

@@ -11,12 +11,14 @@ const names = new Map(
   pieces.map(({ id, name }) => [id, (/filter/.test(name) ? 'a ' : '') + name.toLowerCase()])
 );
 const list = new Intl.ListFormat('en-GB');
+const COUNT = ['no', 'one', 'two', 'three', 'four', 'five', 'six'];
 
 export function nine(root: HTMLElement) {
   const ctx = root.querySelector('canvas')!.getContext('2d')!;
   const buttons = [...root.querySelectorAll<HTMLButtonElement>('[data-piece]')];
   const play = root.querySelector<HTMLButtonElement>('[data-play]')!;
   const says = root.querySelector<HTMLElement>('[data-says]')!;
+  const room = says.nextElementSibling as HTMLElement;
   const cloud = getComputedStyle(root).getPropertyValue('--cloud').trim();
   const on = new Set<PieceId>();
   let sound: Synth | undefined;
@@ -30,9 +32,15 @@ export function nine(root: HTMLElement) {
     for (const b of buttons) b.setAttribute('aria-pressed', String(on.has(b.dataset.piece as PieceId)));
     const wave = WAVES.find((w) => on.has(w));
     const effects = [...on].filter((p) => p !== wave).map((p) => names.get(p)!);
-    says.textContent = !wave
-      ? 'Without a wave there is nothing to hear.'
-      : `Für Elise on a ${names.get(wave)}${effects.length ? `, with ${list.format(effects)}` : ''}.`;
+    if (!wave) {
+      says.textContent = 'Without a wave there is nothing to hear.';
+      return;
+    }
+    const tune = `Für Elise on a ${names.get(wave)}`;
+    says.textContent = effects.length ? `${tune}, with ${list.format(effects)}.` : `${tune}.`;
+    // More names than there is room for become a number.
+    if (says.offsetHeight > room.offsetHeight)
+      says.textContent = `${tune}, with ${COUNT[effects.length]} effects.`;
   };
 
   /** Without motion, the line is a picture of the sound, taken after each change. */
