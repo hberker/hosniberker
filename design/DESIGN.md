@@ -214,6 +214,8 @@ a 2560 px monitor gets the same page, larger.
 
 - `.wrap` is the gutter. `.split` puts a title in the left half and its text in the right, and
   becomes one column at 860 px. Figures ignore both and run edge to edge.
+- A phone held sideways has its camera in the margin. `--notch` is what it takes, 0 everywhere else, and
+  the gutter, the name and the fretboard's string names stay clear of it.
 - Breakpoints are in rem, so a reader who sets large text gets the narrow layout early. The ones for
   photographs are in px.
 - `.btn` is the only outlined thing on the site. There are no cards, dividers, tags, section
@@ -242,7 +244,8 @@ Sizes are in film millimetres: a 35 mm strip, 36 × 24 frames, eight perforation
 negatives are the photographs themselves, inverted by a white layer in `difference` and tinted with
 the orange of the film base in `multiply`. The loupe is a canvas that shows whatever it stands on
 developed and enlarged. A click opens the viewer out of the lens: the circle grows corners on its way
-to being a photograph, and loses them on the way back.
+to being a photograph, and loses them on the way back. On a phone held sideways the photograph takes the
+whole height and the buttons stand beside it.
 
 ### The photographs
 

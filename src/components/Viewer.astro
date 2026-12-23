@@ -131,8 +131,46 @@ const slides = await Promise.all(
       align-items: stretch;
     }
 
+    .place {
+      display: block; /* always two lines, so that the photographs share one place */
+      margin-left: 0;
+    }
+
     .controls [data-close] {
       margin-left: auto;
+    }
+  }
+
+  /* On a phone held sideways the photograph gets the whole height, and the words
+     and buttons stand beside it. */
+  @media (min-aspect-ratio: 3/2) and (max-height: 30rem) {
+    .viewer[open] {
+      grid-template: minmax(0, 1fr) / minmax(0, 1fr) auto;
+    }
+
+    .reel {
+      margin-top: 0;
+      margin-left: env(safe-area-inset-left);
+    }
+
+    .bar {
+      flex-direction: column;
+      align-items: flex-start;
+      width: calc(13.5rem + var(--notch));
+      padding: 1.25rem max(1rem, var(--notch)) max(1.25rem, env(safe-area-inset-bottom)) 1.25rem;
+    }
+
+    .place {
+      display: block;
+      margin-left: 0;
+    }
+
+    .controls {
+      flex-wrap: wrap;
+    }
+
+    .controls [data-close] {
+      margin-left: 0;
     }
   }
 

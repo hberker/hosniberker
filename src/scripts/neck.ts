@@ -27,7 +27,7 @@ export function neck(root: HTMLElement) {
   const [cloud, rock, dim] = [color('--cloud'), color('--rock'), color('--dim')];
   const still = reducedMotion();
 
-  let [W, H, nut, scale, frets] = [0, 0, 0, 0, 15];
+  let [W, H, open, nut, scale, frets] = [0, 0, 0, 0, 0, 15];
   let rem = 16;
   let ys: number[] = [];
   const goal = { string: Number(root.dataset.string), fret: Number(root.dataset.fret) };
@@ -39,15 +39,18 @@ export function neck(root: HTMLElement) {
 
   /** Distance of fret n from the nut: each one shortens the string by a semitone. */
   const wire = (n: number) => nut + scale * (1 - 2 ** (-n / 12));
-  /** Where a finger goes: just behind the wire, or over the nut for an open string. */
-  const place = (n: number) => (n === 0 ? nut * 0.5 : (wire(n) + wire(n - 1)) / 2);
+  /** Where a finger goes: just behind the wire, or on its name for an open string. */
+  const place = (n: number) => (n === 0 ? open : (wire(n) + wire(n - 1)) / 2);
 
   const resize = (w: number, h: number) => {
     [W, H] = [w, h];
     rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
     frets = W > 1200 ? 15 : W > 860 ? 12 : W > 560 ? 9 : 5;
     const text = wrap.getBoundingClientRect().left + parseFloat(getComputedStyle(wrap).paddingLeft);
-    nut = Math.max(52, text);
+    // The names stand in the margin, unless a phone has its camera there.
+    const notch = parseFloat(css.getPropertyValue('--notch')) || 0;
+    nut = notch ? notch + 44 : Math.max(52, text);
+    open = notch ? notch + 18 : nut / 2;
     scale = (W - nut) / (1 - 2 ** (-frets / 12));
     const top = 26;
     const gap = (H - top - 46) / 5;
@@ -89,7 +92,6 @@ export function neck(root: HTMLElement) {
     ctx.fillStyle = dim;
     for (const n of INLAYS) if (n <= frets) ctx.fillText(String(n), place(n), bottom + 33);
 
-    const label = Math.min(nut * 0.5, nut - 26);
     STRINGS.forEach((s, i) => {
       const y = ys[i];
       const asked = i === goal.string;
@@ -137,11 +139,11 @@ export function neck(root: HTMLElement) {
       ctx.globalAlpha = 1;
       ctx.fillStyle = color('--ground');
       ctx.beginPath();
-      ctx.arc(label, y, rem * 0.8125, 0, 7);
+      ctx.arc(open, y, rem * 0.8125, 0, 7);
       ctx.fill();
       ctx.fillStyle = asked ? cloud : dim;
       ctx.font = `${asked ? 600 : 400} ${rem}px ${css.fontFamily}`;
-      ctx.fillText(s.name.at(-1)!, label, y + 1);
+      ctx.fillText(s.name.at(-1)!, open, y + 1);
     });
     ctx.globalAlpha = 1;
   }

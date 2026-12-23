@@ -41,6 +41,13 @@
 }
 
 /* ---------------------------------------------------------------- tokens */
+/* Typed, so that scripts/neck.ts reads it in pixels. */
+@property --notch {
+  syntax: '<length>';
+  inherits: true;
+  initial-value: 0px;
+}
+
 :root {
   color-scheme: dark;
 
@@ -71,14 +78,16 @@
   --t-body: 1.125rem;
   --t-small: 0.9375rem;
 
-  --gutter: clamp(1.25rem, 5.2vw, 5.5rem);
+  /* What the camera takes from the sides of a phone that is held sideways. */
+  --notch: max(env(safe-area-inset-left), env(safe-area-inset-right));
+  --gutter: max(clamp(1.25rem, 5.2vw, 5.5rem), var(--notch));
   --space: clamp(5rem, 9vw, 8rem); /* between the sections of a page */
   --space-wide: clamp(8rem, 16vw, 15rem); /* between one piece of work and the next */
   --wide: 88rem;
   --text: 38rem;
   /* Where the name on the home page begins and ends, for the words that line up
      with it. It follows from the name's --size in Hero.astro. */
-  --name-edge: max(6.3%, 50% - 0.9275 * max(100svh, 36rem));
+  --name-edge: max(6.3%, 50% - 0.9275 * max(100svh, 36rem), var(--notch));
 
   --ease: cubic-bezier(0.22, 0.8, 0.24, 1);
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
