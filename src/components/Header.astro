@@ -37,11 +37,16 @@ const home = withBase('/');
   const bar = document.querySelector<HTMLElement>('[data-bar]')!;
 
   // On the home page, swap the sky bar for the solid one once the ridge has gone.
+  // On the way back the solid one slides out before it goes.
   const mark = document.querySelector('[data-bar-mark]');
   if (mark && bar.classList.contains('over-sky')) {
+    let leaving = 0;
     new IntersectionObserver(([entry]) => {
       const past = !entry.isIntersecting && entry.boundingClientRect.top < 0;
-      bar.classList.toggle('is-solid', past);
+      clearTimeout(leaving);
+      bar.classList.toggle('is-leaving', !past);
+      if (past) bar.classList.add('is-solid');
+      else leaving = window.setTimeout(() => bar.classList.remove('is-solid'), 300);
     }).observe(mark);
   }
 
@@ -143,6 +148,11 @@ const home = withBase('/');
   .over-sky.is-solid {
     position: fixed;
     inset: 0 0 auto;
+  }
+
+  .over-sky.is-solid.is-leaving {
+    transform: translateY(-100%);
+    transition-duration: 0.3s;
   }
 
   @media (max-width: 480px) {

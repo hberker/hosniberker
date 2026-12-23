@@ -20,7 +20,7 @@ const widths = [1000, 1500, 2000];
       formats={['avif', 'webp']}
       widths={widths}
       sizes={sizes}
-      quality={70}
+      quality={80}
       alt=""
       pictureAttributes={{ class: 'layer sky' }}
       loading="eager"
@@ -127,6 +127,15 @@ const widths = [1000, 1500, 2000];
     top: var(--y);
     height: calc(var(--h) * 0.67873);
     transform: translate3d(calc(var(--mx) * -5px), calc(var(--p) * 14cqh), 0);
+  }
+
+  /* The scan's sky was full of compression noise, so the layer has a clean one and
+     the grain goes back on here. */
+  .scene :global(.sky)::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: url('../images/hero/grain.png') 0 0 / 5.25rem;
   }
 
   .scene :global(.far) {
