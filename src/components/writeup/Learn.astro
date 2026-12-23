@@ -20,7 +20,7 @@
       The third time I fix the same word, the app suggests it for the dictionary. Once it is in,
       Whisper gets the second line with every recording.
     </p>
-    <button class="btn needs-js" type="button" data-replay>Replay</button>
+    <button class="btn needs-js needs-motion" type="button" data-replay>Replay</button>
   </figcaption>
 </figure>
 
@@ -61,8 +61,7 @@
     root.dataset.learn = 'learned';
   }
 
-  if (reducedMotion()) button.hidden = true;
-  else {
+  if (!reducedMotion()) {
     root.dataset.learn = 'typed';
     root.style.setProperty('--fixed', '0');
     right.style.setProperty('--shown', '0');

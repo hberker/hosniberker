@@ -110,7 +110,7 @@ const halves = [sentences.slice(0, 5), sentences.slice(5)].map((half, h) => {
   </div>
   <figcaption class="wrap below">
     <p>The start of a reading list from the app. Every tenth sentence is kept for the test.</p>
-    <button class="btn needs-js" type="button" data-replay>Replay</button>
+    <button class="btn needs-js needs-motion" type="button" data-replay>Replay</button>
   </figcaption>
 </figure>
 
@@ -194,8 +194,7 @@ const halves = [sentences.slice(0, 5), sentences.slice(5)].map((half, h) => {
     label.addEventListener('pointerleave', () => !raf && show(picked()));
   });
 
-  if (reducedMotion()) button.hidden = true;
-  else {
+  if (!reducedMotion()) {
     show(0, 0);
     root.dataset.aloud = 'reading';
     halves.forEach((half) => half.style.setProperty('--done', '-9'));

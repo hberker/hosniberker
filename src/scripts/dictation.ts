@@ -233,7 +233,6 @@ export function dictation(root: HTMLElement) {
         measure();
         begun = true;
         play();
-        replay.hidden = false;
       },
       0.5
     )

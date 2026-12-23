@@ -389,6 +389,11 @@ main[tabindex='-1']:focus {
     scroll-behavior: auto;
   }
 
+  /* What only plays a movement again. */
+  .needs-motion {
+    display: none !important;
+  }
+
   *,
   *::before,
   *::after {
