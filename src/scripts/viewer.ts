@@ -117,6 +117,8 @@ export function viewer(dialog: HTMLDialogElement) {
   reel.addEventListener('click', (e) => {
     if (!(e.target as HTMLElement).matches('img')) close();
   });
+  // Only Tab gives the reel focus. After a click, the arrow keys would frame it.
+  reel.addEventListener('mousedown', (e) => e.preventDefault());
 
   // Swiping moves the scroller by itself; the label follows whichever is centred.
   const settled = () => label(Math.round(reel.scrollLeft / reel.clientWidth));

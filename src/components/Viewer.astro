@@ -11,7 +11,7 @@ const slides = await Promise.all(
 ---
 
 <dialog class="viewer" aria-label="Photographs" data-viewer>
-  <ol class="reel" data-reel>
+  <ol class="reel" tabindex="0" data-reel>
     {
       slides.map(({ image, alt, name, number, roll, standIn }) => (
         <li data-name={name} data-place={`${number} of ${roll.frames.length}, ${roll.place}`}>
