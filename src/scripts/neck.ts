@@ -1,0 +1,315 @@
+/**
+ * Fretboard Trainer's figure: a neck you can play, one drill, and the app's own
+ * pitch detector listening to the synthesised string.
+ */
+import { STRINGS, freqToMidi, midiToFreq, noteMarkup } from '../lib/notes';
+import { FRAME, detectPitch, pluck } from '../lib/pitch';
+import { audio } from './audio';
+import { fitCanvas, onFrame, reducedMotion } from './frame';
+
+const GAUGE = [1.1, 1.35, 1.7, 2.2, 2.8, 3.5];
+const INLAYS = [3, 5, 7, 9, 12, 15];
+
+export function neck(root: HTMLElement) {
+  const get = <T extends HTMLElement>(name: string) => root.querySelector<T>(`[data-${name}]`)!;
+  const [board, finger, target, ask, heard, hint] = [
+    get('board'),
+    get<HTMLButtonElement>('finger'),
+    get('target'),
+    get('ask'),
+    get('heard'),
+    get<HTMLButtonElement>('hint'),
+  ];
+  const ctx = board.querySelector('canvas')!.getContext('2d')!;
+  const wrap = root.querySelector('.wrap')!;
+  const css = getComputedStyle(root);
+  const color = (name: string) => css.getPropertyValue(name).trim();
+  const [cloud, rock, dim] = [color('--cloud'), color('--rock'), color('--dim')];
+  const still = reducedMotion();
+
+  let [W, H, nut, scale, frets] = [0, 0, 0, 0, 15];
+  let ys: number[] = [];
+  const goal = { string: Number(root.dataset.string), fret: Number(root.dataset.fret) };
+  const at = { string: goal.string, fret: 0 };
+  const swing = STRINGS.map(() => ({ from: 0, amp: 0, age: 9 }));
+  let askedAt = 0;
+  let next = 0;
+  let lift = 0;
+
+  /** Distance of fret n from the nut: each one shortens the string by a semitone. */
+  const wire = (n: number) => nut + scale * (1 - 2 ** (-n / 12));
+  /** Where a finger goes: just behind the wire, or over the nut for an open string. */
+  const place = (n: number) => (n === 0 ? nut * 0.5 : (wire(n) + wire(n - 1)) / 2);
+
+  const resize = (w: number, h: number) => {
+    [W, H] = [w, h];
+    frets = W > 1200 ? 15 : W > 860 ? 12 : W > 560 ? 9 : 5;
+    const text = wrap.getBoundingClientRect().left + parseFloat(getComputedStyle(wrap).paddingLeft);
+    nut = Math.max(52, text);
+    scale = (W - nut) / (1 - 2 ** (-frets / 12));
+    const top = 26;
+    const gap = (H - top - 46) / 5;
+    ys = STRINGS.map((_, i) => top + gap * i);
+    move(at.string, Math.min(at.fret, frets));
+    draw();
+  };
+
+  function draw() {
+    ctx.clearRect(0, 0, W, H);
+    const [top, bottom] = [ys[0], ys[5]];
+    const mid = (top + bottom) / 2;
+
+    ctx.fillStyle = 'rgb(241 238 231 / 0.13)';
+    for (const n of INLAYS) {
+      if (n > frets) continue;
+      const x = place(n);
+      const off = n === 12 ? (bottom - top) / 5 : 0;
+      for (const y of off ? [mid - off, mid + off] : [mid]) {
+        ctx.beginPath();
+        ctx.arc(x, y, 6, 0, 7);
+        ctx.fill();
+      }
+    }
+
+    ctx.lineCap = 'round';
+    for (let n = 0; n < frets; n++) {
+      ctx.strokeStyle = n === 0 ? cloud : 'rgb(241 238 231 / 0.2)';
+      ctx.lineWidth = n === 0 ? 4 : 1.5;
+      ctx.beginPath();
+      ctx.moveTo(wire(n), top - (n ? 0 : 4));
+      ctx.lineTo(wire(n), bottom + (n ? 0 : 4));
+      ctx.stroke();
+    }
+
+    ctx.font = `400 15px ${css.fontFamily}`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillStyle = dim;
+    for (const n of INLAYS) if (n <= frets) ctx.fillText(String(n), place(n), bottom + 33);
+
+    const label = Math.min(nut * 0.5, nut - 26);
+    STRINGS.forEach((s, i) => {
+      const y = ys[i];
+      const asked = i === goal.string;
+      const v = swing[i];
+      const live = v.amp * Math.exp(-v.age / 0.42);
+      const from = v.from;
+      const bridge = nut + scale;
+      ctx.strokeStyle = s.wound ? rock : cloud;
+      ctx.globalAlpha = asked ? 1 : 0.55;
+      ctx.lineWidth = GAUGE[i];
+
+      if (live > 0.15) {
+        // A string moves too fast to see, so most of what shows is its blur.
+        ctx.save();
+        ctx.globalAlpha *= 0.16;
+        ctx.fillStyle = ctx.strokeStyle;
+        ctx.beginPath();
+        ctx.moveTo(from, y);
+        for (let x = from; x <= W; x += 8) ctx.lineTo(x, y - live * Math.sin((Math.PI * (x - from)) / (bridge - from)));
+        for (let x = W; x >= from; x -= 8) ctx.lineTo(x, y + live * Math.sin((Math.PI * (x - from)) / (bridge - from)));
+        ctx.fill();
+        ctx.restore();
+      }
+
+      ctx.beginPath();
+      ctx.moveTo(-4, y);
+      ctx.lineTo(live > 0.15 ? from : W + 4, y);
+      if (live > 0.15) {
+        const w = 62 + i * -4;
+        for (let x = from; x <= W + 4; x += 5) {
+          const u = (Math.PI * (x - from)) / (bridge - from);
+          ctx.lineTo(
+            x,
+            y +
+              live *
+                (Math.sin(u) * Math.cos(w * v.age) +
+                  0.4 * Math.sin(u * 2) * Math.cos(w * 2 * v.age + 0.5) * Math.exp(-v.age * 3) +
+                  0.3 * Math.sin(u * 5) * Math.cos(w * 3.1 * v.age) * Math.exp(-v.age * 7))
+          );
+        }
+      }
+      ctx.stroke();
+
+      // The string's name sits in a gap in it, left of the nut.
+      ctx.globalAlpha = 1;
+      ctx.fillStyle = color('--ground');
+      ctx.beginPath();
+      ctx.arc(label, y, 13, 0, 7);
+      ctx.fill();
+      ctx.fillStyle = asked ? cloud : dim;
+      ctx.font = `${asked ? 600 : 400} 16px ${css.fontFamily}`;
+      ctx.fillText(s.name.at(-1)!, label, y + 1);
+    });
+    ctx.globalAlpha = 1;
+  }
+
+  function move(string: number, fret: number) {
+    at.string = Math.max(0, Math.min(5, string));
+    at.fret = Math.max(0, Math.min(frets, fret));
+    finger.style.setProperty('--x', place(at.fret).toFixed(1));
+    finger.style.setProperty('--y', ys[at.string].toFixed(1));
+  }
+
+  const describe = () => {
+    const where = at.fret === 0 ? 'open' : `fret ${at.fret}`;
+    finger.setAttribute('aria-label', `${STRINGS[at.string].name} string, ${where}`);
+  };
+
+  function locate(e: MouseEvent) {
+    const box = board.getBoundingClientRect();
+    const [x, y] = [e.clientX - box.left, e.clientY - box.top];
+    let string = 0;
+    ys.forEach((v, i) => {
+      if (Math.abs(v - y) < Math.abs(ys[string] - y)) string = i;
+    });
+    let fret = 0;
+    while (fret < frets && x > wire(fret)) fret++;
+    return { string, fret };
+  }
+
+  function shake(string: number, fret: number, amp: number) {
+    swing[string] = { from: fret === 0 ? nut : wire(fret), amp: still ? 0 : amp, age: 0 };
+  }
+
+  /** The nearest place on the asked string that has the asked note, any octave. */
+  const nearest = (fret: number) =>
+    [goal.fret - 12, goal.fret, goal.fret + 12]
+      .filter((f) => f >= 0 && f <= frets)
+      .sort((a, b) => Math.abs(a - fret) - Math.abs(b - fret))[0];
+
+  function play() {
+    if (!askedAt) askedAt = performance.now();
+    const { string, fret } = at;
+    const midi = STRINGS[string].open + fret;
+    shake(string, fret, 9);
+
+    const { ac, out } = audio();
+    const wave = pluck(midiToFreq(midi), 1.8, ac.sampleRate);
+    const buffer = ac.createBuffer(1, wave.length, ac.sampleRate);
+    buffer.copyToChannel(wave, 0);
+    const src = new AudioBufferSourceNode(ac, { buffer });
+    const gain = new GainNode(ac, { gain: 0.42 });
+    gain.gain.setTargetAtTime(0, ac.currentTime + 1.5, 0.09);
+    src.connect(gain).connect(out);
+    src.start();
+
+    // Listen to the string, a moment after the attack, the way the app does.
+    const start = Math.round(ac.sampleRate * 0.09);
+    const reading = detectPitch(wave.subarray(start, start + FRAME), ac.sampleRate);
+    const note = reading ? Math.round(freqToMidi(reading.freq)) : midi;
+    const hz = (reading?.freq ?? midiToFreq(midi)).toFixed(1);
+
+    finger.innerHTML = noteMarkup(note);
+    finger.toggleAttribute('data-down', true);
+    clearTimeout(lift);
+    lift = window.setTimeout(() => finger.toggleAttribute('data-down', false), 1500);
+
+    const said = `Heard <b>${noteMarkup(note)}</b> at ${hz} Hz. `;
+    if (next) {
+      heard.innerHTML = said;
+      return;
+    }
+    const want = STRINGS[goal.string].open + goal.fret;
+    const same = (((note - want) % 12) + 12) % 12 === 0;
+    if (same && string === goal.string) {
+      const secs = (performance.now() - askedAt) / 1000;
+      heard.innerHTML = `${said}Found in ${secs < 60 ? secs.toFixed(1) + ' seconds' : 'over a minute'}.`;
+      root.toggleAttribute('data-found', true);
+      target.hidden = true;
+      next = window.setTimeout(another, 1900);
+    } else if (string !== goal.string) {
+      heard.innerHTML = `${said}${same ? 'Right note, wrong string.' : `That is the ${STRINGS[string].name} string.`}`;
+    } else {
+      const off = nearest(fret) - fret;
+      const n = Math.abs(off);
+      heard.innerHTML = `${said}${n === 1 ? 'One fret' : `${n} frets`} too ${off > 0 ? 'low' : 'high'}.`;
+    }
+  }
+
+  function another() {
+    ask.toggleAttribute('data-swap', true);
+    const last = goal.string;
+    window.setTimeout(() => {
+      do goal.string = Math.floor(Math.random() * 6);
+      while (goal.string === last);
+      goal.fret = 1 + Math.floor(Math.random() * Math.min(12, frets - 1));
+      const midi = STRINGS[goal.string].open + goal.fret;
+      ask.innerHTML = `Find <span class="what">${noteMarkup(midi)}</span> on the ${STRINGS[goal.string].name} string`;
+      root.toggleAttribute('data-found', false);
+      ask.toggleAttribute('data-swap', false);
+      askedAt = performance.now();
+      next = 0;
+      draw();
+    }, 260);
+  }
+
+  hint.addEventListener('click', () => {
+    if (next) return;
+    target.style.setProperty('--x', place(goal.fret).toFixed(1));
+    target.style.setProperty('--y', ys[goal.string].toFixed(1));
+    target.hidden = false;
+    const midi = STRINGS[goal.string].open + goal.fret;
+    heard.innerHTML = `<b>${noteMarkup(midi)}</b> is at fret ${goal.fret} of the ${STRINGS[goal.string].name} string.`;
+    move(goal.string, at.fret);
+    describe();
+  });
+
+  // Mouse: play on the way down, and strum by dragging. Touch: play on a tap,
+  // so that a swipe down the page stays a swipe.
+  let dragging = false;
+  board.addEventListener('pointerdown', (e) => {
+    if (e.pointerType === 'touch' || e.button !== 0) return;
+    e.preventDefault();
+    dragging = true;
+    const p = locate(e);
+    move(p.string, p.fret);
+    describe();
+    play();
+  });
+  addEventListener('pointerup', () => (dragging = false));
+  board.addEventListener('pointermove', (e) => {
+    if (e.pointerType === 'touch') return;
+    const p = locate(e);
+    if (p.string === at.string && p.fret === at.fret) return;
+    const crossed = p.string !== at.string;
+    move(p.string, p.fret);
+    finger.toggleAttribute('data-down', false);
+    if (dragging && crossed) play();
+    else if (crossed) shake(p.string, p.fret, 2.5);
+    if (!askedAt) askedAt = performance.now();
+  });
+  board.addEventListener('click', (e) => {
+    const byKey = e.detail === 0;
+    const byTouch = (e as PointerEvent).pointerType === 'touch';
+    if (byTouch) {
+      const p = locate(e);
+      move(p.string, p.fret);
+      describe();
+    }
+    if (byKey || byTouch) play();
+  });
+  finger.addEventListener('keydown', (e) => {
+    const step = { ArrowUp: [-1, 0], ArrowDown: [1, 0], ArrowLeft: [0, -1], ArrowRight: [0, 1] }[e.key];
+    if (!step) return;
+    e.preventDefault();
+    move(at.string + step[0], at.fret + step[1]);
+    finger.toggleAttribute('data-down', false);
+    describe();
+  });
+
+  if (matchMedia('(hover: none)').matches) heard.textContent = 'Tap a string to play it.';
+  fitCanvas(ctx, resize);
+  document.fonts.ready.then(draw);
+
+  let quiet = 0;
+  onFrame(board, (_, dt) => {
+    let moving = false;
+    for (const v of swing) {
+      v.age += dt;
+      if (v.age < 3) moving = true;
+    }
+    quiet = moving ? 0 : quiet + 1;
+    if (quiet < 2) draw();
+  });
+}

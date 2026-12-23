@@ -31,6 +31,7 @@ export default defineConfig({
   base,
   trailingSlash: 'ignore',
   integrations: [sitemap()],
+  devToolbar: { enabled: false },
   build: {
     // Emits predictable /path/index.html files that GitHub Pages
     // serves natively at extension-free URLs.

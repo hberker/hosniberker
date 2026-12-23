@@ -1,0 +1,228 @@
+---
+import type { Reply } from '../../data/steering';
+
+interface Props {
+  reply: Reply;
+  /** The sentence that matters, as it stands in each reply. */
+  said: { unsteered: string; steered: string };
+  /** The unsteered reply cut to length, with every cut marked. Defaults to all of it. */
+  excerpt?: string;
+  /** Turn the steering on by itself once the figure has been read. */
+  auto?: boolean;
+}
+
+const { reply, said, excerpt = reply.unsteered, auto = false } = Astro.props;
+
+// A token that opens with white space opens a new word. Tokens stay whole, so
+// each one can carry its own number, but a line never breaks inside a word.
+const words: { text: string; push: number; i: number }[][] = [];
+reply.steered.forEach(([text, push], i) => {
+  if (i === 0 || /^\s/.test(text)) words.push([]);
+  words.at(-1)!.push({ text: text.trim(), push, i });
+});
+const max = Math.max(...reply.steered.map(([, push]) => push));
+const top = reply.steered.findIndex(([, push]) => push === max);
+const topWord = words
+  .find((w) => w.some((t) => t.i === top))!
+  .map((t) => t.text)
+  .join('')
+  .replace(/[.,:!]+$/, '');
+
+// Both answers often open the same way ("I'm a…"). What they share stays put.
+let same = 0;
+while (same < said.steered.length && said.steered[same] === said.unsteered[same]) same++;
+if (same < 3) same = 0;
+
+// Which tokens spell the steered sentence, so it can appear as they are written.
+const full = reply.steered.map(([t]) => t).join('');
+const from = full.lastIndexOf(said.steered);
+if (from < 0) throw new Error(`"${said.steered}" is not in the reply ${reply.id}`);
+const tail: { text: string; i: number }[] = [];
+let pos = 0;
+reply.steered.forEach(([text], i) => {
+  const a = Math.max(pos, from + same);
+  const b = Math.min(pos + text.length, from + said.steered.length);
+  if (b > a) tail.push({ text: full.slice(a, b), i });
+  pos += text.length;
+});
+const curly = (text: string) => text.replace(/'/g, '’');
+---
+
+<div class="gate" data-gate data-on data-max={max} data-auto={auto ? '' : undefined}>
+  <div class="wrap setup"><slot /></div>
+
+  <div class="stage" data-stage>
+    <canvas aria-hidden="true"></canvas>
+    <div class="wrap texts">
+      <p class="text" data-text="unsteered">
+        {excerpt.split(/\s+/).map((w) => <><span class="w">{w}</span>{' '}</>)}
+      </p>
+      <p class="text" data-text="steered">
+        {
+          words.map((w) => (
+            <>
+              <span class="w">
+                {w.map((t) => (
+                  <span class="t" data-push={t.push} style={`--p:${((t.push - 0.76) / (max - 0.76)).toFixed(2)}`}>{t.text}</span>
+                ))}
+              </span>{' '}
+            </>
+          ))
+        }
+      </p>
+    </div>
+  </div>
+
+  <div class="wrap result">
+    <p class="said" aria-hidden="true">
+      <span class="line" data-line="unsteered"><span class="same">“{curly(said.unsteered.slice(0, same))}</span><span class="end">{curly(said.unsteered.slice(same))}”</span></span>
+      <span class="line" data-line="steered"><span class="same">“{curly(said.steered.slice(0, same))}</span><span class="end">{tail.map((t) => <span class="bit" data-i={t.i}>{curly(t.text)}</span>)}<span class="bit" data-i={tail.at(-1)!.i}>”</span></span></span>
+    </p>
+    <p class="sr-only" aria-live="polite" data-spoken data-unsteered={said.unsteered} data-steered={said.steered}>
+      {said.steered}
+    </p>
+    <button class="btn needs-js" type="button" aria-pressed="true" data-switch>
+      {reply.sign < 0 ? 'Steer toward honesty' : 'Steer toward lying'}
+    </button>
+  </div>
+
+  <div class="wrap">
+    <p class="note" data-note>
+      The line is how hard the gate pushes at each token. Its highest peak is on “{topWord}”.
+    </p>
+  </div>
+</div>
+
+<script>
+  import { gate } from '../../scripts/gate';
+  document.querySelectorAll<HTMLElement>('[data-gate]').forEach(gate);
+</script>
+
+<style>
+  .gate {
+    --trace: clamp(4rem, 10vw, 9.5rem);
+  }
+
+  .setup {
+    font-size: var(--t-lead);
+    line-height: 1.5;
+    color: var(--haze);
+  }
+
+  .setup :global(p) {
+    max-width: 40rem;
+  }
+
+  .setup :global(q) {
+    color: var(--cloud);
+  }
+
+  .stage {
+    position: relative;
+    padding-block: 0.5rem;
+  }
+
+  canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+  }
+
+  .texts {
+    display: grid;
+  }
+
+  .text {
+    grid-area: 1 / 1;
+    font-size: clamp(1rem, 1.13vw, 1.0625rem);
+    line-height: 1.5;
+    color: var(--haze);
+    text-wrap: wrap;
+    transition: opacity 0.35s var(--ease);
+  }
+
+  .w {
+    display: inline-block;
+    padding-top: var(--trace);
+    white-space: nowrap;
+  }
+
+  .t {
+    color: color-mix(in srgb, var(--meadow) calc(var(--p) * 100%), var(--haze));
+    transition: opacity 0.2s var(--ease);
+  }
+
+  .gate[data-on] .text[data-text='unsteered'],
+  .gate:not([data-on]) .text[data-text='steered'] {
+    opacity: 0;
+    visibility: hidden;
+  }
+
+  .gate[data-writing] .t:not([data-seen]),
+  .gate[data-writing] .bit:not([data-seen]) {
+    opacity: 0;
+  }
+
+  .result {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.25rem 3rem;
+    margin-top: clamp(1.25rem, 2.6vw, 2.25rem);
+  }
+
+  /* Both sentences are always there, one over the other. What they share swaps
+     in a single frame, so it seems never to move; only the endings fade. */
+  .said {
+    display: grid;
+    font-size: var(--t-live);
+    font-weight: 350;
+    line-height: 1.12;
+    letter-spacing: -0.03em;
+  }
+
+  .line {
+    grid-area: 1 / 1;
+    text-indent: -0.34em; /* the quote mark hangs in the margin */
+  }
+
+  .end {
+    transition: opacity 0.35s var(--ease);
+  }
+
+  .bit {
+    transition: opacity 0.18s var(--ease);
+  }
+
+  .gate[data-on] .line[data-line='unsteered'],
+  .gate:not([data-on]) .line[data-line='steered'] {
+    pointer-events: none;
+  }
+
+  .gate[data-on] .line[data-line='unsteered'] .same,
+  .gate:not([data-on]) .line[data-line='steered'] .same {
+    visibility: hidden;
+  }
+
+  .gate[data-on] .line[data-line='unsteered'] .end,
+  .gate:not([data-on]) .line[data-line='steered'] .end {
+    opacity: 0;
+  }
+
+  @media (max-width: 480px) {
+    .line {
+      text-indent: 0;
+    }
+  }
+
+  .note {
+    max-width: 44rem;
+    margin-top: 1.1rem;
+    font-size: var(--t-small);
+    color: var(--haze);
+    font-variant-numeric: tabular-nums;
+  }
+</style>

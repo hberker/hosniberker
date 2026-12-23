@@ -9,7 +9,7 @@ export interface Role {
 
 export const experience: Role[] = [
   {
-    when: '2023 – now',
+    when: '2023 to now',
     org: 'Bloomberg',
     url: 'https://www.bloomberg.com/company/',
     role: 'Senior Software Engineer',
@@ -20,7 +20,7 @@ export const experience: Role[] = [
     stack: ['Python', 'fine-tuning', 'evals', 'human-in-the-loop', 'C++'],
   },
   {
-    when: 'Summer 2022',
+    when: 'summer 2022',
     org: 'Google',
     url: 'https://www.google.com/photos/about/',
     role: 'Software Engineer Intern',
@@ -29,7 +29,7 @@ export const experience: Role[] = [
     ],
   },
   {
-    when: '2020 – 2022',
+    when: '2020 to 2022',
     org: 'TechSmith',
     url: 'https://www.techsmith.com/camtasia/',
     role: 'Software Engineer Intern',
@@ -39,7 +39,7 @@ export const experience: Role[] = [
     stack: ['C#', 'C++', 'XAML'],
   },
   {
-    when: 'Summer 2021',
+    when: 'summer 2021',
     org: 'Vectorworks',
     url: 'https://www.vectorworks.net',
     role: 'Software Engineer Intern',
@@ -49,7 +49,7 @@ export const experience: Role[] = [
     stack: ['Python'],
   },
   {
-    when: '2019 – 2020',
+    when: '2019 to 2020',
     org: 'Fraunhofer USA',
     url: 'https://www.fraunhofer.org',
     role: 'Software Engineering Intern',

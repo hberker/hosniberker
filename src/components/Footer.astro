@@ -1,112 +1,142 @@
 ---
 import { site } from '../data/site';
 import { build } from '../lib/build';
+import { ridgePath } from '../data/ridge';
 
-interface Props {
-  wide?: boolean;
-}
-
-const { wide = false } = Astro.props;
+const built = new Date(`${build.date}T12:00:00Z`).toLocaleDateString('en-US', {
+  dateStyle: 'long',
+  timeZone: 'UTC',
+});
 ---
 
-<footer class:list={['edge-print', { wide }]}>
-  <div class="edge-rule">
-    <div class="edge-clip dot-clip">
-      <p class="edge-line dot-list">
-        <span class="edge-item dot-item">{site.name}</span><span class="edge-item dot-item"
-          >{' '}<span class="sep" aria-hidden="true">·</span>{' '}{site.location}</span
-        ><span class="edge-item dot-item"
-          >{' '}<span class="sep" aria-hidden="true">·</span>{' '}Built <time datetime={build.date}
-            >{build.date}</time
-          ></span
-        >{
+<footer>
+  <svg class="ridge" viewBox="0 0 1000 100" preserveAspectRatio="none" aria-hidden="true" data-ridge>
+    <path d={ridgePath(1000, 100)} vector-effect="non-scaling-stroke"></path>
+  </svg>
+
+  <div class="wrap">
+    <h2 class="sr-only">Contact</h2>
+    <div class="fit"><a class="email" href={`mailto:${site.email}`}>{site.email}</a></div>
+    <div class="small">
+      <ul>
+        <li><a class="link" href={site.github}>GitHub</a></li>
+        <li><a class="link" href={site.linkedin}>LinkedIn</a></li>
+        <li><a class="link" href="https://github.com/hberker/hosniberker">Source of this site</a></li>
+      </ul>
+      <p>
+        Built <time datetime={build.date}>{built}</time>{
           build.sha && (
-            <span class="edge-item dot-item">
+            <>
               {' '}
-              <span class="sep" aria-hidden="true">·</span>{' '}
-              <a href={`https://github.com/hberker/hosniberker/commit/${build.sha}`}>{build.sha}</a>
-            </span>
+              from{' '}
+              <a class="link" href={`https://github.com/hberker/hosniberker/commit/${build.sha}`}>
+                {build.sha}
+              </a>
+            </>
           )
-        }<span class="edge-item dot-item"
-          >{' '}<span class="sep" aria-hidden="true">·</span>{' '}<a
-            href="https://github.com/hberker/hosniberker"
-            target="_blank"
-            rel="noopener noreferrer"
-            >Source<span aria-hidden="true">&nbsp;↗</span><span class="sr-only"
-              >{' '}(opens in a new tab)</span
-            ></a
-          ></span
-        >
+        }
       </p>
     </div>
   </div>
 </footer>
 
+<script>
+  import { ridgePath } from '../data/ridge';
+  import { onFirstView, reducedMotion } from '../scripts/frame';
+
+  // The line comes in flat and, left to right, turns out to have been the ridge.
+  const svg = document.querySelector<SVGSVGElement>('[data-ridge]')!;
+  const path = svg.querySelector('path')!;
+  if (!reducedMotion()) {
+    path.setAttribute('d', ridgePath(1000, 100, () => 0));
+    onFirstView(
+      svg,
+      () => {
+        const start = performance.now();
+        const rise = (now: number) => {
+          const t = (now - start) / 1000;
+          const point = (i: number, n: number) => {
+            const u = Math.max(0, t - (i / n) * 1.1);
+            // a spring with a little give, so it settles like a plucked string
+            return 1 - Math.exp(-4.2 * u) * Math.cos(7.5 * u);
+          };
+          path.setAttribute('d', ridgePath(1000, 100, point));
+          if (t < 3.2) requestAnimationFrame(rise);
+          else path.setAttribute('d', ridgePath(1000, 100));
+        };
+        requestAnimationFrame(rise);
+      },
+      0.6
+    );
+  }
+</script>
+
 <style>
-  .edge-print {
-    max-width: 46rem;
-    margin-inline: auto;
-    padding: 3.5rem 1.5rem 4rem;
+  footer {
+    margin-top: clamp(8rem, 16vw, 15rem);
+    padding-bottom: clamp(2rem, 4vw, 3.5rem);
   }
 
-  .edge-print.wide {
-    max-width: 1140px;
-    padding-inline: 3.5rem;
+  .ridge {
+    width: 100%;
+    height: max(5.5rem, 13vw);
+    overflow: visible;
   }
 
-  .edge-rule {
-    border-top: 1px solid var(--border);
-    padding-top: 1.75rem;
+  .ridge path {
+    fill: none;
+    stroke: var(--cloud);
+    stroke-width: 2.25;
+    stroke-linejoin: round;
   }
 
-  .edge-clip {
-    margin-inline: -6px;
-    padding-inline: 6px;
+  /* Set to fill the column edge to edge, like the name at the top of the site. */
+  .fit {
+    container-type: inline-size;
+    margin-top: clamp(3rem, 6vw, 5.5rem);
   }
 
-  .edge-line {
-    align-items: baseline;
-    font-family: var(--mono);
-    font-size: 0.625rem;
-    line-height: max(26px, 2.4em);
-    letter-spacing: 0.18em;
-    text-transform: uppercase;
-    color: var(--accent);
-  }
-
-  .edge-item {
+  .email {
+    display: block;
+    width: fit-content;
+    margin-left: -0.075em;
+    padding-block: 0.08em;
+    font-size: 10.04cqw;
+    font-weight: 350;
+    line-height: 1.1;
+    letter-spacing: -0.035em;
     white-space: nowrap;
+    transition: color 0.25s var(--ease);
   }
 
-  .edge-line a {
+  .email:hover {
+    color: var(--sky);
+  }
+
+  .small {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.25rem 3rem;
+    margin-top: clamp(1.5rem, 3vw, 2.5rem);
+    font-size: 1.0625rem;
+  }
+
+  ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 1.75rem;
+  }
+
+  li a {
     display: inline-flex;
     align-items: center;
-    min-width: 24px;
-    min-height: 24px;
-    text-decoration: underline;
-    text-decoration-color: var(--border-strong);
-    text-decoration-thickness: 1px;
-    text-underline-offset: 0.25em;
-    transition:
-      color 0.15s var(--ease),
-      text-decoration-color 0.15s var(--ease);
+    min-height: 2.75rem;
   }
 
-  .edge-line a:hover,
-  .edge-line a:focus-visible {
-    color: var(--ink);
-    text-decoration-color: var(--accent);
-  }
-
-  @media (max-width: 640px) {
-    .edge-print.wide {
-      padding-inline: 1.4rem;
-    }
-  }
-
-  @media (max-width: 480px) {
-    .edge-print:not(.wide) {
-      padding-inline: 1rem;
-    }
+  p {
+    font-size: var(--t-small);
+    color: var(--dim);
   }
 </style>

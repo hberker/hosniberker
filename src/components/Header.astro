@@ -1,0 +1,167 @@
+---
+import { site } from '../data/site';
+import { withBase } from '../lib/url';
+
+interface Props {
+  current?: 'home' | 'work' | 'film';
+  /** The home page opens on a photograph with the name already in it, so the
+      bar starts as dark links on the sky and only becomes a bar after it. */
+  overSky?: boolean;
+}
+
+const { current, overSky = false } = Astro.props;
+const home = withBase('/');
+---
+
+<header class:list={['bar', { 'over-sky': overSky }]} data-bar>
+  <div class="wrap inner">
+    <a class="brand" href={home} aria-current={current === 'home' ? 'page' : undefined}>
+      {site.name}
+    </a>
+    <nav aria-label="Site">
+      <ul>
+        <li>
+          <a href={`${home}#work`} aria-current={current === 'work' ? 'true' : undefined}>Work</a>
+        </li>
+        <li class="roomy"><a href={`${home}#experience`}>Experience</a></li>
+        <li>
+          <a href={withBase('/film/')} aria-current={current === 'film' ? 'page' : undefined}>Film</a>
+        </li>
+        <li><a href={`mailto:${site.email}`}>Email</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<script>
+  const bar = document.querySelector<HTMLElement>('[data-bar]')!;
+
+  // On the home page, swap the sky bar for the solid one once the ridge has gone.
+  const mark = document.querySelector('[data-bar-mark]');
+  if (mark && bar.classList.contains('over-sky')) {
+    new IntersectionObserver(([entry]) => {
+      const past = !entry.isIntersecting && entry.boundingClientRect.top < 0;
+      bar.classList.toggle('is-solid', past);
+    }).observe(mark);
+  }
+
+  // Out of the way while reading down the page, back on the way up.
+  let last = scrollY;
+  addEventListener(
+    'scroll',
+    () => {
+      const y = scrollY;
+      if (Math.abs(y - last) < 8) return;
+      bar.classList.toggle('is-away', y > last && y > 160);
+      last = y;
+    },
+    { passive: true }
+  );
+</script>
+
+<style>
+  .bar {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    background: linear-gradient(var(--ground) 55%, transparent);
+    transition: transform 0.45s var(--ease);
+  }
+
+  .bar.is-away:not(:focus-within) {
+    transform: translateY(-100%);
+  }
+
+  .inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.5rem;
+    padding-block: 1.1rem 1.6rem;
+  }
+
+  .brand,
+  nav a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    white-space: nowrap;
+  }
+
+  .brand {
+    font-size: 1.1875rem;
+    font-weight: 450;
+    letter-spacing: -0.01em;
+    view-transition-name: brand;
+  }
+
+  nav ul {
+    display: flex;
+    gap: clamp(1rem, 2.4vw, 2.25rem);
+  }
+
+  nav a {
+    font-size: 1.0625rem;
+    color: var(--haze);
+    transition: color 0.2s var(--ease);
+  }
+
+  nav a[aria-current] {
+    color: var(--cloud);
+  }
+
+  .brand:hover,
+  nav a:hover {
+    color: var(--sky);
+  }
+
+  /* ----------------------------------------------------------- over the sky */
+  .over-sky:not(.is-solid) {
+    position: absolute;
+    inset: 0 0 auto;
+    background: none;
+    transform: none;
+    transition: none;
+  }
+
+  .over-sky:not(.is-solid) .brand {
+    visibility: hidden;
+  }
+
+  .over-sky:not(.is-solid) nav a {
+    color: var(--ink);
+    font-weight: 500;
+  }
+
+  .over-sky:not(.is-solid) nav a:hover {
+    color: #000;
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.25em;
+  }
+
+  .over-sky.is-solid {
+    position: fixed;
+    inset: 0 0 auto;
+  }
+
+  @media (max-width: 480px) {
+    .roomy {
+      display: none;
+    }
+
+    .inner {
+      padding-block: 0.6rem 1.1rem;
+    }
+
+    nav a {
+      min-width: 2.75rem;
+      justify-content: center;
+    }
+
+    nav ul {
+      gap: 0.5rem;
+      margin-right: -0.15rem;
+    }
+  }
+</style>

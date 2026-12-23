@@ -1,10 +1,6 @@
 ---
-import '@fontsource-variable/inter';
-import '@fontsource-variable/geist-mono';
-import '@fontsource-variable/space-grotesk';
-import interWoff2 from '@fontsource-variable/inter/files/inter-latin-wght-normal.woff2?url';
-import geistMonoWoff2 from '@fontsource-variable/geist-mono/files/geist-mono-latin-wght-normal.woff2?url';
-import spaceGroteskWoff2 from '@fontsource-variable/space-grotesk/files/space-grotesk-latin-wght-normal.woff2?url';
+import '@fontsource-variable/national-park';
+import parkWoff2 from '@fontsource-variable/national-park/files/national-park-latin-wght-normal.woff2?url';
 import '../styles/global.css';
 import { site } from '../data/site';
 import { withBase } from '../lib/url';
@@ -13,11 +9,18 @@ interface Props {
   title?: string;
   description?: string;
   noindex?: boolean;
+  /** browser chrome colour; the home page opens on sky, everything else on the ground */
+  themeColor?: string;
 }
 
-const { title, description = site.description, noindex = false } = Astro.props;
+const {
+  title,
+  description = site.description,
+  noindex = false,
+  themeColor = '#0b0d09',
+} = Astro.props;
 const pageTitle = title ? `${title} · ${site.name}` : `${site.name} · ${site.role}`;
-const ogImageAlt = `${site.name} · ${site.role}`;
+const ogImageAlt = `${site.name}, ${site.role}, ${site.location}`;
 const canonical = new URL(Astro.url.pathname, Astro.site);
 const ogImage = new URL(withBase('/og.png'), Astro.site);
 ---
@@ -26,7 +29,7 @@ const ogImage = new URL(withBase('/og.png'), Astro.site);
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>{pageTitle}</title>
     <meta name="description" content={description} />
     <meta name="author" content={site.name} />
@@ -34,9 +37,7 @@ const ogImage = new URL(withBase('/og.png'), Astro.site);
     {!noindex && <link rel="canonical" href={canonical} />}
     <link rel="icon" type="image/svg+xml" href={withBase('/favicon.svg')} />
     <link rel="sitemap" href={withBase('/sitemap-index.xml')} />
-    <link rel="preload" as="font" type="font/woff2" href={interWoff2} crossorigin />
-    <link rel="preload" as="font" type="font/woff2" href={geistMonoWoff2} crossorigin />
-    <link rel="preload" as="font" type="font/woff2" href={spaceGroteskWoff2} crossorigin />
+    <link rel="preload" as="font" type="font/woff2" href={parkWoff2} crossorigin />
     <meta name="generator" content={Astro.generator} />
 
     <meta property="og:type" content="website" />
@@ -54,7 +55,15 @@ const ogImage = new URL(withBase('/og.png'), Astro.site);
     <meta name="twitter:image" content={ogImage} />
     <meta name="twitter:image:alt" content={ogImageAlt} />
 
-    <meta name="theme-color" content="#09090b" />
+    <meta name="theme-color" content={themeColor} />
+    <slot name="head" />
+    <noscript>
+      <style>
+        .needs-js {
+          display: none !important;
+        }
+      </style>
+    </noscript>
 
     <!-- GoatCounter (no-cookie page analytics). Counts only once the
          `hberker` site code is registered at goatcounter.com; it skips

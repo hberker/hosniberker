@@ -1,0 +1,116 @@
+---
+import { projects } from '../data/projects';
+import { withBase } from '../lib/url';
+
+interface Props {
+  slug: string;
+}
+
+const { slug } = Astro.props;
+const project = projects.find((p) => p.slug === slug);
+if (!project) throw new Error(`No project with the slug "${slug}" in src/data/projects.ts`);
+const page = project.writeup ? withBase(`/projects/${slug}/`) : undefined;
+// Break names at spaces only, never at the hyphen in "Attention-Gated".
+const name = project.name.split(' ');
+---
+
+<article class="project" aria-labelledby={`${slug}-name`}>
+  <header class="wrap head">
+    <h3 id={`${slug}-name`}>
+      <a href={page}>{name.map((word, i) => <>{i > 0 && ' '}<span>{word}</span></>)}</a>
+    </h3>
+    <div class="about">
+      <p>{project.summary}</p>
+      <ul class="links">
+        {
+          page && (
+            <li>
+              <a class="link" href={page}>
+                How it works<span class="sr-only">: {project.name}</span>
+              </a>
+            </li>
+          )
+        }
+        {
+          project.links.map(({ label, href }) => (
+            <li>
+              <a class="link" href={href}>
+                {label}
+                <span class="sr-only">: {project.name}</span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </header>
+  <slot />
+</article>
+
+<style>
+  .project {
+    display: grid;
+    gap: clamp(2.5rem, 4.5vw, 4.25rem);
+  }
+
+  .head {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: 2rem;
+    align-items: start;
+  }
+
+  h3 {
+    grid-column: 1 / span 6;
+    font-size: var(--t-section);
+    font-weight: 350;
+    line-height: 1.05;
+    letter-spacing: -0.025em;
+  }
+
+  h3 span {
+    white-space: nowrap;
+  }
+
+  h3 a {
+    transition: color 0.2s var(--ease);
+  }
+
+  h3 a[href]:hover {
+    color: var(--sky);
+  }
+
+  .about {
+    grid-column: 7 / -1;
+    padding-top: 0.45rem;
+    font-size: var(--t-lead);
+    line-height: 1.5;
+    color: var(--haze);
+  }
+
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 1.5rem;
+    margin-top: 0.75rem;
+    font-size: 1.0625rem;
+    color: var(--cloud);
+  }
+
+  .links a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+  }
+
+  @media (max-width: 860px) {
+    .head {
+      display: block;
+    }
+
+    .about {
+      max-width: 34rem;
+      padding-top: 0.9rem;
+    }
+  }
+</style>

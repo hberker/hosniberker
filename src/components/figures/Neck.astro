@@ -1,0 +1,185 @@
+---
+import { STRINGS, noteMarkup } from '../../lib/notes';
+
+// The same first question everywhere: C sharp, fourth fret of the A string.
+const first = { string: 4, fret: 4 };
+const midi = STRINGS[first.string].open + first.fret;
+---
+
+<div class="neck needs-js" data-neck data-string={first.string} data-fret={first.fret}>
+  <div class="wrap">
+    <p class="ask" aria-live="polite" data-ask>
+      Find <span class="what" set:html={noteMarkup(midi)} /> on the {STRINGS[first.string].name} string
+    </p>
+  </div>
+
+  <div class="board" data-board>
+    <canvas aria-hidden="true"></canvas>
+    <span class="target" data-target aria-hidden="true" hidden></span>
+    <button
+      class="finger"
+      type="button"
+      data-finger
+      aria-label={`${STRINGS[first.string].name} string, open. Arrow keys move, Enter plucks.`}
+    ></button>
+  </div>
+
+  <div class="wrap below">
+    <p class="heard" aria-live="polite" data-heard>Click a string to play it.</p>
+    <button class="btn" type="button" data-hint>Show me</button>
+  </div>
+</div>
+
+<script>
+  import { neck } from '../../scripts/neck';
+  document.querySelectorAll<HTMLElement>('[data-neck]').forEach(neck);
+</script>
+
+<style>
+  .ask {
+    font-size: var(--t-live);
+    font-weight: 350;
+    line-height: 1.08;
+    letter-spacing: -0.03em;
+    transition: opacity 0.25s var(--ease);
+  }
+
+  .ask[data-swap] {
+    opacity: 0;
+  }
+
+  .ask :global(.what) {
+    color: var(--rock);
+    transition: color 0.25s var(--ease);
+  }
+
+  .neck[data-found] .ask :global(.what) {
+    color: var(--meadow);
+  }
+
+  .neck :global(.note) {
+    white-space: nowrap;
+  }
+
+  .neck :global(.sharp) {
+    display: inline-block;
+    width: 0.36em;
+    height: 0.655em;
+    margin-left: 0.05em;
+    overflow: visible;
+    vertical-align: 0.12em;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.9;
+    stroke-linecap: round;
+  }
+
+  .board {
+    position: relative;
+    height: clamp(17rem, 24vw, 21rem);
+    margin-top: clamp(1rem, 2vw, 1.75rem);
+    cursor: pointer;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+  }
+
+  canvas {
+    width: 100%;
+    height: 100%;
+  }
+
+  .finger,
+  .target {
+    --s: 2.25rem;
+    position: absolute;
+    left: calc(var(--x, 0) * 1px - var(--s) / 2);
+    top: calc(var(--y, 0) * 1px - var(--s) / 2);
+    width: var(--s);
+    height: var(--s);
+    border-radius: 50%;
+  }
+
+  .finger {
+    display: grid;
+    place-items: center;
+    box-shadow: inset 0 0 0 2px var(--rock);
+    font-size: 1.0625rem;
+    font-weight: 600;
+    line-height: 1;
+    color: var(--ground);
+    opacity: 0;
+    transition:
+      opacity 0.2s var(--ease),
+      background-color 0.15s var(--ease);
+  }
+
+  .board:hover .finger,
+  .finger:focus-visible,
+  .finger[data-down] {
+    opacity: 1;
+  }
+
+  .finger[data-down] {
+    background: var(--rock);
+  }
+
+  .neck[data-found] .finger[data-down] {
+    background: var(--meadow);
+    box-shadow: none;
+  }
+
+  .finger:focus-visible {
+    border-radius: 50%;
+  }
+
+  .finger :global(.sharp) {
+    stroke-width: 2.4;
+  }
+
+  .target {
+    --s: 2.75rem;
+    box-shadow: inset 0 0 0 2px var(--meadow);
+    pointer-events: none;
+    animation: beckon 1.4s var(--ease) infinite;
+  }
+
+  .target[hidden] {
+    display: none;
+  }
+
+  @keyframes beckon {
+    50% {
+      transform: scale(1.22);
+      opacity: 0.45;
+    }
+  }
+
+  .below {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem 3rem;
+    margin-top: clamp(1rem, 2vw, 1.5rem);
+  }
+
+  .heard {
+    min-height: 1.5em;
+    font-size: var(--t-lead);
+    color: var(--haze);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .heard :global(b) {
+    font-weight: 450;
+    color: var(--cloud);
+  }
+
+  @media (max-width: 480px) {
+    .heard {
+      flex: 1 0 100%;
+      min-height: 3em;
+    }
+  }
+</style>

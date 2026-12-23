@@ -1,0 +1,98 @@
+---
+import { experience } from '../data/experience';
+---
+
+<section id="experience" class="wrap" aria-labelledby="experience-h">
+  <h2 id="experience-h">Experience</h2>
+  <ol>
+    {
+      experience.map((job, i) => (
+        <li class:list={{ now: i === 0 }}>
+          <h3>
+            <a href={job.url}>{job.org}</a>
+          </h3>
+          <div class="job">
+            <p class="role">
+              {job.role}, <span class="when">{job.when}</span>
+            </p>
+            {job.paragraphs.map((text) => (
+              <p>{text}</p>
+            ))}
+          </div>
+        </li>
+      ))
+    }
+  </ol>
+</section>
+
+<style>
+  section {
+    scroll-margin-top: 2rem;
+  }
+
+  h2 {
+    font-size: var(--t-section);
+    line-height: 1.05;
+    letter-spacing: -0.025em;
+  }
+
+  ol {
+    display: grid;
+    gap: clamp(3rem, 5vw, 4.5rem);
+    margin-top: clamp(3rem, 6vw, 5.5rem);
+  }
+
+  li {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: 2rem;
+  }
+
+  h3 {
+    grid-column: 1 / span 6;
+    font-size: var(--t-title);
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+  }
+
+  h3 a {
+    transition: color 0.2s var(--ease);
+  }
+
+  h3 a:hover {
+    color: var(--sky);
+  }
+
+  .job {
+    grid-column: 7 / -1;
+    display: grid;
+    gap: 0.75rem;
+    padding-top: 0.3rem;
+    color: var(--haze);
+  }
+
+  .job p {
+    max-width: 36rem;
+  }
+
+  .role {
+    font-size: var(--t-lead);
+    line-height: 1.4;
+    color: var(--cloud);
+  }
+
+  .now p:nth-child(2) {
+    font-size: var(--t-lead);
+    line-height: 1.5;
+  }
+
+  @media (max-width: 860px) {
+    li {
+      display: block;
+    }
+
+    .job {
+      padding-top: 0.6rem;
+    }
+  }
+</style>

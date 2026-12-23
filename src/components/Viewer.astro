@@ -1,0 +1,205 @@
+---
+/** Every frame at full size. Any element with `data-open="<index>"` opens it. */
+import { frames, fullSize, rolls } from '../lib/photos';
+
+const slides = await Promise.all(
+  frames.map(async (frame) => ({
+    ...frame,
+    image: await fullSize(frame),
+    roll: rolls.find((r) => r.frames.includes(frame))!,
+  }))
+);
+---
+
+<dialog class="viewer" aria-label="Photographs" data-viewer>
+  <ol class="reel" data-reel>
+    {
+      slides.map(({ image, alt, name, number, roll }) => (
+        <li data-name={name} data-place={`${number} of ${roll.frames.length}, ${roll.place}`}>
+          <img
+            src={image.src}
+            srcset={image.srcSet.attribute}
+            sizes="100vw"
+            width={image.attributes.width}
+            height={image.attributes.height}
+            alt={alt}
+            style={`--ratio: ${(image.attributes.width / image.attributes.height).toFixed(4)}`}
+            loading="lazy"
+            draggable="false"
+          />
+        </li>
+      ))
+    }
+  </ol>
+  <div class="bar">
+    <p aria-live="polite">
+      <span data-title></span>
+      <span class="place" data-where></span>
+    </p>
+    <div class="controls">
+      <button class="btn" type="button" data-step="-1">Previous</button>
+      <button class="btn" type="button" data-step="1">Next</button>
+      <button class="btn" type="button" data-close autofocus>Close</button>
+    </div>
+  </div>
+</dialog>
+
+<script>
+  import { viewer } from '../scripts/viewer';
+  viewer(document.querySelector<HTMLDialogElement>('[data-viewer]')!);
+</script>
+
+<style>
+  .viewer {
+    width: 100vw;
+    max-width: none;
+    height: 100dvh;
+    max-height: none;
+    border: 0;
+    background: #050604;
+    color: var(--cloud);
+    overflow: hidden;
+  }
+
+  .viewer[open] {
+    display: grid;
+    grid-template-rows: minmax(0, 1fr) auto;
+  }
+
+  .viewer::backdrop {
+    background: #050604;
+  }
+
+  /* A native scroller, so a swipe behaves the way it does everywhere else. */
+  .reel {
+    display: flex;
+    overflow: auto hidden;
+    scroll-snap-type: x mandatory;
+    overscroll-behavior: contain;
+    scrollbar-width: none;
+    outline-offset: -4px;
+  }
+
+  .reel::-webkit-scrollbar {
+    display: none;
+  }
+
+  .reel li {
+    flex: 0 0 100%;
+    display: grid;
+    place-items: center;
+    container-type: size;
+    scroll-snap-align: center;
+    scroll-snap-stop: always;
+  }
+
+  .reel img {
+    width: min(100cqw, calc(100cqh * var(--ratio)));
+    height: auto;
+    max-width: none;
+    background-size: cover;
+  }
+
+  .bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem 2rem;
+    padding: 1rem var(--gutter) max(1rem, env(safe-area-inset-bottom));
+  }
+
+  .place {
+    margin-left: 0.6rem;
+    color: var(--haze);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .controls {
+    display: flex;
+    gap: 0.6rem;
+  }
+
+  @media (min-width: 721px) {
+    .reel {
+      margin-top: 1.25rem;
+    }
+  }
+
+  @media (max-width: 720px) {
+    .bar {
+      flex-direction: column;
+      align-items: stretch;
+    }
+
+    .controls [data-close] {
+      margin-left: auto;
+    }
+  }
+
+  :global(html:has(dialog[open])) {
+    overflow: hidden;
+  }
+
+</style>
+
+<!-- Opening and closing: the picture that was clicked is the one that grows. -->
+<style is:global>
+  ::view-transition-group(photo) {
+    animation-duration: 0.55s;
+    animation-timing-function: cubic-bezier(0.22, 0.8, 0.24, 1);
+  }
+
+  ::view-transition-old(photo),
+  ::view-transition-new(photo) {
+    height: 100%;
+    object-fit: cover;
+  }
+
+  /* From the loupe: its circle opens until it has uncovered the corners. */
+  [data-iris]::view-transition-old(photo),
+  [data-iris]::view-transition-new(photo) {
+    mix-blend-mode: normal;
+  }
+
+  [data-iris='open']::view-transition-old(photo) {
+    animation: photo-out 0.25s 0.05s both;
+  }
+
+  [data-iris='open']::view-transition-new(photo) {
+    animation:
+      photo-in 0.2s both,
+      iris 0.55s cubic-bezier(0.22, 0.8, 0.24, 1) both;
+  }
+
+  [data-iris='close']::view-transition-old(photo) {
+    animation:
+      photo-out 0.2s 0.35s both,
+      iris 0.45s cubic-bezier(0.22, 0.8, 0.24, 1) reverse both;
+  }
+
+  [data-iris='close']::view-transition-new(photo) {
+    animation: photo-in 0.2s 0.3s both;
+  }
+
+  @keyframes iris {
+    from {
+      clip-path: circle(50%);
+    }
+
+    to {
+      clip-path: circle(71%);
+    }
+  }
+
+  @keyframes photo-in {
+    from {
+      opacity: 0;
+    }
+  }
+
+  @keyframes photo-out {
+    to {
+      opacity: 0;
+    }
+  }
+</style>

@@ -1,0 +1,288 @@
+---
+import { Picture } from 'astro:assets';
+import sky from '../images/hero/sky.webp';
+import far from '../images/hero/far.webp';
+import near from '../images/hero/near.webp';
+import { site } from '../data/site';
+import { withBase } from '../lib/url';
+
+// The three layers are cut from src/photos/mount-rainier-2025/04-peak-in-shadow.jpg, 2000x1326.
+// The percentages in the styles below put them back exactly where they came from.
+const [first, last] = site.name.split(' ');
+const sizes = '(max-aspect-ratio: 3/4) 240vw, 102vw';
+const widths = [1000, 1500, 2000];
+---
+
+<section class="hero" aria-labelledby="name">
+  <div class="scene" data-scene>
+    <Picture
+      src={sky}
+      formats={['avif', 'webp']}
+      widths={widths}
+      sizes={sizes}
+      quality={70}
+      alt=""
+      pictureAttributes={{ class: 'layer sky' }}
+      loading="eager"
+      fetchpriority="high"
+    />
+    <h1 id="name" class="name">
+      <span class="rise"><span class="line">{first}</span>{' '}<span class="line">{last}</span></span>
+    </h1>
+    <Picture
+      src={far}
+      formats={['avif', 'webp']}
+      widths={widths}
+      sizes={sizes}
+      quality={65}
+      alt=""
+      pictureAttributes={{ class: 'layer far' }}
+      loading="eager"
+    />
+    <canvas class="layer mist" aria-hidden="true" data-mist></canvas>
+    <Picture
+      src={near}
+      formats={['avif', 'webp']}
+      widths={widths}
+      sizes={sizes}
+      quality={65}
+      alt="A fir-covered peak in shadow at Mount Rainier, with sunlit ridges behind it."
+      pictureAttributes={{ class: 'layer near' }}
+      loading="eager"
+    />
+    <div class="shade"></div>
+  </div>
+
+  <div class="wrap foot">
+    <div class="copy">
+      <p class="lede">
+        Software engineer in New York. At Bloomberg I build models that detect trader abuse such as
+        insider trading, excessive gifting and collusion.
+      </p>
+      <ul class="links">
+        <li><a class="link" href={`mailto:${site.email}`}>{site.email}</a></li>
+        <li><a class="link" href={site.github}>GitHub</a></li>
+        <li><a class="link" href={site.linkedin}>LinkedIn</a></li>
+      </ul>
+    </div>
+    <p class="credit">
+      Outside work I run and <a class="link" href={withBase('/film/')}>shoot film</a>. This is Mount
+      Rainier, summer 2025.
+    </p>
+  </div>
+  <span class="mark" data-bar-mark></span>
+</section>
+
+<script>
+  import { scene } from '../scripts/hero';
+  scene(document.querySelector<HTMLElement>('[data-scene]')!);
+</script>
+
+<style>
+  .hero {
+    position: relative;
+    height: 100vh;
+    height: 100svh;
+    min-height: 36rem;
+    overflow: clip;
+    container-type: size;
+    background: var(--ground);
+  }
+
+  /* ------------------------------------------------------------- the scene */
+  .scene {
+    --ratio: 1.50829;
+    --fill: 88cqh; /* the photo never gets shorter than this */
+    --focus: 50cqw; /* where the peak lands when the sides are cropped */
+    --apex: 52cqh; /* and how low it may sit */
+    --w: max(102cqw, calc(var(--fill) * var(--ratio)));
+    --h: calc(var(--w) / var(--ratio));
+    --x: clamp(calc(101cqw - var(--w)), calc(var(--focus) - 0.285 * var(--w)), -1cqw);
+    --y: min(0px, calc(var(--apex) - 0.4585 * var(--h)));
+    --size: min(16.95cqw, 36cqh);
+
+    /* written by scripts/hero.ts */
+    --p: 0;
+    --mx: 0;
+    position: absolute;
+    inset: 0;
+  }
+
+  .scene :global(.layer) {
+    position: absolute;
+    left: var(--x);
+    width: var(--w);
+    max-width: none;
+    pointer-events: none;
+    will-change: transform;
+  }
+
+  .scene :global(.layer img) {
+    width: 100%;
+    height: 100%;
+    max-width: none;
+  }
+
+  .scene :global(.sky) {
+    top: var(--y);
+    height: calc(var(--h) * 0.67873);
+    transform: translate3d(calc(var(--mx) * -5px), calc(var(--p) * 14cqh), 0);
+  }
+
+  .scene :global(.far) {
+    top: calc(var(--y) + var(--h) * 0.45249);
+    height: calc(var(--h) * 0.45249);
+    transform: translate3d(calc(var(--mx) * -2px), calc(var(--p) * 5cqh), 0);
+  }
+
+  .scene :global(.near) {
+    top: calc(var(--y) + var(--h) * 0.44495);
+    height: calc(var(--h) * 0.55505);
+    transform: translate3d(calc(var(--mx) * 5px), 0, 0);
+  }
+
+  .mist {
+    top: calc(var(--y) + var(--h) * 0.4);
+    height: calc(var(--h) * 0.42);
+    opacity: 0;
+    transition: opacity 2.5s var(--ease);
+  }
+
+  .mist[data-on] {
+    opacity: 1;
+  }
+
+  /* The name stands between the sky and the ridges. Multiply lets the cloud
+     and the grain show through, so it takes the light of the photograph. */
+  .name {
+    position: absolute;
+    inset-inline: 0;
+    top: calc(var(--y) + var(--h) * 0.4585 - var(--size) * 0.545);
+    font-size: var(--size);
+    font-weight: 380;
+    line-height: 0.7;
+    letter-spacing: -0.03em;
+    text-align: center;
+    text-indent: -0.088em; /* sets the ink, not the side bearings, on centre */
+    white-space: nowrap;
+    color: var(--slate);
+    mix-blend-mode: multiply;
+    transform: translate3d(calc(var(--mx) * -8px), calc(var(--p) * 38cqh), 0);
+    will-change: transform;
+  }
+
+  .rise {
+    display: block;
+    animation: rise 1.9s var(--ease-out) 0.1s both;
+  }
+
+  @keyframes rise {
+    from {
+      transform: translateY(112%);
+    }
+  }
+
+  .shade {
+    position: absolute;
+    inset-inline: 0;
+    top: calc(var(--y) + var(--h) * 0.6);
+    bottom: -1px;
+    background: linear-gradient(
+      transparent,
+      rgb(11 13 9 / 0.55) calc(var(--h) * 0.2),
+      var(--ground) calc(var(--h) * 0.385)
+    );
+  }
+
+  /* ------------------------------------------------------------- the words */
+  .foot {
+    position: absolute;
+    inset: auto 0 0;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 2rem 4rem;
+    padding-bottom: clamp(1.5rem, 5cqh, 3.25rem);
+    animation: settle 1.2s var(--ease-out) 0.7s both;
+  }
+
+  @keyframes settle {
+    from {
+      opacity: 0;
+      transform: translateY(1rem);
+    }
+  }
+
+  .lede {
+    max-width: 33rem;
+    font-size: var(--t-lead);
+    line-height: 1.45;
+  }
+
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 1.75rem;
+    margin-top: 0.75rem;
+  }
+
+  .links a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    font-size: 1.0625rem;
+  }
+
+  .credit {
+    max-width: 17.5rem;
+    padding-bottom: 0.55rem;
+    font-size: var(--t-small);
+    line-height: 1.5;
+    color: var(--haze);
+    text-align: right;
+  }
+
+  .mark {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 1px;
+    height: 86%;
+  }
+
+  /* -------------------------------------------------------------- portrait */
+  @container (max-aspect-ratio: 1/1) {
+    .scene {
+      --fill: 78cqh;
+      --apex: 43cqh;
+      --size: min(33cqw, 21cqh);
+    }
+
+    .name {
+      top: calc(var(--y) + var(--h) * 0.4585 - var(--size) * 1.36);
+    }
+
+    .line {
+      display: block;
+    }
+
+    .line + .line {
+      margin-top: 0.14em;
+    }
+
+    .foot {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 0.75rem;
+    }
+
+    .links {
+      column-gap: 1.25rem;
+    }
+
+    .credit {
+      max-width: 24rem;
+      text-align: left;
+    }
+  }
+</style>

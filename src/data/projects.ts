@@ -72,7 +72,7 @@ export const projects: Project[] = [
     kind: 'Coursework',
     school: 'Stanford University',
     summary:
-      'Solo final project for CS230 Deep Learning. A small attention gate steers a frozen Gemma 3 12B to lie or to tell the truth. On five deception scenarios it never trained on, steering toward the truth made 55.3% of replies honest, against 50.7% for the best baseline.',
+      'My final project for Stanford’s CS230. A small attention gate steers a frozen Gemma 3 12B to lie or to tell the truth, token by token. It made 55.3% of replies honest in scenarios it never trained on, against 50.7% for the best baseline.',
     stack: ['PyTorch', 'Hugging Face', 'Gemma 3 12B'],
     links: [{ label: 'Report (PDF)', href: withBase('/reports/attention-gated-steering.pdf') }],
     group: 'coursework',

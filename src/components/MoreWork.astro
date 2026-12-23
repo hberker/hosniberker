@@ -1,0 +1,145 @@
+---
+import { projects } from '../data/projects';
+import { archive } from '../data/archive';
+
+const michigan = projects.filter((p) => p.school === 'University of Michigan');
+const years = archive.map((a) => Number(a.year));
+const words = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'];
+const count = words[archive.length] ?? String(archive.length);
+---
+
+<div class="more">
+  <section class="wrap group" aria-labelledby="michigan-h">
+    <h3 id="michigan-h">Coursework at Michigan</h3>
+    <ul class="list">
+      {
+        michigan.map((p) => (
+          <li>
+            <h4>{p.name}</h4>
+            <p>{p.summary}</p>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+
+  <section class="wrap group" aria-labelledby="older-h">
+    <h3 id="older-h">Older projects</h3>
+    <details>
+      <summary>
+        <span class="open">
+          Show {count}, from {Math.min(...years)} to {Math.max(...years)}
+        </span>
+        <span class="close">Hide them</span>
+      </summary>
+      <ul class="list">
+        {
+          archive.map((a) => (
+            <li>
+              <h4>
+                <a class="link" href={a.href}>{a.name}</a> <span class="year">{a.year}</span>
+              </h4>
+              <p>{a.summary}</p>
+            </li>
+          ))
+        }
+      </ul>
+    </details>
+  </section>
+</div>
+
+<style>
+  .more {
+    display: grid;
+    gap: clamp(4rem, 7vw, 6.5rem);
+  }
+
+  .group {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: 2rem;
+  }
+
+  h3 {
+    grid-column: 1 / span 6;
+    font-size: var(--t-title);
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+  }
+
+  .list,
+  details {
+    grid-column: 7 / -1;
+  }
+
+  .list {
+    display: grid;
+    gap: 2.25rem;
+    padding-top: 0.2rem;
+  }
+
+  h4 {
+    font-size: var(--t-lead);
+    font-weight: 450;
+    line-height: 1.35;
+  }
+
+  .list p {
+    margin-top: 0.3rem;
+    max-width: 34rem;
+    color: var(--haze);
+  }
+
+  .year {
+    margin-left: 0.5rem;
+    font-weight: 400;
+    color: var(--dim);
+  }
+
+  summary {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    margin-block: -0.35rem;
+    font-size: var(--t-lead);
+    cursor: pointer;
+    list-style: none;
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-decoration-color: color-mix(in srgb, currentColor 40%, transparent);
+    text-underline-offset: 0.22em;
+    transition: color 0.2s var(--ease);
+  }
+
+  summary::-webkit-details-marker {
+    display: none;
+  }
+
+  summary:hover {
+    color: var(--sky);
+  }
+
+  details[open] .open,
+  details:not([open]) .close {
+    display: none;
+  }
+
+  details .list {
+    margin-top: 2rem;
+  }
+
+  @media (max-width: 860px) {
+    .group {
+      display: block;
+    }
+
+    .list,
+    details {
+      margin-top: 1.75rem;
+    }
+
+    details {
+      margin-top: 0.75rem;
+    }
+  }
+</style>
