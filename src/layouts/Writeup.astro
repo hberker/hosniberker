@@ -19,7 +19,7 @@ const next = writeups[(index + 1) % writeups.length];
 const list = new Intl.ListFormat('en', { style: 'narrow', type: 'conjunction' });
 ---
 
-<Base title={project.name} description={project.summary}>
+<Base title={project.name} description={project.summary} card={slug}>
   <Header current="work" />
   <main id="main" tabindex="-1">
     <article>

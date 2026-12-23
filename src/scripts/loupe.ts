@@ -12,10 +12,12 @@ interface Cell {
   h: number;
   number: string;
   roll: string;
-  link: HTMLAnchorElement;
-  thumb: HTMLImageElement;
-  large?: HTMLImageElement;
+  el: HTMLElement;
   portrait: boolean;
+  /** What a frame with a picture on it has. */
+  link?: HTMLAnchorElement;
+  thumb?: HTMLImageElement;
+  large?: HTMLImageElement;
 }
 
 const LIFT = 62; // px the loupe rides above a finger, so it can be seen
@@ -26,9 +28,9 @@ export function loupe(table: HTMLElement) {
   const light = getComputedStyle(table).getPropertyValue('--light').trim();
   const still = reducedMotion();
 
-  const cells: Cell[] = [...table.querySelectorAll<HTMLElement>('.cell')].map((cell) => {
-    const link = cell.querySelector<HTMLAnchorElement>('.neg')!;
-    const mark = cell.querySelector<HTMLElement>('.mark')!;
+  const cells: Cell[] = [...table.querySelectorAll<HTMLElement>('.cell')].map((el) => {
+    const link = el.querySelector<HTMLAnchorElement>('.neg') ?? undefined;
+    const mark = el.querySelector<HTMLElement>('.mark')!;
     return {
       x: 0,
       y: 0,
@@ -36,9 +38,10 @@ export function loupe(table: HTMLElement) {
       h: 0,
       number: mark.dataset.n!,
       roll: mark.dataset.roll!,
+      el,
+      portrait: !!link?.classList.contains('portrait'),
       link,
-      thumb: link.querySelector('img')!,
-      portrait: link.classList.contains('portrait'),
+      thumb: link?.querySelector('img') ?? undefined,
     };
   });
   if (!cells.length) return;
@@ -55,7 +58,7 @@ export function loupe(table: HTMLElement) {
   const measure = () => {
     const box = table.getBoundingClientRect();
     for (const c of cells) {
-      const r = c.link.parentElement!.getBoundingClientRect();
+      const r = c.el.getBoundingClientRect();
       [c.x, c.y, c.w, c.h] = [r.left - box.left, r.top - box.top, r.width, r.height];
     }
     // the enlargement shows about two thirds of a frame, whatever the size
@@ -63,10 +66,14 @@ export function loupe(table: HTMLElement) {
     dirty = true;
   };
 
-  const centre = (c: Cell) => ({ x: c.x + c.w / 2, y: c.y + c.h / 2 });
+  // Where it stands to show a frame: the middle, or on empty film the edge print.
+  const centre = (c: Cell) =>
+    c.link
+      ? { x: c.x + c.w / 2, y: c.y + c.h / 2 }
+      : { x: c.x + c.w * 0.265, y: c.y + c.h * 0.23 };
 
   function load(c: Cell) {
-    if (c.large) return;
+    if (c.large || !c.link) return;
     c.large = new Image();
     c.large.src = c.link.dataset.large!;
     c.large.decode().then(() => (dirty = true), () => {});
@@ -96,7 +103,7 @@ export function loupe(table: HTMLElement) {
       ctx.fill();
 
       const img = c.large?.complete && c.large.naturalWidth ? c.large : c.thumb;
-      if (img.complete && img.naturalWidth) {
+      if (img?.complete && img.naturalWidth) {
         const [w, h] = c.portrait ? [24 * mm, 36 * mm] : [36 * mm, 24 * mm];
         const fit = Math.max(w / img.naturalWidth, h / img.naturalHeight);
         const [sw, sh] = [w / fit, h / fit];
@@ -166,7 +173,7 @@ export function loupe(table: HTMLElement) {
       const c = nearest();
       const { x, y } = centre(c);
       send(x, y, 9);
-      if (e.type === 'pointerup' && moved < 6) c.link.click();
+      if (e.type === 'pointerup' && moved < 6) c.link?.click();
     };
     el.addEventListener('pointerup', drop);
     el.addEventListener('pointercancel', drop);
@@ -189,8 +196,8 @@ export function loupe(table: HTMLElement) {
 
   // ---- keyboard: it goes where the focus goes
   for (const c of cells)
-    c.link.addEventListener('focus', () => {
-      if (!c.link.matches(':focus-visible')) return;
+    c.link?.addEventListener('focus', () => {
+      if (!c.link!.matches(':focus-visible')) return;
       const { x, y } = centre(c);
       send(x, y, 9);
     });
@@ -223,7 +230,8 @@ export function loupe(table: HTMLElement) {
   const rest = centre(home());
   Object.assign(at, still ? rest : { x: -R * 1.4, y: rest.y });
   send(rest.x, rest.y, 3.2);
-  for (const c of cells) if (!c.thumb.complete) c.thumb.addEventListener('load', () => (dirty = true));
+  for (const { thumb } of cells)
+    if (thumb && !thumb.complete) thumb.addEventListener('load', () => (dirty = true));
 
   onFrame(table, (_, dt) => {
     const k = speed === Infinity ? 1 : 1 - Math.exp(-speed * dt);

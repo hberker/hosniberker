@@ -13,9 +13,20 @@ import FilmTeaser from '../components/FilmTeaser.astro';
 import Footer from '../components/Footer.astro';
 import { werewolf } from '../data/cases';
 import { site } from '../data/site';
+
+const person = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name: site.name,
+  jobTitle: site.role,
+  worksFor: { '@type': 'Organization', name: 'Bloomberg' },
+  url: new URL(Astro.url.pathname, Astro.site),
+  sameAs: [site.github, site.linkedin],
+};
 ---
 
 <Base description={site.description} themeColor="#c1d1e1">
+  <script slot="head" type="application/ld+json" is:inline set:html={JSON.stringify(person)} />
   <Header current="home" overSky />
   <main id="main" tabindex="-1">
     <Hero />

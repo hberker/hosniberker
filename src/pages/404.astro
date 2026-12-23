@@ -1,131 +1,61 @@
 ---
 import Base from '../layouts/Base.astro';
-import TopNav from '../components/TopNav.astro';
+import Header from '../components/Header.astro';
+import LightTable from '../components/LightTable.astro';
 import Footer from '../components/Footer.astro';
 import { withBase } from '../lib/url';
 ---
 
-<Base title="Not found" description="Page not found." noindex>
-  <TopNav />
-
-  <main id="main" class="page not-found" tabindex="-1">
-    <h1>Page not found</h1>
-    <p class="lede">
-      The page may have moved, or the link was mistyped. <a class="ilink" href={withBase('/')}
-        >Head back home</a
-      >.
-    </p>
-    <div class="blank-frame" aria-hidden="true">
-      <div class="frame-window"></div>
-      <span class="frame-print">404</span>
+<Base title="Page not found" description="There is no page at this address." noindex>
+  <Header />
+  <main id="main" tabindex="-1">
+    <div class="wrap head">
+      <h1>Page not found</h1>
+      <p>
+        There’s nothing on this one. The page may have moved, or the link was mistyped. Try{' '}
+        <a class="link" href={withBase('/')}>the home page</a>.
+      </p>
     </div>
+    <LightTable blank={{ number: '404', edge: 'Not found' }} />
   </main>
-
   <Footer />
 </Base>
 
 <style>
-  .not-found {
-    padding-top: 4rem;
+  .head {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: 2rem;
+    align-items: end;
+    padding-block: clamp(1.5rem, 4vw, 3.5rem) clamp(2rem, 4vw, 3.5rem);
   }
 
   h1 {
-    font-family: var(--display);
-    font-size: clamp(1.85rem, 1.5rem + 1.4vw, 2.25rem);
-    font-weight: 600;
-    letter-spacing: -0.025em;
-    line-height: 1.15;
-    color: var(--ink);
-  }
-
-  .lede {
-    margin-top: 0.9rem;
-    font-size: 1.0625rem;
-    line-height: 1.6;
-    color: var(--muted);
-    max-width: 58ch;
-  }
-
-  .blank-frame {
-    --ph: 16px;
-    --py: 6px;
-    --px: 8px;
-    --pp: calc((100% - 16px) / 8);
-    --hole: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 16' preserveAspectRatio='none'%3E%3Crect x='9.6' y='0' width='12.8' height='16' rx='3' fill='%23000'/%3E%3C/svg%3E");
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    margin-top: 2rem;
-    width: 100%;
-    max-width: 18rem;
-    padding: calc(var(--py) + var(--ph) + 0.5625rem + 8px) 1rem calc(var(--py) + var(--ph) + 5px);
-    border-radius: 1px;
-    background: linear-gradient(var(--film-base-top), var(--film-base-bottom));
-    box-shadow:
-      inset 0 1px 0 rgb(255 228 200 / 0.09),
-      inset 0 -1px 0 #0007;
-    clip-path: polygon(0 0, 100% 0, calc(100% - 2px) 100%, 1px 100%);
-    -webkit-mask-image: linear-gradient(#000, #000), var(--hole), var(--hole);
-    -webkit-mask-position:
-      0 0,
-      left var(--px) top var(--py),
-      left var(--px) bottom var(--py);
-    -webkit-mask-size:
-      100% 100%,
-      var(--pp) var(--ph),
-      var(--pp) var(--ph);
-    -webkit-mask-repeat: no-repeat, repeat-x, repeat-x;
-    -webkit-mask-composite: xor;
-    mask-image: linear-gradient(#000, #000), var(--hole), var(--hole);
-    mask-position:
-      0 0,
-      left var(--px) top var(--py),
-      left var(--px) bottom var(--py);
-    mask-size:
-      100% 100%,
-      var(--pp) var(--ph),
-      var(--pp) var(--ph);
-    mask-repeat: no-repeat, repeat-x, repeat-x;
-    mask-composite: exclude;
-  }
-
-  .frame-window {
-    width: 100%;
-    aspect-ratio: 3 / 2;
-    border-radius: 3px;
-    background:
-      radial-gradient(ellipse at 50% 45%, rgb(207 146 84 / 0.14), rgb(207 146 84 / 0.09) 85%),
-      var(--film-base-bottom);
-    box-shadow: inset 0 0 3px 1px #160d08b3;
-  }
-
-  .frame-print {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.25em;
-    margin-top: max(4.5px, 0.3rem);
-    padding-left: 2px;
-    font-family: var(--mono);
-    font-size: 0.5625rem;
+    grid-column: 1 / span 6;
+    font-size: clamp(3.25rem, 6vw, 5.375rem);
     line-height: 1;
-    letter-spacing: 0.18em;
-    font-variant-numeric: tabular-nums;
-    color: var(--accent);
-    text-shadow: 0 0 1.5px rgb(207 146 84 / 0.32);
+    letter-spacing: -0.035em;
   }
 
-  .frame-print::before {
-    content: '';
-    display: inline-block;
-    width: 0.5em;
-    height: 0.5em;
-    background: currentColor;
-    clip-path: polygon(0 0, 100% 50%, 0 100%);
+  p {
+    grid-column: 7 / -1;
+    max-width: 32rem;
+    font-size: var(--t-lead);
+    line-height: 1.5;
+    color: var(--haze);
   }
 
-  @media (max-width: 480px) {
-    .not-found {
-      padding-top: 2.5rem;
+  a {
+    color: var(--cloud);
+  }
+
+  @media (max-width: 860px) {
+    .head {
+      display: block;
+    }
+
+    p {
+      margin-top: 1.25rem;
     }
   }
 </style>
