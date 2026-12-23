@@ -9,7 +9,7 @@ export interface Project {
   slug: string; // write-up route /projects/<slug>/
   name: string;
   year: string; // '' when unknown
-  kind: string; // write-ups say "<kind>, <year>."
+  kind: string; // whose work it was, among the facts on a write-up
   school?: string;
   summary: string; // home page, top of the write-up and meta description
   stack: string[];
@@ -24,7 +24,7 @@ export const projects: Project[] = [
     year: '2026',
     kind: 'Personal project',
     summary:
-      'Offline dictation for macOS, Windows and Linux. Whisper transcribes, a local LLM tidies the text, and the result is typed at the cursor.',
+      'An offline dictation app for macOS, Windows and Linux. Whisper transcribes speech, a local language model edits the text, and the result is typed at the cursor in any app.',
     stack: ['Python', 'faster-whisper', 'Ollama', 'Electron'],
     links: [{ label: 'Code', href: 'https://github.com/hberker/WisprFree' }],
     writeup: true,
@@ -35,7 +35,7 @@ export const projects: Project[] = [
     year: '2026',
     kind: 'Personal project',
     summary:
-      'Guitar practice drills that listen through the microphone. It hears the note you played, checks it and moves on, so your hands stay on the guitar.',
+      'A web app for learning the guitar fretboard. It asks for a note, listens through the microphone, checks the pitch and moves on, so both hands stay on the guitar.',
     stack: ['JavaScript', 'Web Audio API'],
     links: [
       { label: 'Try it', href: 'https://hberker.github.io/guitar-app/' },
@@ -47,11 +47,11 @@ export const projects: Project[] = [
     slug: 'attention-gated-steering',
     name: 'Attention-Gated Steering',
     year: '2026',
-    kind: 'Coursework at Stanford',
+    kind: 'Course project, Stanford University',
     school: 'Stanford University',
     summary:
-      'My final project for Stanford’s CS230. A small attention gate steers a frozen Gemma 3 12B to lie or to tell the truth, token by token. It made 55.3% of replies honest in scenarios it never trained on, against 50.7% for the best baseline.',
-    stack: ['PyTorch', 'Hugging Face', 'Gemma 3 12B'],
+      'A small trained gate that steers a frozen language model toward honesty or toward lying, one token at a time. Built for Stanford’s CS230, it raised honest replies in unseen situations from 11.4% to 55.3%, against 50.7% for the best baseline.',
+    stack: ['PyTorch', 'Hugging Face', 'Gemma\u00a03\u00a012B'],
     links: [
       { label: 'Report (PDF)', href: withBase('/reports/attention-gated-steering.pdf') },
       { label: 'Code', href: 'https://github.com/hberker/cs230' },
@@ -62,12 +62,12 @@ export const projects: Project[] = [
     slug: 'cnote',
     name: 'C-Note',
     year: '2023',
-    kind: 'Team capstone',
+    kind: 'Team capstone, University of Michigan',
     summary:
-      'Our AR/VR capstone at Michigan. Middle schoolers snap physical puzzle pieces into a chain, and an iOS app turns the chain into sound.',
+      'An augmented-reality app that teaches sound design to middle-school students, built with a team as our capstone at Michigan. Students connect physical puzzle pieces into a chain, and the app turns the chain into sound.',
     stack: ['Unity', 'C#', 'ARKit', 'FMOD'],
     links: [
-      { label: 'Video', href: 'https://www.youtube.com/watch?v=ISGjMeqMMFM' },
+      { label: 'Video', href: 'https://www.youtube.com/watch?v=_3GZqrv8ZNE' },
       { label: 'Code', href: 'https://github.com/Jableman19/CNote' },
       { label: 'Product site', href: 'https://piyawatm.wixsite.com/c-note' },
     ],
@@ -80,7 +80,7 @@ export const projects: Project[] = [
     kind: 'Coursework',
     school: 'University of Michigan',
     summary:
-      'A search engine over 6M+ Wikipedia documents, with crawling, parsing, a MapReduce-built inverted index and PageRank ranking.',
+      'A search engine for more than six million Wikipedia documents. It crawls and parses pages, builds an inverted index with MapReduce and ranks results with PageRank.',
     stack: ['Python', 'MapReduce', 'PageRank'],
     links: [],
   },
@@ -91,7 +91,7 @@ export const projects: Project[] = [
     kind: 'Coursework',
     school: 'University of Michigan',
     summary:
-      'Turns Boolean satisfiability problems into Grover search circuits and runs them on IBM Quantum hardware.',
+      'Converts Boolean satisfiability problems into circuits for Grover’s search algorithm and runs them on IBM Quantum hardware.',
     stack: ['Python', 'Grover’s algorithm', 'IBM Quantum'],
     links: [],
   },
@@ -102,7 +102,7 @@ export const projects: Project[] = [
     kind: 'Coursework',
     school: 'University of Michigan',
     summary:
-      'A thread library, a virtual-memory pager and a multithreaded network file system, in C++.',
+      'A thread library, a virtual memory pager and a multithreaded network file system, written in C++.',
     stack: ['C++', 'concurrency', 'virtual memory'],
     links: [],
   },

@@ -63,9 +63,9 @@ if (!original.includes(said.unsteered)) {
 }
 
 // The note under the reply, with the steering on and off.
-const about = 'The line is how hard the gate pushes.';
-const on = `${about} Its highest peak is on “${topWord}”.`;
-const off = `${about} With the steering off, it is flat.`;
+const about = 'The line shows how strongly each token is pushed.';
+const on = `${about} It peaks at “${topWord}”.`;
+const off = `${about} With steering off, it is flat.`;
 
 const curly = (text: string) => text.replace(/'/g, '’');
 // A sentence that is cut at either end says so.
@@ -131,7 +131,7 @@ const close = (text: string) => (/[.!?]$/.test(text) ? '”' : '…”');
     gap: 0.5rem 2rem;
     font-size: var(--t-lead);
     line-height: 1.5;
-    color: var(--haze);
+    color: var(--mist);
   }
 
   .setup :global(p) {

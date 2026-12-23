@@ -189,7 +189,8 @@ Every colour is sampled from the roll, and one from the C-Note pieces.
 | --- | --- | --- | --- |
 | `--ground` | `#0b0d09` | forest floor, frame 04 | the page |
 | `--cloud` | `#f1eee7` | cloud tops, frame 04 | text and the line |
-| `--haze` | `#a5adac` | the far ridge | running text |
+| `--mist` | `#c7cac7` | between the clouds and the far ridge | running text |
+| `--haze` | `#a5adac` | the far ridge | captions, the links at the top, what is said second |
 | `--dim` | `#828a88` | the same, darker | small print, still AA on the ground |
 | `--slate`, `--ink` | `#4a6780`, `#22313d` | the sky's hue, darker | the name, and text over the sky |
 | `--sky` | `#b4cde4` | the sky | WisprFree, hovered links, focus, selected text |
@@ -223,7 +224,10 @@ a 2560 px monitor gets the same page, larger.
   it on the right. A row of drawings has a name and a sentence under each drawing instead.
 - Using a figure never moves the page. Words that change go in `Changes.astro`, which keeps the room of
   the longest ones under them. Counting lines or letters was not enough, as it depends on the width.
-- In a write-up, text and figures take turns, `--space` apart.
+- In a write-up, text and figures take turns, `--space` apart. All four are built the same way: what it
+  is in two sentences, links, and three facts, then the first figure, an overview, how it works, and how
+  it was built. The research project ends with its results, its limitations and the experiment instead.
+- Names and numbers that a sentence would trip over go in `Facts.astro`, a plain list under the text.
 - `.btn` is the only outlined thing on the site. There are no cards, dividers, tags, section
   numbers or arrows.
 - Space does the separating: `--space-wide` between pieces of work, `--space` between the sections
@@ -257,8 +261,8 @@ These four are on the home page and open their write-ups. The write-ups have mor
 - **Results**: the five situations with their 95% intervals, as a table with marks on it.
 - **Nine**: all of C-Note's pieces, in the app's own words. Press one and it plays, and the line is an
   oscilloscope for it. The icons are redrawn from the printed cards.
-- **Clip**: the app on a phone, from Zach Behrman's page, where it was a small GIF. It plays once and
-  stays on its last frame.
+- **Video**: a still of the app from the demo video, edge to edge. The video is on YouTube, on Zach
+  Behrman's channel, and plays over the page when asked for. Until then the page asks nothing of YouTube.
 
 The markup carries the words of each figure, and its result. The script adds the motion, and draws only
 while the figure is on screen. Sound starts on a press and stops when its figure leaves. On paper the
@@ -322,5 +326,10 @@ light table. Elsewhere it is a 48 px copy, blurred and inlined, about 1.3 KB eac
 
 ### Voice
 
-The rules in v4 hold. Two more: labels are set in sentence case like everything else, and links open
-in the same tab.
+The rules in v4 hold, and labels are set in sentence case like everything else. Links open in the same
+tab.
+
+A write-up is read by someone who has a minute. Headings say what is under them: Overview, Pitch
+detection, Limitations. A paragraph is two or three sentences and makes one point. A term is explained
+where it first appears, or it goes in the facts. What a project does is told in the third person, and
+"I" is kept for what I did or found.

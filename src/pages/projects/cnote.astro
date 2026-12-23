@@ -3,12 +3,11 @@ import { Image } from 'astro:assets';
 import Writeup from '../../layouts/Writeup.astro';
 import Section from '../../components/writeup/Section.astro';
 import Nine from '../../components/writeup/Nine.astro';
-import Clip from '../../components/writeup/Clip.astro';
+import Facts from '../../components/writeup/Facts.astro';
+import Video from '../../components/writeup/Video.astro';
 import Pieces from '../../components/figures/Pieces.astro';
 import photo from '../../images/cnote/puzzle-pieces.jpg';
-import joining from '../../images/cnote/joining.jpg';
-import av1 from '../../images/cnote/joining.av1.mp4?url';
-import h264 from '../../images/cnote/joining.h264.mp4?url';
+import demo from '../../images/cnote/demo.jpg';
 import sine from '../../images/cnote/paper-sine.jpg';
 import distortion from '../../images/cnote/paper-distortion.jpg';
 import chorus from '../../images/cnote/paper-chorus.jpg';
@@ -16,6 +15,7 @@ import reverb from '../../images/cnote/paper-reverb.jpg';
 import { blurred } from '../../lib/photos';
 
 const standIn = await blurred('src/images/cnote/puzzle-pieces.jpg');
+const demoStandIn = await blurred('src/images/cnote/demo.jpg');
 
 const paper = [
   { src: sine, alt: '“Sine” in thick black marker on red paper, with patches of blue and yellow crayon.' },
@@ -28,11 +28,15 @@ const paper = [
 <Writeup slug="cnote">
   <Pieces slot="figure" />
 
-  <Section title="Why we made it">
+  <Section title="Overview">
     <p>
-      An entry-level synthesizer costs upwards of $300, and its rows of unlabeled knobs are hard on
-      a kid meeting sound design for the first time. Our team built C-Note as a cheap, tactile way
-      in for middle-school students. Each puzzle piece stands for one way to make or change a sound.
+      Sound design is difficult to start learning. An entry-level synthesizer costs upwards of $300,
+      and its many knobs and buttons give a beginner little guidance. C-Note offers middle-school
+      students a simpler and less expensive way in.
+    </p>
+    <p>
+      Each physical puzzle piece represents one way to create or change a sound. Students connect the
+      pieces into a chain, point an iOS device at it and hear the result as they build.
     </p>
   </Section>
 
@@ -48,82 +52,89 @@ const paper = [
       alt="Hands snapping C-Note pieces together on a white table. Each brick-red tile holds a printed card with a white icon on it, such as a guitar, a choir or a zigzag wave."
     />
     <figcaption class="wrap below">
-      <p>Saw wave, chorus and reverb in one chain, echo and distortion in the other.</p>
+      <p>Two chains: a saw wave with chorus and reverb, and an echo with distortion.</p>
     </figcaption>
   </figure>
 
-  <Section title="Nine pieces">
+  <Section title="The pieces">
     <p>
-      Three of the pieces make a sound and the other six change it. Tapping one in the app opens a
-      short explanation. Here is each piece in the app’s own words.
+      The set has nine pieces. Three generate a waveform, the starting sound, and six apply an effect
+      to it. Tapping a piece in the app opens a short explanation written for students, quoted below.
     </p>
   </Section>
 
   <Nine />
 
-  <Section title="From pieces to sound">
+  <Section title="The app">
     <p>
-      Point a phone at a chain and the app plays a tune through it, live. Every connected piece has
-      a small 3D scene moving on top of it: three singers for the chorus, notes bouncing around a
-      room for the reverb. Tapping an effect brings up a slider, for how long the echo waits or how
-      long the room rings.
+      The app plays a melody through the connected pieces and updates the sound as pieces are added or
+      removed. An animated 3D scene on each piece illustrates what it does, such as three singers for
+      the chorus.
     </p>
     <p>
-      The tunes come from a songbook of eight that ship with the app, from Für Elise to Jingle
-      Bells.
+      Four of the effects can be adjusted with a slider, for example to set how long an echo waits
+      before it repeats. A songbook provides eight melodies, from Für Elise to Jingle Bells.
     </p>
   </Section>
 
-  <Clip
-    still={joining}
-    av1={av1}
-    h264={h264}
-    alt="A hand holds a phone running C-Note over two puzzle pieces. On the screen, a 3D zigzag stands on one piece and a red electric guitar on the other."
+  <Video
+    still={demo}
+    standIn={demoStandIn}
+    alt="C-Note on a phone. Two connected pieces lie on a table. White dots trace a sine wave over the first, and three singers and a few music notes float above the second."
+    id="_3GZqrv8ZNE"
+    title="C-Note demo video"
+    length="1 minute"
   >
-    The app on a phone, as a saw wave and a distortion piece are joined.
-  </Clip>
-
-  <Section title="How it’s built">
-    <p>
-      C-Note is a Unity app written in C#. ARKit tracks the printed cards, and the app lays a
-      virtual piece over each one, with a hitbox on its tab and another in its slot. When a tab
-      enters a slot, the two pieces link up.
-    </p>
-    <p>
-      An effect can only be heard if it hangs off a waveform, so each piece walks back along its
-      links to see whether they end at one. A card that drops out of tracking keeps its place for a
-      second and a half, so a hand passing over it doesn’t break the chain.
-    </p>
-    <p>
-      The tunes are MIDI files. Every note sets the pitch of an oscillator in FMOD, the audio
-      engine, and the linked effects shape what comes out.
-    </p>
-  </Section>
-
-  <figure>
-    <div class="paper">
-      {
-        paper.map(({ src, alt }) => (
-          <Image src={src} alt={alt} widths={[400, 780]} sizes="(max-width: 45rem) 50vw, 25vw" format="webp" quality={82} />
-        ))
-      }
-    </div>
-    <figcaption class="wrap below">
-      <p>An early set of cards, in marker and crayon on colored paper.</p>
-    </figcaption>
-  </figure>
+    The app on a phone, playing a sine wave through a chorus.
+  </Video>
 
   <Section title="Playtesting">
-    <p>C-Note is for middle schoolers, so we tested every interaction with kids.</p>
     <p>
-      The <a class="link" href="https://www.youtube.com/watch?v=ISGjMeqMMFM">demo video</a> shows the
-      whole loop, from building a chain to scanning it and hearing the result.
+      C-Note was designed for middle-school students, so we tested every interaction with children.
+      Early versions of the cards were drawn with marker and crayon on colored paper.
     </p>
+  </Section>
+
+  <div class="paper">
+    {
+      paper.map(({ src, alt }) => (
+        <Image src={src} alt={alt} widths={[400, 780]} sizes="(max-width: 45rem) 50vw, 25vw" format="webp" quality={82} />
+      ))
+    }
+  </div>
+
+  <Section title="Implementation">
+    <p>
+      C-Note is built in Unity with C#. ARKit tracks the printed card on each piece, and the app places
+      a virtual piece over it. When the tab of one piece enters the slot of another, the two are linked.
+    </p>
+    <p>
+      An effect is audible only if its chain starts with a waveform, so each piece follows its links
+      back to check. When a hand covers a card, the app holds its position for 1.5 seconds to keep the
+      chain intact.
+    </p>
+    <p>
+      Melodies are MIDI files. Each note sets the pitch of an oscillator in FMOD, the audio engine, and
+      the linked effects shape its output.
+    </p>
+    <p>
+      My work included the interface between the AR pieces and the synthesizer, and the logic that
+      switches an effect on only when its chain starts with a waveform.
+    </p>
+    <Facts
+      items={{
+        Platform: 'iOS',
+        Engine: 'Unity, C#',
+        Tracking: 'ARKit image tracking, with one printed card per piece',
+        Audio: 'FMOD oscillators and effects, driven by MIDI',
+        Content: 'Nine pieces and eight melodies',
+      }}
+    />
     <p class="fine">
-      The photo, the recording and parts of this write-up are adapted from teammate Zach Behrman’s <a
+      The photograph, the video and parts of this text come from teammate Zach Behrman’s <a
         class="link"
         href="https://behrmanz.github.io/projects/7_project/">project page</a
-      >. The pieces you can play here are a web version, not the app’s own sound.
+      > and channel. The pieces on this page are a web version, not the app’s own sound.
     </p>
   </Section>
 </Writeup>

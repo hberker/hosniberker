@@ -19,7 +19,7 @@ export function pieces(root: HTMLElement) {
   const [cloud, brick] = ['--cloud', '--brick'].map((n) => css.getPropertyValue(n).trim());
   const still = reducedMotion();
   if (matchMedia('(hover: none)').matches)
-    says.textContent = 'Tap a piece to take it out of the chain.';
+    says.textContent = 'Tap a piece to remove it from the chain.';
 
   const narrow = matchMedia('(max-width: 45rem)'); // as in Pieces.astro
   let [W, H, vertical, axis, half] = [0, 0, false, 0, 0];

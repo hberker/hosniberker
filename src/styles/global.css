@@ -65,6 +65,7 @@
   --ground: #0b0d09; /* forest floor, frame 04 */
   --ground-up: #14170f;
   --cloud: #f1eee7; /* cloud tops, frame 04 */
+  --mist: #c7cac7; /* between the clouds and the ridge, for running text */
   --haze: #a5adac; /* far ridge */
   --dim: #828a88; /* AA on --ground, for small print */
   --rule: rgb(241 238 231 / 0.16);
@@ -472,6 +473,7 @@ main[tabindex='-1']:focus {
     --ground: #fff;
     --ground-up: #fff;
     --cloud: #000;
+    --mist: #111;
     --haze: #222;
     --dim: #444;
     --rule: #bbb;

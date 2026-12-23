@@ -120,32 +120,32 @@ function workout() {
 const modes = [
   {
     name: 'Single notes',
-    text: 'Find a named note on a named string against the clock. Focus mode asks more often for the notes you’re slowest at.',
+    text: 'Find a given note on a given string as fast as possible. Focus mode favors the notes that take the longest.',
     drawing: singleNotes(),
   },
   {
     name: 'Scale runs',
-    text: 'Up or down a scale or an arpeggio, from a given fret and finger. With the metronome on, each run gets an on-beat score.',
+    text: 'Play a scale or arpeggio from a given fret and finger. With the metronome on, each run is scored for timing.',
     drawing: scaleRuns(),
   },
   {
     name: 'Ear training',
-    text: 'The app plays a note and you find it by ear. Three levels set how much help you get, and misses are counted by interval.',
+    text: 'Find a note by ear after the app plays it. There are three difficulty levels, and misses are counted by interval.',
     drawing: earTraining(),
   },
   {
     name: 'Call and response',
-    text: 'The app plays a phrase of two to five notes and you play it back.',
+    text: 'Listen to a phrase of two to five notes, then play it back.',
     drawing: callAndResponse(),
   },
   {
     name: 'Bends and holds',
-    text: 'Bend up a half or whole step and hold the pitch, or keep a note within 20 cents for three seconds.',
+    text: 'Bend up a half or whole step and hold the target pitch, or keep a note within 20 cents for three seconds.',
     drawing: bends(),
   },
   {
     name: 'Daily workout',
-    text: '8 notes, 2 runs, 5 ear prompts, 2 phrases and 3 bends, then a summary against the last workout.',
+    text: 'A circuit of 8 notes, 2 runs, 5 ear prompts, 2 phrases and 3 bends, compared at the end with the previous workout.',
     drawing: workout(),
   },
 ];

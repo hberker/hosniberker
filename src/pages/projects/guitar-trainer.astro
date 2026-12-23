@@ -1,6 +1,7 @@
 ---
 import Writeup from '../../layouts/Writeup.astro';
 import Section from '../../components/writeup/Section.astro';
+import Facts from '../../components/writeup/Facts.astro';
 import Slide from '../../components/writeup/Slide.astro';
 import Heat from '../../components/writeup/Heat.astro';
 import Modes from '../../components/writeup/Modes.astro';
@@ -10,62 +11,68 @@ import Neck from '../../components/figures/Neck.astro';
 <Writeup slug="guitar-trainer">
   <Neck slot="figure" />
 
-  <Section title="Hearing the note">
+  <Section title="Overview">
     <p>
-      The page listens through the microphone and has to work out which note it hears. A plucked
-      string repeats itself, many times a second, and how often it repeats is its pitch. So the app
-      takes 2,048 samples of sound, slides a copy along them and looks for the first place where the
-      two line up again.
+      Fretboard Trainer is controlled by the guitar itself. Each drill shows or plays a prompt,
+      listens through the microphone, and moves on as soon as it hears the right note. There is
+      nothing to click between prompts.
     </p>
     <p>
-      That is autocorrelation. A parabola through the top of the peak finds the fraction between two
-      samples, which makes it accurate to about one cent across the guitar’s range.
-    </p>
-  </Section>
-
-  <Slide />
-
-  <Section title="Six modes">
-    <p>
-      Every mode shows or plays a prompt and then listens. Hold the right note for a fraction of a
-      second, and it logs the time and moves on to the next one.
+      Six modes cover single notes, scales, ear training, phrases and bends, along with a daily
+      workout that combines them. The app runs in the browser, with nothing to install and no
+      account.
     </p>
   </Section>
 
   <Modes />
 
-  <Section title="What it keeps">
+  <Section title="Pitch detection">
     <p>
-      Times, mistakes, per-string averages and miss patterns stay in the browser’s local storage.
-      The single-notes history turns into a heatmap of how long each fret position takes to find,
-      which shows where to practice next.
+      The app identifies each note from the microphone signal. A plucked string vibrates in a
+      repeating pattern, and the number of repetitions per second is its pitch. To measure it, the app
+      takes 2,048 samples of sound and compares them with a shifted copy of themselves.
+    </p>
+    <p>
+      The shift at which the two match best is the length of one vibration. This method is called
+      autocorrelation. A parabola fitted to the peak makes the result accurate to about one cent, a
+      hundredth of a semitone.
+    </p>
+  </Section>
+
+  <Slide />
+
+  <Section title="Progress tracking">
+    <p>
+      The app keeps a history of times, mistakes and rhythm scores for each mode. It is stored in the
+      browser and never sent anywhere.
+    </p>
+    <p>
+      The history of single notes becomes a heatmap of the neck, which shows how long each position
+      takes to find and where to practice next.
     </p>
   </Section>
 
   <Heat />
 
-  <Section title="How it’s built">
+  <Section title="Implementation">
     <p>
-      Fretboard Trainer is a single static page in plain JavaScript against the Web Audio API, with
-      no libraries and no build step.
+      The app is a single static page written in plain JavaScript, with no libraries, no build step
+      and no server.
     </p>
     <p>
-      Prompts and ear-training tones come from a Karplus-Strong plucked-string synth, the same one
-      that plays on this page, so the app sounds like a guitar instead of a sine wave. Matching
-      pauses while it is playing, so it doesn’t hear itself.
+      Cues are played by a synthesizer that models a plucked string, the same one used on this page.
+      Pitch matching pauses while a cue is playing, so the app does not respond to its own sound.
     </p>
-    <p class="fine">
-      Keys: <kbd>S</kbd> skips a prompt, <kbd>H</kbd> shows a hint, <kbd>R</kbd> repeats the cue and <kbd
-        >N</kbd
-      > starts a new run.
-    </p>
+    <Facts
+      items={{
+        'Pitch detection': 'Autocorrelation with parabolic interpolation',
+        Sound: 'Karplus-Strong string synthesis, Web Audio API',
+        Tolerance: '25 cents for notes, 20 cents for bends and holds',
+        Range: 'Standard tuning, up to 22 frets',
+        Storage: 'Browser local storage',
+        Shortcuts:
+          '<kbd>S</kbd>&nbsp;skip, <kbd>H</kbd>&nbsp;hint, <kbd>R</kbd>&nbsp;repeat, <kbd>N</kbd>&nbsp;new&nbsp;run',
+      }}
+    />
   </Section>
 </Writeup>
-
-<style>
-  kbd {
-    font: inherit;
-    font-weight: 600;
-    color: var(--cloud);
-  }
-</style>

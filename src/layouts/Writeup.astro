@@ -3,6 +3,7 @@ import Base from './Base.astro';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import ProjectName from '../components/ProjectName.astro';
+import Facts from '../components/writeup/Facts.astro';
 import { writeups } from '../data/projects';
 import { withBase } from '../lib/url';
 
@@ -36,9 +37,13 @@ const next = writeups[(index + 1) % writeups.length];
               ))
             }
           </ul>
-          <p class="meta">
-            {project.kind}, {project.year}. {project.stack.join(', ')}.
-          </p>
+          <Facts
+            items={{
+              Type: project.kind,
+              Year: project.year,
+              'Built with': project.stack.join(', '),
+            }}
+          />
         </div>
       </header>
       <div class="live" data-morph={`${slug}-figure`}><slot name="figure" /></div>
@@ -86,7 +91,7 @@ const next = writeups[(index + 1) % writeups.length];
   .summary {
     font-size: var(--t-lead);
     line-height: 1.5;
-    color: var(--haze);
+    color: var(--mist);
   }
 
   .links {
@@ -103,10 +108,9 @@ const next = writeups[(index + 1) % writeups.length];
     min-height: 2.75rem;
   }
 
-  .meta {
-    margin-top: 0.75rem;
-    font-size: var(--t-small);
-    color: var(--dim);
+  .about > :global(.facts) {
+    --names: 5.25rem;
+    margin-top: 1.25rem;
   }
 
   .body {

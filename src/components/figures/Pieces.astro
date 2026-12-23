@@ -12,7 +12,7 @@ const chain: { id: PieceId; added: string; removed: string }[] = [
   },
   {
     id: 'distortion',
-    added: 'The distortion turns the sound up until its peaks are flat.',
+    added: 'The distortion amplifies the sound until its peaks are flat.',
     removed: 'Without the distortion the wave is smooth again.',
   },
   {
@@ -22,8 +22,8 @@ const chain: { id: PieceId; added: string; removed: string }[] = [
   },
   {
     id: 'reverb',
-    added: 'The reverb puts the sound in a room.',
-    removed: 'Without the reverb the room is gone.',
+    added: 'The reverb adds the echoes of a room.',
+    removed: 'Without the reverb the echoes are gone.',
   },
 ];
 ---
@@ -55,7 +55,7 @@ const chain: { id: PieceId; added: string; removed: string }[] = [
   </div>
   <div class="wrap below">
     <Changes class="needs-js" longest={chain.map((p) => p.added)} aria-live="polite" data-says>
-      Click a piece to take it out of the chain.
+      Click a piece to remove it from the chain.
     </Changes>
     <button class="btn needs-js" type="button" aria-pressed="false" data-play>Play it</button>
   </div>

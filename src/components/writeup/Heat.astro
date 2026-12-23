@@ -36,7 +36,7 @@ const slowest = spots.find((s) => s.secs === slow)!;
 const where = ({ midi, string, fret }: (typeof spots)[number]) =>
   `<b>${noteMarkup(midi)}</b> on the ${STRINGS[string].name} string, ${fret ? `fret ${fret}` : 'open'}`;
 const say = (spot: (typeof spots)[number]) => `${where(spot)}: ${spot.secs.toFixed(1)} seconds.`;
-const session = `A scripted session of ${practice.length} notes.`;
+const session = `Sample data from a scripted session of ${practice.length} notes.`;
 const caption = `The slowest to find was ${where(slowest)}.`;
 const plain = `${noteName(slowest.midi)} on the ${STRINGS[slowest.string].name} string, fret ${slowest.fret}`;
 const longest = `${session}\nThe slowest to find was ${plain}.`;

@@ -49,23 +49,23 @@ const line = (d: string) => `<path d="M-2000 ${BASE}${d}"/>`;
 
 const steps = [
   {
-    name: 'Hotkey',
-    text: 'Ctrl+Space from any app.',
+    name: 'Start',
+    text: 'Ctrl+Space starts and stops the recording in any app.',
     drawing: line(`${block(3, 67, 40, 9)}H2000`),
   },
   {
-    name: 'Listen',
-    text: 'Mic audio, trimmed by voice activity detection.',
+    name: 'Record',
+    text: 'Voice activity detection trims the silence.',
     drawing: line(`${voice()}H2000`),
   },
   {
     name: 'Transcribe',
-    text: 'faster-whisper or whisper.cpp, primed with my dictionary.',
+    text: 'Whisper converts the speech to text.',
     drawing: line(`${placed.map(({ x, w }) => block(x, x + w, 58)).join('')}H2000`),
   },
   {
-    name: 'Clean up',
-    text: 'A local model in Ollama tidies the text for the app in front.',
+    name: 'Edit',
+    text: 'A local language model corrects and formats the text.',
     drawing: line(
       `${placed
         .filter((w) => w.keep)
@@ -75,7 +75,7 @@ const steps = [
   },
   {
     name: 'Type',
-    text: 'Native key events: CGEvent, SendInput, xdotool or wtype.',
+    text: 'The result is entered at the cursor.',
     drawing: `${line('H60')}<path class="caret" d="M66 ${BASE + 4}V46"/>`,
   },
 ];

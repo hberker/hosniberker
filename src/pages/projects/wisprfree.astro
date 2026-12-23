@@ -1,6 +1,7 @@
 ---
 import Writeup from '../../layouts/Writeup.astro';
 import Section from '../../components/writeup/Section.astro';
+import Facts from '../../components/writeup/Facts.astro';
 import Pipeline from '../../components/writeup/Pipeline.astro';
 import Aloud from '../../components/writeup/Aloud.astro';
 import Learn from '../../components/writeup/Learn.astro';
@@ -11,27 +12,34 @@ import Dictation from '../../components/figures/Dictation.astro';
 <Writeup slug="wisprfree">
   <Dictation slot="figure" />
 
-  <Section title="Why I made it">
+  <Section title="Overview">
     <p>
-      Every good dictation tool I tried wanted my audio in someone else’s cloud. WisprFree runs on my
-      own machine. I press Ctrl+Space, talk, press it again, and the cleaned-up text lands in
-      whatever app is in front.
+      Every good dictation tool I tried sent its recordings to the cloud. WisprFree does the same
+      work on the user’s own computer. Speech recognition, editing and training all run locally, and
+      no audio or text leaves the device.
+    </p>
+    <p>
+      Press Ctrl+Space in any app, speak, and press it again. The finished text appears at the
+      cursor.
     </p>
   </Section>
 
   <Pipeline />
 
-  <Section title="Two stages">
+  <Section title="Two-stage pipeline">
     <p>
-      Speech-to-text output is rarely what you meant to write, so there are two stages. Whisper gets
-      the words down. Then a local LLM removes filler, fixes grammar, resolves self-corrections like
-      “send it Tuesday, no, Wednesday”, formats lists and applies spoken commands. If Ollama is
-      unreachable or cleanup is turned off, the raw transcript is typed instead.
+      A raw transcript contains every filler word and false start, so WisprFree works in two stages.
+      Whisper first writes down what was said. A language model, running locally in Ollama, then turns
+      it into what the speaker meant.
     </p>
     <p>
-      It also checks which app is in front (AppKit on macOS, Win32 on Windows, X11, Hyprland or Sway
-      on Linux) and picks a casual, formal or technical tone, so a Slack message comes out more
-      casual than an email.
+      The second stage removes filler, corrects grammar, formats lists and follows spoken commands
+      such as “new line”. It also resolves self-corrections, so “Tuesday, no, Wednesday” becomes
+      “Wednesday”.
+    </p>
+    <p>
+      The tone follows the active app. By default, text is casual in Slack, formal in an email and
+      technical in a code editor.
     </p>
   </Section>
 
@@ -39,37 +47,54 @@ import Dictation from '../../components/figures/Dictation.astro';
 
   <Section title="Learning from corrections">
     <p>
-      Every correction I make is logged as a pair: what it typed and what I changed it to. Words that
-      I keep fixing go into a personal dictionary of names, jargon and acronyms, which feeds both
-      stages: Whisper’s initial prompt and the cleanup model’s system prompt.
+      Edits made in the app’s history are saved as pairs of original and corrected text. Words
+      corrected repeatedly are suggested for a personal dictionary of names, jargon and acronyms,
+      which guides both stages.
     </p>
     <p>
-      The pairs are training data too. A LoRA fine-tune turns them into a cleanup model tuned to how
-      I write. I can start a run by hand, or schedule one weekly or every N corrections.
+      The pairs also serve as training data. LoRA fine-tuning, which trains a small set of added
+      weights, adapts the editing model to the user’s writing. It runs on request, weekly, or after a
+      set number of corrections.
     </p>
   </Section>
 
   <Learn />
 
-  <Section title="Training on my voice">
+  <Section title="Voice training">
     <p>
-      Whisper can be tuned as well. I read phonetically balanced sentences aloud, with words from my
-      dictionary mixed in. The trainer fine-tunes the checkpoint with LoRA, then reports the word
-      error rate on held-out recordings before and after, so I can see whether it helped. The result
-      is converted to CTranslate2 so faster-whisper can load it.
+      Whisper can also be adapted to one person’s voice. The app displays phonetically balanced
+      sentences, with words from the dictionary mixed in, and records the user reading them aloud.
+      The recordings are then used to fine-tune the speech model.
+    </p>
+    <p>
+      One recording in ten is held out for testing. WisprFree reports the word error rate on this set
+      before and after training.
     </p>
   </Section>
 
   <Aloud />
 
-  <Section title="How it’s built">
+  <Section title="Implementation">
     <p>
-      A Python daemon (FastAPI) handles the hotkey and serves its API on 127.0.0.1:8765 only. An
-      Electron menu-bar app sits on top for settings, the dictionary, tone profiles and correction
-      history. Audio stays in memory unless I’m recording training data on purpose.
+      A Python service runs in the background and handles the hotkey, audio, models and text entry. An
+      Electron menu-bar app provides the settings, dictionary, tone profiles and correction history.
+      The two communicate over an API that only accepts connections from the same computer.
     </p>
     <p>
-      The latency target is 1 to 1.5 seconds end to end on an M-series Mac or a mid-range GPU.
+      Audio is processed in memory and never written to disk, except for recordings made for voice
+      training.
     </p>
+    <Facts
+      items={{
+        'Speech recognition': 'faster-whisper or whisper.cpp',
+        'Language model': 'Any Ollama model, by default Llama&nbsp;3.2&nbsp;3B',
+        Fallback: 'The raw transcript, if the language model is unavailable',
+        'App detection': 'AppKit, Win32, X11, Hyprland, Sway',
+        'Text entry': 'CGEvent, SendInput, xdotool, wtype',
+        'Fine-tuning': 'LoRA, with speech models converted to CTranslate2',
+        Storage: 'SQLite on the user’s computer',
+        'Latency target': '1 to 1.5 seconds on an M-series Mac or mid-range GPU',
+      }}
+    />
   </Section>
 </Writeup>

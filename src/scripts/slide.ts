@@ -162,7 +162,7 @@ export function slide(root: HTMLElement) {
       }
     }
     if (!match)
-      why.textContent = shift < 1 ? about : `The curve is how well the two match: ${fit} at ${samples} samples.`;
+      why.textContent = shift < 1 ? about : `The curve shows how well the two match: ${fit} at ${samples} samples.`;
     dirty = true;
   }
 

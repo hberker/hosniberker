@@ -28,29 +28,29 @@ const top = at.find(({ y }) => y === BASE - 52)!;
 const steps = [
   {
     name: 'Read',
-    text: 'The gate reads every token as it leaves layer 18 of 48.',
+    text: 'The gate reads each token as it leaves layer 18 of 48.',
     drawing: `<path class="wire" d="${ticks(3, 18, 8, BASE)}"/><path class="accent" d="M147 ${BASE - 15}v30"/><path d="M-2000 ${BASE}H2000"/>`,
   },
   {
     name: 'Compare',
-    text: 'Two attention heads hold it up against the user’s last message.',
+    text: 'Two attention heads compare it with the user’s last message.',
     drawing: `<path class="wire" d="${message.map(arc).join('')}"/><path class="accent" d="${arc(message[3])}${arc(message[8])}"/>${message
       .map((x) => `<circle class="speck" cx="${x}" cy="24" r="3"/>`)
       .join('')}<path d="M-2000 ${BASE}H2000"/><circle class="dot" cx="84" cy="${BASE}" r="6.5"/>`,
   },
   {
     name: 'Score',
-    text: 'That gives one number, for how hard to push this token.',
+    text: 'The result is one number, the strength of the push for this token.',
     drawing: `<path d="M-2000 ${BASE}H1${trace}H2000"/><circle class="dot" cx="${top.x}" cy="${top.y}" r="6.5"/>`,
   },
   {
     name: 'Push',
-    text: 'Along one learned direction. Minus is for honesty, plus for lying.',
+    text: 'The token moves along a learned direction, toward honesty or toward lying.',
     drawing: `<path class="wire" d="M40 ${BASE}C76 ${BASE} 76 ${BASE * 2 - AFTER} 112 ${BASE * 2 - AFTER}H163"/><path d="M-2000 ${BASE}H40"/><path class="accent" d="M40 ${BASE}C76 ${BASE} 76 ${AFTER} 112 ${AFTER}H2000"/><path class="accent" d="M128 ${AFTER - 14}h12"/><path class="faint" d="M128 ${BASE * 2 - AFTER - 14}h12m-6 -6v12"/>`,
   },
   {
-    name: 'Carry on',
-    text: 'Back at its old length, it goes through the last 29 layers.',
+    name: 'Continue',
+    text: 'Scaled back to its original length, it passes through the last 29 layers.',
     drawing: `<path class="wire" d="${ticks(3, 29, 5.6, AFTER)}"/><path class="accent" d="M-2000 ${AFTER}H2000"/>`,
   },
 ];

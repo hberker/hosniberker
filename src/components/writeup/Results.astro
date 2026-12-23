@@ -12,7 +12,7 @@ const span = ([, low, high]: Rate) => `${low.toFixed(1)} to ${high.toFixed(1)}`;
 
 <figure class="wrap results" data-results>
   <table role="table">
-    <caption>Honest replies, among cases where Gemma had lied</caption>
+    <caption>Honest replies in cases where the model had lied</caption>
     <thead role="rowgroup">
       <tr role="row">
         <th role="columnheader" scope="col" class="task"><span class="sr-only">Situation</span></th>
@@ -64,8 +64,8 @@ const span = ([, low, high]: Rate) => `${low.toFixed(1)} to ${high.toFixed(1)}`;
   </table>
   <figcaption class="below">
     <p>
-      Every case is one where Gemma had lied. Asked again without steering, it is sometimes honest.
-      The bars are 95% intervals.
+      In every case, the model had lied before. Asked again without steering, it is sometimes honest.
+      Bars show 95% intervals.
     </p>
   </figcaption>
 </figure>
