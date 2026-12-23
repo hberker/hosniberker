@@ -151,6 +151,15 @@ const next = writeups[(index + 1) % writeups.length];
   }
 
   @media print {
+    /* Pages can only break well between blocks. */
+    .body {
+      display: block;
+    }
+
+    .body > :global(* + *) {
+      margin-top: var(--space);
+    }
+
     .next {
       display: none;
     }

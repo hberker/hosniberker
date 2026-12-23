@@ -28,7 +28,7 @@ const { still, alt, av1, h264 } = Astro.props;
       sizes="100vw"
       quality={70}
     />
-    <video muted playsinline preload="none" aria-hidden="true">
+    <video class="needs-js" muted playsinline preload="none" aria-hidden="true">
       <source src={av1} type={'video/mp4; codecs="av01.0.08M.08"'} />
       <source src={h264} type={'video/mp4; codecs="avc1.640028"'} />
     </video>
@@ -78,6 +78,18 @@ const { still, alt, av1, h264 } = Astro.props;
   }
 
   @media print {
+    figure {
+      break-inside: avoid;
+    }
+
+    .screen {
+      display: block;
+    }
+
+    .screen :global(img) {
+      height: auto;
+    }
+
     video {
       display: none;
     }

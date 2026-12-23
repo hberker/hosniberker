@@ -163,9 +163,30 @@
     }
   }
 
-  @media (forced-colors: active) {
+  @media (forced-colors: active), print {
     del {
       text-decoration: line-through;
+      background: none;
+    }
+  }
+
+  /* On paper it is finished, however far it got on the screen. */
+  @media print {
+    .told {
+      opacity: 1 !important;
+      transform: none !important;
+    }
+
+    del {
+      color: var(--dim) !important;
+    }
+
+    ins {
+      clip-path: none;
+    }
+
+    .tally path:nth-child(n) {
+      stroke-dashoffset: 0;
     }
   }
 </style>

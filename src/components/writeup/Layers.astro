@@ -133,15 +133,23 @@ const biggest = Math.max(...methods.map((m) => m.total / m.layers.length));
   }
 
   @media (forced-colors: active) {
-    .tick,
-    .line::before,
-    .ags .mark {
-      background: CanvasText;
+    i,
+    .line::before {
       forced-color-adjust: none;
+      --cloud: CanvasText;
+      --rule: GrayText;
+      --ground: Canvas;
+      --meadow: Highlight;
+    }
+  }
+
+  @media print {
+    .layers {
+      break-inside: avoid;
     }
 
-    .lora .mark {
-      border: 1px solid CanvasText;
+    .line::before {
+      print-color-adjust: exact;
     }
   }
 </style>

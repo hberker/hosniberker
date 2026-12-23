@@ -262,12 +262,14 @@ const halves = [sentences.slice(0, 5), sentences.slice(5)].map((half, h) => {
     --right: -100vw;
   }
 
-  [data-aloud='reading'] .tag {
-    opacity: 0;
-  }
+  @media screen {
+    [data-aloud='reading'] .tag {
+      opacity: 0;
+    }
 
-  [data-aloud='reading'] svg {
-    clip-path: inset(-1rem max(var(--right), 100% - 100% * var(--done, 0)) -1rem var(--left));
+    [data-aloud='reading'] svg {
+      clip-path: inset(-1rem max(var(--right), 100% - 100% * var(--done, 0)) -1rem var(--left));
+    }
   }
 
   path {
@@ -327,6 +329,39 @@ const halves = [sentences.slice(0, 5), sentences.slice(5)].map((half, h) => {
   @media (forced-colors: active) {
     path {
       stroke: CanvasText;
+    }
+
+    .held {
+      stroke: Highlight;
+    }
+  }
+
+  /* On paper every recording is there, under the sentence that is held out. */
+  @media print {
+    .aloud {
+      break-inside: avoid;
+    }
+
+    .sentences p {
+      visibility: hidden;
+    }
+
+    .sentences p:last-child {
+      visibility: visible;
+    }
+
+    [data-unsaid] {
+      color: inherit;
+    }
+
+    .line {
+      margin-top: 1rem;
+    }
+
+    .half:nth-of-type(n) svg {
+      --left: 0px;
+      --right: 0px;
+      height: 3.5rem;
     }
   }
 </style>
