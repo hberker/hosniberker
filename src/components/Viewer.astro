@@ -1,26 +1,30 @@
 ---
 /** Every frame at full size. Any element with `data-open="<index>"` opens it. */
 import { Picture } from 'astro:assets';
-import { develop, rolls } from '../lib/photos';
+import { develop, rolls, small } from '../lib/photos';
+
+const slides = await Promise.all(
+  rolls.flatMap((roll) =>
+    roll.frames.map(async (frame) => ({ roll, ...frame, standIn: (await small(frame)).src }))
+  )
+);
 ---
 
 <dialog class="viewer" aria-label="Photographs" data-viewer>
   <ol class="reel" data-reel>
     {
-      rolls.flatMap((roll) =>
-        roll.frames.map(({ image, alt, name, number }) => (
-          <li data-name={name} data-place={`${number} of ${roll.frames.length}, ${roll.place}`}>
-            <Picture
-              {...develop(image)}
-              sizes="100vw"
-              alt={alt}
-              style={`--ratio: ${(image.width / image.height).toFixed(4)}`}
-              loading="lazy"
-              draggable="false"
-            />
-          </li>
-        ))
-      )
+      slides.map(({ image, alt, name, number, roll, standIn }) => (
+        <li data-name={name} data-place={`${number} of ${roll.frames.length}, ${roll.place}`}>
+          <Picture
+            {...develop(image)}
+            sizes="100vw"
+            alt={alt}
+            style={`--ratio: ${(image.width / image.height).toFixed(4)}; background-image: url(${standIn})`}
+            loading="lazy"
+            draggable="false"
+          />
+        </li>
+      ))
     }
   </ol>
   <div class="bar">

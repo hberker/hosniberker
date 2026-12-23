@@ -246,6 +246,9 @@ developed and enlarged. A click opens the viewer out of the lens.
 AVIF at quality 75, JPEG where there is no AVIF. Measured on a 1600 px frame, it keeps 75 to 90% of
 the grain. WebP at quality 74 kept about 40% and left blocks in the skies.
 
+While a photograph loads, a smaller one stands in for it. On the film page that is the frame from the
+light table. Elsewhere it is a 48 px copy, blurred and inlined, about 1.3 KB each.
+
 ### How the hero was made
 
 - `04-peak-in-shadow.jpg` is cut along its two skylines into a sky, the far ridges and the near
@@ -261,7 +264,7 @@ the grain. WebP at quality 74 kept about 40% and left blocks in the skies.
 - The mist between the ridges and the peak is a small fragment shader at half resolution. It starts
   once the name is up, so that compiling it can't make the rise stutter.
 - The layers would load one by one, in blocks. So the first thing on screen is a 48 px copy of the
-  photograph, blurred and inlined (1.3 KB). When all the layers and the typeface have arrived, the
+  photograph, blurred. When all the layers and the typeface have arrived, the
   photograph comes into focus and the name rises. After 6 seconds it stops waiting.
 
 ### Motion

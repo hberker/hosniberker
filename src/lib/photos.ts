@@ -1,4 +1,6 @@
 import type { ImageMetadata } from 'astro';
+import { getImage } from 'astro:assets';
+import sharp from 'sharp';
 import { alts, rolls as listed } from '../data/film';
 
 const files = import.meta.glob<{ default: ImageMetadata }>(
@@ -74,3 +76,19 @@ export const develop = (image: ImageMetadata) => ({
   quality: 75,
   widths: [800, 1200, 1600, 2000].filter((w) => w <= image.width),
 });
+
+/**
+ * The copy that lies on the light table. It stands in for the print and for the
+ * picture in the viewer until those have loaded.
+ */
+export const small = ({ image, portrait }: Frame) =>
+  getImage({ src: image, width: portrait ? 380 : 560, format: 'webp', quality: 72 });
+
+/**
+ * A blurred copy, 48 px wide, that travels in the page and stands in where there
+ * is no small one. `file` is a path from the root of the project.
+ */
+export async function blurred(file: string) {
+  const copy = await sharp(file).resize(48).blur(1.5).webp({ lossless: true }).toBuffer();
+  return `url(data:image/webp;base64,${copy.toString('base64')})`;
+}

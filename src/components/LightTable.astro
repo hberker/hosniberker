@@ -4,7 +4,7 @@
  * millimetres: a 35 mm strip, 36 x 24 frames, eight perforations to a frame.
  */
 import { getImage } from 'astro:assets';
-import { rolls, type Frame } from '../lib/photos';
+import { rolls, small, type Frame } from '../lib/photos';
 
 interface Props {
   /** Lay out empty film instead, with this printed along its edge. */
@@ -15,7 +15,7 @@ const { blank } = Astro.props;
 
 const picture = async (frame: Frame) => {
   const [thumb, large] = await Promise.all([
-    getImage({ src: frame.image, width: frame.portrait ? 380 : 560, format: 'webp', quality: 72 }),
+    small(frame),
     getImage({ src: frame.image, width: frame.portrait ? 800 : 1200, format: 'webp', quality: 84 }),
   ]);
   return { ...frame, thumb, large };

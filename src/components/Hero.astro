@@ -3,11 +3,13 @@ import { Picture } from 'astro:assets';
 import sky from '../images/hero/sky.webp';
 import far from '../images/hero/far.webp';
 import near from '../images/hero/near.webp';
+import { blurred } from '../lib/photos';
 import { site } from '../data/site';
 import { withBase } from '../lib/url';
 
 // The three layers are cut from src/photos/mount-rainier-2025/04-peak-in-shadow.jpg, 2000x1326.
 // The percentages in the styles below put them back exactly where they came from.
+const standIn = await blurred('src/photos/mount-rainier-2025/04-peak-in-shadow.jpg');
 const [first, last] = site.name.split(' ');
 const sizes = '(max-aspect-ratio: 3/4) 240vw, 102vw';
 const widths = [1000, 1500, 2000];
@@ -15,7 +17,7 @@ const widths = [1000, 1500, 2000];
 
 <section class="hero" aria-labelledby="name">
   <div class="scene" data-scene>
-    <div class="blur"></div>
+    <div class="blur" style={`--photo: ${standIn}`}></div>
     <div class="sharp">
       <Picture
         src={sky}
@@ -133,7 +135,7 @@ const widths = [1000, 1500, 2000];
     height: var(--h);
     background:
       linear-gradient(transparent 60%, rgb(11 13 9 / 0.55) 80%, var(--ground) 98.5%),
-      url('../images/hero/blur.webp') 0 0 / 100% 100%;
+      var(--photo) 0 0 / 100% 100%;
   }
 
   .sharp {

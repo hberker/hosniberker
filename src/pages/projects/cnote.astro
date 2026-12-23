@@ -5,6 +5,9 @@ import Section from '../../components/writeup/Section.astro';
 import Pieces from '../../components/figures/Pieces.astro';
 import photo from '../../images/cnote/puzzle-pieces.jpg';
 import sketch from '../../images/cnote/signal-chain.png';
+import { blurred } from '../../lib/photos';
+
+const standIn = await blurred('src/images/cnote/puzzle-pieces.jpg');
 ---
 
 <Writeup slug="cnote">
@@ -22,6 +25,7 @@ import sketch from '../../images/cnote/signal-chain.png';
   <figure>
     <Image
       class="photo"
+      style={`background-image: ${standIn}`}
       src={photo}
       widths={[720, 1080, 1440, 2160, 2880]}
       sizes="100vw"
@@ -79,6 +83,8 @@ import sketch from '../../images/cnote/signal-chain.png';
     max-height: 94svh;
     object-fit: cover;
     object-position: 50% 62%;
+    background-position: 50% 62%;
+    background-size: cover;
   }
 
   /* The sketch runs off its own right edge, so it runs off the page there too. */
@@ -98,6 +104,7 @@ import sketch from '../../images/cnote/signal-chain.png';
     .photo {
       aspect-ratio: 1;
       object-position: 46% 50%;
+      background-position: 46% 50%;
     }
   }
 </style>

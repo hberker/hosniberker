@@ -61,9 +61,10 @@ export function viewer(dialog: HTMLDialogElement) {
   function open(link: HTMLAnchorElement) {
     opener = link;
     const i = Number(link.dataset.open);
-    // whatever is already on screen stands in until the large file arrives
+    // A print that has loaded is a better stand-in than the small copy.
     const shown = link.querySelector('img')!;
-    photo(i).style.backgroundImage = `url("${shown.currentSrc || shown.src}")`;
+    if (shown.complete && shown.naturalWidth)
+      photo(i).style.backgroundImage = `url("${shown.currentSrc || shown.src}")`;
     const from = seenAs(link);
     morph(
       from,

@@ -1,7 +1,7 @@
 ---
 /** One roll as prints, uncropped: a row to itself, then a pair, and so on. */
 import { Picture, getImage } from 'astro:assets';
-import { develop, type Roll } from '../lib/photos';
+import { develop, small, type Roll } from '../lib/photos';
 
 interface Props {
   roll: Roll;
@@ -24,6 +24,9 @@ const files = new Map(
       return [f, (await getImage({ src, quality, format: 'jpg' })).src] as const;
     })
   )
+);
+const standIns = new Map(
+  await Promise.all(roll.frames.map(async (f) => [f, (await small(f)).src] as const))
 );
 const ratio = ({ image }: Roll['frames'][number]) => image.width / image.height;
 ---
@@ -50,6 +53,7 @@ const ratio = ({ image }: Roll['frames'][number]) => image.width / image.height;
                     : `(max-width: 720px) 100vw, min(${Math.round((90 * ratio(f)) / row.reduce((a, g) => a + ratio(g), 0))}vw, 39rem)`
                 }
                 alt={f.alt}
+                style={`background-image: url(${standIns.get(f)})`}
                 loading="lazy"
               />
             </a>
@@ -101,7 +105,7 @@ const ratio = ({ image }: Roll['frames'][number]) => image.width / image.height;
   .print :global(img) {
     width: 100%;
     height: auto;
-    background: var(--ground-up);
+    background: var(--ground-up) 0 0 / cover;
   }
 
   @media (max-width: 720px) {
