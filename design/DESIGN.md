@@ -274,9 +274,11 @@ marks take the reader's own colours.
 Sizes are in film millimetres: a 35 mm strip, 36 × 24 frames, eight perforations to a frame. The
 negatives are the photographs themselves, inverted by a white layer in `difference` and tinted with
 the orange of the film base in `multiply`. The loupe is a canvas that shows whatever it stands on
-developed and enlarged. A click opens the viewer out of the lens: the circle grows corners on its way
-to being a photograph, and loses them on the way back. On a phone held sideways the photograph takes the
-whole height and the buttons stand beside it.
+developed and enlarged. The mouse, a finger or the keyboard moves it, and when the page scrolls it
+stays under the mouse, or on a phone moves on to the next frame that is in view. A click opens the
+viewer out of the lens: the circle grows corners on its way to being a photograph, and loses them on
+the way back. On a phone held sideways the photograph takes the whole height and the buttons stand
+beside it.
 
 ### The photographs
 

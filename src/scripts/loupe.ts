@@ -1,7 +1,8 @@
 /**
  * A loupe on the light table. Whatever it stands on shows developed and
  * enlarged. It follows the mouse, can be dragged on a touch screen, and moves to
- * whichever negative has keyboard focus.
+ * whichever negative has keyboard focus. A table can be taller than the window, so
+ * it also keeps up when the page scrolls.
  */
 import { fitCanvas, onFrame, reducedMotion } from './frame';
 
@@ -21,6 +22,7 @@ interface Cell {
 }
 
 const LIFT = 62; // px the loupe rides above a finger, so it can be seen
+const HEADER = 60; // px at the top of the window that the header can cover
 
 export function loupe(table: HTMLElement) {
   const el = table.querySelector<HTMLElement>('[data-loupe]')!;
@@ -139,17 +141,40 @@ export function loupe(table: HTMLElement) {
     dirty = true;
   }
 
-  // ---- mouse: it is the cursor
-  const hovers = matchMedia('(hover: hover)').matches;
-  if (hovers) {
-    table.addEventListener('pointermove', (e) => {
+  // ---- mouse: it is the cursor, also when the wheel moves the table under it
+  const mouse = { x: NaN, y: NaN, leads: false }; // its place in the window
+  if (matchMedia('(hover: hover)').matches) {
+    const follow = () => {
       const box = table.getBoundingClientRect();
-      send(e.clientX - box.left, e.clientY - box.top, 26);
-    });
+      if (mouse.leads && mouse.y >= box.top && mouse.y <= box.bottom)
+        send(mouse.x - box.left, mouse.y - box.top, 26);
+    };
+    const moves = ({ clientX: x, clientY: y }: PointerEvent) => {
+      // Safari sends one after a scroll too, from a mouse that stands still
+      if (x !== mouse.x || y !== mouse.y) Object.assign(mouse, { x, y, leads: true });
+    };
+    addEventListener('pointermove', moves, true);
+    addEventListener('wheel', () => (mouse.leads = true), { passive: true });
+    addEventListener('scroll', follow, { passive: true });
+    table.addEventListener('pointermove', follow);
   } else {
     // ---- touch: drag it, or tap it to open the frame underneath
     let grab: { x: number; y: number; id: number } | undefined;
     let moved = 0;
+    // before it is off the screen, it goes on to the nearest frame that is in full view
+    addEventListener(
+      'scroll',
+      () => {
+        const { top } = table.getBoundingClientRect();
+        const seen = ({ y }: { y: number }) =>
+          top + y - R >= HEADER && top + y + R <= innerHeight;
+        if (grab || seen(goal)) return;
+        const far = (c: { x: number; y: number }) => Math.hypot(c.x - goal.x, c.y - goal.y);
+        const [next] = cells.map(centre).filter(seen).sort((a, b) => far(a) - far(b));
+        if (next) send(next.x, next.y, 9);
+      },
+      { passive: true }
+    );
     el.addEventListener('pointerdown', (e) => {
       const box = table.getBoundingClientRect();
       grab = { x: e.clientX - box.left - at.x, y: e.clientY - box.top - at.y, id: e.pointerId };
@@ -188,6 +213,7 @@ export function loupe(table: HTMLElement) {
   table.addEventListener('place', (e) => {
     const c = cells.find((v) => v.link === e.target);
     if (!c) return;
+    mouse.leads = false;
     Object.assign(at, centre(c));
     Object.assign(goal, at);
     lift = liftGoal = 0;
@@ -198,6 +224,7 @@ export function loupe(table: HTMLElement) {
   for (const c of cells)
     c.link?.addEventListener('focus', () => {
       if (!c.link!.matches(':focus-visible')) return;
+      mouse.leads = false;
       const { x, y } = centre(c);
       send(x, y, 9);
     });
