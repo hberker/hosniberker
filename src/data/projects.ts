@@ -65,7 +65,7 @@ export const projects: Project[] = [
     kind: 'Team capstone',
     summary:
       'Our AR/VR capstone at Michigan. Middle schoolers snap physical puzzle pieces into a chain, and an iOS app turns the chain into sound.',
-    stack: ['Unity', 'C#', 'AR'],
+    stack: ['Unity', 'C#', 'ARKit', 'FMOD'],
     links: [
       { label: 'Video', href: 'https://www.youtube.com/watch?v=ISGjMeqMMFM' },
       { label: 'Code', href: 'https://github.com/Jableman19/CNote' },

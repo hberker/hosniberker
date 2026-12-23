@@ -1,0 +1,172 @@
+---
+/**
+ * All nine pieces, with what the app says about each. They work like the chain at
+ * the top of the page: press them to put them in, and the line is what comes out.
+ */
+import Tile from '../figures/Tile.astro';
+import { pieces } from '../../data/pieces';
+---
+
+<figure class="nine" data-nine>
+  <ul class="wrap">
+    {
+      pieces.map((piece) => (
+        <li>
+          <button
+            type="button"
+            aria-pressed="false"
+            aria-labelledby={`piece-${piece.id}`}
+            aria-describedby={`piece-${piece.id}-says`}
+            data-piece={piece.id}
+          >
+            <Tile piece={piece} />
+          </button>
+          <div class="words">
+            <h3 id={`piece-${piece.id}`}>{piece.name}</h3>
+            <p id={`piece-${piece.id}-says`}>“{piece.says}”</p>
+          </div>
+        </li>
+      ))
+    }
+  </ul>
+  <div class="live needs-js">
+    <canvas aria-hidden="true"></canvas>
+    <div class="wrap below">
+      <p class="hint" aria-live="polite" data-says>Press a piece to hear it.</p>
+      <button class="btn" type="button" aria-pressed="false" data-play>Play it</button>
+    </div>
+  </div>
+</figure>
+
+<script>
+  import { nine } from '../../scripts/nine';
+  document.querySelectorAll<HTMLElement>('[data-nine]').forEach(nine);
+</script>
+
+<style>
+  .nine {
+    --tile: 5.75rem;
+  }
+
+  ul {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 3rem 2rem;
+  }
+
+  li {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    column-gap: 1.25rem;
+    align-items: start;
+  }
+
+  button[data-piece] {
+    border-radius: 0.75rem;
+  }
+
+  @media (hover: hover) {
+    li:hover button[data-piece] :global(svg) {
+      transform: translateY(-4%);
+    }
+  }
+
+  .words {
+    max-width: 17.5rem;
+    padding-top: 0.15rem;
+    text-wrap: balance;
+  }
+
+  h3 {
+    font-size: 1.375rem;
+    line-height: 1.2;
+    letter-spacing: -0.01em;
+  }
+
+  p {
+    margin-top: 0.4rem;
+    font-size: 1rem;
+    line-height: 1.5;
+    color: var(--haze);
+  }
+
+  .live {
+    margin-top: clamp(1.5rem, 3vw, 2.5rem);
+  }
+
+  canvas {
+    display: block;
+    width: 100%;
+    height: clamp(6.5rem, 10vw, 9rem);
+  }
+
+  .below {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem 3rem;
+    margin-top: clamp(1rem, 2vw, 1.5rem);
+  }
+
+  .hint {
+    margin-top: 0;
+    font-size: var(--t-lead);
+  }
+
+  /* While it plays, the line and the way to stop it stay in sight. */
+  @media (min-height: 40rem) {
+    .nine[data-on] .live {
+      position: sticky;
+      bottom: 0;
+      padding-bottom: 1.25rem;
+      margin-bottom: -1.25rem;
+      background: var(--ground);
+    }
+
+    .nine[data-on] .live::before {
+      content: '';
+      position: absolute;
+      inset: -3rem 0 100%;
+      background: linear-gradient(transparent, var(--ground));
+      pointer-events: none;
+    }
+  }
+
+  @media (max-width: 67.5rem) {
+    li {
+      grid-template-columns: minmax(0, 1fr);
+      align-content: start;
+      justify-items: start;
+      row-gap: 1rem;
+    }
+  }
+
+  @media (max-width: 45rem) {
+    .nine {
+      --tile: 4.75rem;
+    }
+
+    ul {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 2rem;
+    }
+
+    li {
+      grid-template-columns: auto minmax(0, 1fr);
+    }
+  }
+
+  @media (max-width: 30rem) {
+    .hint {
+      flex: 1 0 100%;
+      min-height: 3em;
+    }
+  }
+
+  @media print {
+    li {
+      break-inside: avoid;
+    }
+  }
+</style>

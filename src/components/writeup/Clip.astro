@@ -1,0 +1,98 @@
+---
+/**
+ * A short recording from edge to edge. It plays once when it comes into view and
+ * stays on its last frame. The still under it is its first frame, so there is
+ * something to see before it loads, without scripts and on paper.
+ */
+import { Picture } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+
+interface Props {
+  still: ImageMetadata;
+  alt: string;
+  av1: string;
+  h264: string;
+}
+
+const { still, alt, av1, h264 } = Astro.props;
+---
+
+<figure data-clip>
+  <div class="screen">
+    <Picture
+      src={still}
+      alt={alt}
+      formats={['avif']}
+      fallbackFormat="jpg"
+      widths={[800, 1200, 1600]}
+      sizes="100vw"
+      quality={70}
+    />
+    <video muted playsinline preload="none" aria-hidden="true">
+      <source src={av1} type={'video/mp4; codecs="av01.0.08M.08"'} />
+      <source src={h264} type={'video/mp4; codecs="avc1.640028"'} />
+    </video>
+  </div>
+  <div class="wrap below">
+    <figcaption><slot /></figcaption>
+    <button class="btn needs-js" type="button" data-play>Replay</button>
+  </div>
+</figure>
+
+<script>
+  import { onFirstView, reducedMotion } from '../../scripts/frame';
+
+  document.querySelectorAll<HTMLElement>('[data-clip]').forEach((root) => {
+    const video = root.querySelector('video')!;
+    const button = root.querySelector<HTMLButtonElement>('[data-play]')!;
+    const play = () => {
+      video.currentTime = 0;
+      // It can be refused, on a phone that is saving its battery for one. The
+      // still is there then, and so is the button.
+      video.play().catch(() => {});
+      button.textContent = 'Replay';
+    };
+    button.addEventListener('click', play);
+    if (reducedMotion()) button.textContent = 'Play';
+    else onFirstView(video, play, 0.6);
+  });
+</script>
+
+<style>
+  .screen {
+    display: grid;
+  }
+
+  .screen > :global(*) {
+    grid-area: 1 / 1;
+  }
+
+  .screen :global(img),
+  video {
+    display: block;
+    width: 100%;
+    height: 100%;
+    aspect-ratio: 16 / 9;
+    max-height: 94svh;
+    object-fit: cover;
+  }
+
+  .below {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem 3rem;
+    margin-top: 1.25rem;
+  }
+
+  figcaption {
+    color: var(--haze);
+  }
+
+  @media print {
+    video {
+      display: none;
+    }
+  }
+</style>

@@ -2,12 +2,27 @@
 import { Image } from 'astro:assets';
 import Writeup from '../../layouts/Writeup.astro';
 import Section from '../../components/writeup/Section.astro';
+import Nine from '../../components/writeup/Nine.astro';
+import Clip from '../../components/writeup/Clip.astro';
 import Pieces from '../../components/figures/Pieces.astro';
 import photo from '../../images/cnote/puzzle-pieces.jpg';
-import sketch from '../../images/cnote/signal-chain.png';
+import joining from '../../images/cnote/joining.jpg';
+import av1 from '../../images/cnote/joining.av1.mp4?url';
+import h264 from '../../images/cnote/joining.h264.mp4?url';
+import sine from '../../images/cnote/paper-sine.jpg';
+import distortion from '../../images/cnote/paper-distortion.jpg';
+import chorus from '../../images/cnote/paper-chorus.jpg';
+import reverb from '../../images/cnote/paper-reverb.jpg';
 import { blurred } from '../../lib/photos';
 
 const standIn = await blurred('src/images/cnote/puzzle-pieces.jpg');
+
+const paper = [
+  { src: sine, alt: '“Sine” in thick black marker on red paper, with patches of blue and yellow crayon.' },
+  { src: distortion, alt: '“Distort” in black marker on plain green paper.' },
+  { src: chorus, alt: '“Chorus” in black marker on yellow paper, with red and blue crayon.' },
+  { src: reverb, alt: '“Reverb” in black marker on purple paper, with red and yellow crayon.' },
+];
 ---
 
 <Writeup slug="cnote">
@@ -17,8 +32,7 @@ const standIn = await blurred('src/images/cnote/puzzle-pieces.jpg');
     <p>
       An entry-level synthesizer costs upwards of $300, and its rows of unlabeled knobs are hard on
       a kid meeting sound design for the first time. Our team built C-Note as a cheap, tactile way
-      in for middle-school students. Each puzzle piece stands for one way to make or change a
-      sound: an oscillator, a filter, an effect.
+      in for middle-school students. Each puzzle piece stands for one way to make or change a sound.
     </p>
   </Section>
 
@@ -35,42 +49,76 @@ const standIn = await blurred('src/images/cnote/puzzle-pieces.jpg');
     />
   </figure>
 
-  <Section title="From pieces to sound">
+  <Section title="Nine pieces">
     <p>
-      Students snap pieces into a chain and point an iOS device at it. The app reads the chain left
-      to right like a signal path and plays the result live. A songbook saves creations so a class
-      can come back to them.
+      Three of the pieces make a sound and the other six change it. Tapping one in the app opens a
+      short explanation. Here is each piece in the app’s own words.
     </p>
   </Section>
 
-  <figure class="paper">
-    <Image
-      class="sketch"
-      src={sketch}
-      widths={[640, 1280]}
-      sizes="(max-width: 1100px) 100vw, 1100px"
-      format="webp"
-      alt="Our sketch of the idea: a phone scans four joined puzzle pieces labeled sine wave, LFO, chorus and reverb, and music notes come out of it."
-    />
-  </figure>
+  <Nine />
+
+  <Section title="From pieces to sound">
+    <p>
+      Point a phone at a chain and the app plays a tune through it, live. Every connected piece has
+      a small 3D scene moving on top of it: three singers for the chorus, notes bouncing around a
+      room for the reverb. Tapping an effect brings up a slider, for how long the echo waits or how
+      long the room rings.
+    </p>
+    <p>
+      The tunes come from a songbook of eight that ship with the app, from Für Elise to Jingle
+      Bells.
+    </p>
+  </Section>
+
+  <Clip
+    still={joining}
+    av1={av1}
+    h264={h264}
+    alt="A hand holds a phone running C-Note over two puzzle pieces. On the screen, a 3D zigzag stands on one piece and a red electric guitar on the other."
+  >
+    The app on a phone, as a saw wave and a distortion piece are joined.
+  </Clip>
 
   <Section title="How it’s built">
     <p>
-      The app is built in Unity with C#. Image tracking recognizes the pieces, and custom shaders
-      draw the AR overlay. A MIDI layer turns each arrangement into musical events in real time.
-      Building the effect chain meant learning how oscillators, envelopes and filters actually
-      combine.
+      C-Note is a Unity app written in C#. ARKit tracks the printed cards, and the app lays a
+      virtual piece over each one, with a hitbox on its tab and another in its slot. When a tab
+      enters a slot, the two pieces link up.
     </p>
-    <p>The users were middle schoolers, so we playtested every interaction with kids.</p>
+    <p>
+      An effect can only be heard if it hangs off a waveform, so each piece walks back along its
+      links to see whether they end at one. A card that drops out of tracking keeps its place for a
+      second and a half, so a hand passing over it doesn’t break the chain.
+    </p>
+    <p>
+      The tunes are MIDI files. Every note sets the pitch of an oscillator in FMOD, the audio
+      engine, and the linked effects shape what comes out.
+    </p>
+  </Section>
+
+  <figure>
+    <div class="paper">
+      {
+        paper.map(({ src, alt }) => (
+          <Image src={src} alt={alt} widths={[400, 780]} sizes="(max-width: 45rem) 50vw, 25vw" format="webp" quality={82} />
+        ))
+      }
+    </div>
+    <figcaption class="wrap">An early set of cards, in marker and crayon on colored paper.</figcaption>
+  </figure>
+
+  <Section title="Playtesting">
+    <p>C-Note is for middle schoolers, so we tested every interaction with kids.</p>
     <p>
       The <a class="link" href="https://www.youtube.com/watch?v=ISGjMeqMMFM">demo video</a> shows the
       whole loop, from building a chain to scanning it and hearing the result.
     </p>
     <p class="fine">
-      Photos and parts of this write-up are adapted from teammate Zach Behrman’s <a
+      The photo, the recording and parts of this write-up are adapted from teammate Zach Behrman’s <a
         class="link"
         href="https://behrmanz.github.io/projects/7_project/">project page</a
-      >.
+      >. The pieces you can play here are a web version, not the app’s own sound.
     </p>
   </Section>
 </Writeup>
@@ -87,17 +135,19 @@ const standIn = await blurred('src/images/cnote/puzzle-pieces.jpg');
     background-size: cover;
   }
 
-  /* The sketch runs off its own right edge, so it runs off the page there too. */
   .paper {
-    padding-block: clamp(2rem, 5vw, 4.5rem);
-    background: var(--cloud);
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 
-  .sketch {
-    mix-blend-mode: multiply;
-    width: min(100%, 68.75rem);
+  .paper img {
+    width: 100%;
     height: auto;
-    margin-left: auto;
+  }
+
+  figcaption {
+    margin-top: 1.25rem;
+    color: var(--haze);
   }
 
   @media (max-width: 720px) {
@@ -105,6 +155,10 @@ const standIn = await blurred('src/images/cnote/puzzle-pieces.jpg');
       aspect-ratio: 1;
       object-position: 46% 50%;
       background-position: 46% 50%;
+    }
+
+    .paper {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
     }
   }
 </style>
