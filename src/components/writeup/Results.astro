@@ -157,6 +157,7 @@ const span = ([, low, high]: Rate) => `${low.toFixed(1)} to ${high.toFixed(1)}`;
   /* ------------------------------------------------------------------ track */
   .track {
     position: relative;
+    isolation: isolate;
     align-self: stretch;
     margin-inline: calc(var(--mark) / 2);
   }
@@ -193,6 +194,7 @@ const span = ([, low, high]: Rate) => `${low.toFixed(1)} to ${high.toFixed(1)}`;
   }
 
   .track .mark {
+    z-index: 1; /* over every interval, not only its own */
     top: 50%;
     translate: -50% -50%;
   }

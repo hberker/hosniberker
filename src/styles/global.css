@@ -213,9 +213,9 @@ button {
   justify-content: center;
   gap: 0.6em;
   min-height: 2.75rem;
-  padding: 0 1.15rem;
+  padding: 0 calc(1.15rem - 1px);
+  border: 1px solid rgb(241 238 231 / 0.32);
   border-radius: 99rem;
-  box-shadow: inset 0 0 0 1px rgb(241 238 231 / 0.32);
   font-size: var(--t-small);
   font-weight: 450;
   line-height: 1;
@@ -223,14 +223,14 @@ button {
   white-space: nowrap;
   transition:
     background-color 0.2s var(--ease),
-    box-shadow 0.2s var(--ease),
+    border-color 0.2s var(--ease),
     color 0.2s var(--ease);
 }
 
 @media (hover: hover) {
   .btn:hover {
     background: rgb(241 238 231 / 0.1);
-    box-shadow: inset 0 0 0 1px rgb(241 238 231 / 0.6);
+    border-color: rgb(241 238 231 / 0.6);
   }
 }
 
@@ -240,13 +240,13 @@ button {
 
 .btn:is([aria-pressed='true'], [aria-selected='true']) {
   background: var(--cloud);
-  box-shadow: none;
+  border-color: transparent;
   color: var(--ground);
 }
 
 .btn:disabled {
   background: none;
-  box-shadow: inset 0 0 0 1px rgb(241 238 231 / 0.14);
+  border-color: rgb(241 238 231 / 0.14);
   color: var(--dim);
   cursor: default;
 }
@@ -292,6 +292,11 @@ button {
 
 .btn:focus-visible {
   border-radius: 99rem;
+}
+
+/* set by scripts/viewer.ts */
+[data-quiet] :focus-visible {
+  outline: none;
 }
 
 main[tabindex='-1']:focus {
@@ -363,10 +368,6 @@ main[tabindex='-1']:focus {
     padding-block: 2rem;
     background: var(--ground);
     color: var(--cloud);
-  }
-
-  .btn:not(.live *) {
-    border: 1px solid;
   }
 
   .btn:not(.live *):is([aria-pressed='true'], [aria-selected='true']) {

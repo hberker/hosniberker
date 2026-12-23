@@ -241,7 +241,8 @@ figure is on screen. Sound starts on a press and stops when its figure leaves.
 Sizes are in film millimetres: a 35 mm strip, 36 × 24 frames, eight perforations to a frame. The
 negatives are the photographs themselves, inverted by a white layer in `difference` and tinted with
 the orange of the film base in `multiply`. The loupe is a canvas that shows whatever it stands on
-developed and enlarged. A click opens the viewer out of the lens.
+developed and enlarged. A click opens the viewer out of the lens: the circle grows corners on its way
+to being a photograph, and loses them on the way back.
 
 ### The photographs
 
@@ -269,7 +270,8 @@ light table. Elsewhere it is a 48 px copy, blurred and inlined, about 1.3 KB eac
 - The grain goes back on in the page, as a tile of 112 px. It is black noise at a low alpha with its
   low frequencies removed, so the repeat can't be seen.
 - The mist between the ridges and the peak is a small fragment shader at half resolution. It starts
-  once the name is up, so that compiling it can't make the rise stutter.
+  once the name is up, so that compiling it can't make the rise stutter. It has to be `highp`:
+  `mediump` is 16 bits on a phone and in Safari's engine, and there the noise came out empty.
 - The layers would load one by one, in blocks. So the first thing on screen is a 48 px copy of the
   photograph, blurred. When all the layers and the typeface have arrived, the photograph comes into
   focus and the name rises. After 6 seconds it stops waiting.

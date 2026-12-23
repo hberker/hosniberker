@@ -129,4 +129,10 @@ export function viewer(dialog: HTMLDialogElement) {
     });
   }
   addEventListener('resize', () => dialog.open && go(now, false));
+
+  // Safari puts the focus ring on whatever a script focuses, even after a tap.
+  // Here it waits for a key.
+  const quiet = (on: boolean) => () => document.documentElement.toggleAttribute('data-quiet', on);
+  addEventListener('pointerdown', quiet(true), true);
+  addEventListener('keydown', quiet(false), true);
 }

@@ -90,7 +90,7 @@ const ratio = ({ image }: Roll['frames'][number]) => image.width / image.height;
   .print {
     flex: var(--ratio) 1 0;
     min-width: 0;
-    scroll-margin-block: 2rem;
+    scroll-margin-block: -4rem 2rem; /* so that all of a wide one shows on a laptop */
     cursor: zoom-in;
   }
 

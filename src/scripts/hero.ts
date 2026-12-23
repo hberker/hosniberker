@@ -48,8 +48,9 @@ export function scene(el: HTMLElement) {
 const VERT = `attribute vec2 a;varying vec2 v;void main(){v=a*.5+.5;gl_Position=vec4(a,0.,1.);}`;
 
 // Two octaves of drift warped by a third. It is deliberately faint: the
-// photograph should look alive, not foggy.
-const FRAG = `precision mediump float;varying vec2 v;uniform float t,r,p;
+// photograph should look alive, not foggy. It has to be highp: on a phone
+// mediump is 16 bits, too few for the hash, and the mist comes out empty.
+const FRAG = `precision highp float;varying vec2 v;uniform float t,r,p;
 float h(vec2 q){q=fract(q*vec2(123.34,345.45));q+=dot(q,q+34.345);return fract(q.x*q.y);}
 float n(vec2 q){vec2 i=floor(q),f=fract(q);f=f*f*(3.-2.*f);
 return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}

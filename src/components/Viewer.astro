@@ -155,39 +155,49 @@ const slides = await Promise.all(
     object-fit: cover;
   }
 
-  /* From the loupe: its circle opens until it has uncovered the corners. */
+  /* From the loupe, a circle grows corners on its way to being a photograph. On
+     the way back it loses them, in step with the flight, so that it fits. */
   [data-iris]::view-transition-old(photo),
   [data-iris]::view-transition-new(photo) {
     mix-blend-mode: normal;
   }
 
   [data-iris='open']::view-transition-old(photo) {
+    object-fit: contain; /* so that it stays behind the photograph */
     animation: photo-out 0.25s 0.05s both;
   }
 
   [data-iris='open']::view-transition-new(photo) {
     animation:
       photo-in 0.2s both,
-      iris 0.55s cubic-bezier(0.22, 0.8, 0.24, 1) both;
+      to-photo 0.55s cubic-bezier(0.22, 0.8, 0.24, 1) both;
   }
 
   [data-iris='close']::view-transition-old(photo) {
-    animation:
-      photo-out 0.2s 0.35s both,
-      iris 0.45s cubic-bezier(0.22, 0.8, 0.24, 1) reverse both;
+    animation: to-loupe 0.55s cubic-bezier(0.22, 0.8, 0.24, 1) both;
   }
 
   [data-iris='close']::view-transition-new(photo) {
-    animation: photo-in 0.2s 0.3s both;
+    animation: photo-in 0.25s 0.2s both;
   }
 
-  @keyframes iris {
+  @keyframes to-photo {
     from {
-      clip-path: circle(50%);
+      clip-path: inset(0 round 50%);
     }
 
     to {
-      clip-path: circle(71%);
+      clip-path: inset(0 round 0%);
+    }
+  }
+
+  @keyframes to-loupe {
+    from {
+      clip-path: inset(0 round 0%);
+    }
+
+    to {
+      clip-path: inset(0 round 50%);
     }
   }
 
