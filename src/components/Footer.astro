@@ -140,6 +140,12 @@ const built = new Date(`${build.date}T12:00:00Z`).toLocaleDateString('en-US', {
     color: var(--dim);
   }
 
+  @media (forced-colors: active) {
+    .ridge path {
+      stroke: CanvasText;
+    }
+  }
+
   @media print {
     .ridge,
     p {

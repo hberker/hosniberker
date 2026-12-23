@@ -298,6 +298,28 @@ main[tabindex='-1']:focus {
   }
 }
 
+/* --------------------------------------------------------- high contrast */
+/* The text takes the reader's own colours. A figure is a picture, so it keeps its
+   colours, and the ground they were chosen for. */
+@media (forced-colors: active) {
+  .live {
+    forced-color-adjust: none;
+    padding-block: 2rem;
+    background: var(--ground);
+    color: var(--cloud);
+  }
+
+  .btn:not(.live *) {
+    border: 1px solid;
+  }
+
+  .btn:not(.live *):is([aria-pressed='true'], [aria-selected='true']) {
+    forced-color-adjust: none;
+    background: Highlight;
+    color: HighlightText;
+  }
+}
+
 /* ----------------------------------------------------------------- paper */
 /* Black on white, without the figures that only work on a screen. */
 @media print {

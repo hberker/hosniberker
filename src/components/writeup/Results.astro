@@ -325,6 +325,19 @@ const span = ([, low, high]: Rate) => `${low.toFixed(1)} to ${high.toFixed(1)}`;
     }
   }
 
+  @media (forced-colors: active) {
+    .mark,
+    .track > * {
+      forced-color-adjust: none;
+      --cloud: CanvasText;
+      --haze: CanvasText;
+      --dim: CanvasText;
+      --rule: GrayText;
+      --ground: Canvas;
+      --ags: Highlight;
+    }
+  }
+
   @media print {
     .results {
       break-inside: avoid;
