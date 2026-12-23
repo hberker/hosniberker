@@ -1,9 +1,39 @@
 /* ------------------------------------------------------------------ type */
-/* National Park runs at Arial's width (measured ratio 0.999), so only the
-   vertical metrics need overriding for a swap without layout shift. */
+/* The one typeface. Text waits a tenth of a second for it, by when a preloaded
+   file has nearly always arrived, before it shows in the fallback. */
+@font-face {
+  font-family: 'National Park';
+  src: url('@fontsource-variable/national-park/files/national-park-latin-wght-normal.woff2')
+    format('woff2');
+  font-weight: 200 800;
+  font-display: fallback;
+}
+
+@font-face {
+  font-family: 'National Park';
+  src: url('@fontsource-variable/national-park/files/national-park-latin-ext-wght-normal.woff2')
+    format('woff2');
+  font-weight: 200 800;
+  font-display: fallback;
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+1E00-1E9F, U+20A0-20AB, U+20AD-20C0;
+}
+
+/* The same file again for the name on the home page, which would sooner come
+   up late than come up in another typeface. */
+@font-face {
+  font-family: 'National Park Name';
+  src: url('@fontsource-variable/national-park/files/national-park-latin-wght-normal.woff2')
+    format('woff2');
+  font-weight: 200 800;
+  font-display: block;
+}
+
+/* National Park runs at the width of Arial and Roboto (measured ratios 0.995
+   and 1.002), so only the vertical metrics need overriding for a swap without
+   layout shift. */
 @font-face {
   font-family: 'National Park Fallback';
-  src: local('Arial'), local('Liberation Sans');
+  src: local('Arial'), local('Liberation Sans'), local('Roboto');
   size-adjust: 100%;
   ascent-override: 103%;
   descent-override: 30%;
@@ -29,8 +59,7 @@
   --meadow: #b9c06c;
 
   --font:
-    'National Park Variable', 'National Park Fallback', ui-rounded, system-ui, -apple-system,
-    sans-serif;
+    'National Park', 'National Park Fallback', ui-rounded, system-ui, -apple-system, sans-serif;
 
   /* one line of live type per figure, shared by every stage */
   --t-live: clamp(2.5rem, 6.4vw, 6rem);
@@ -266,10 +295,11 @@ main[tabindex='-1']:focus {
 }
 
 /* ------------------------------------------------------ page transitions */
-/* From page to page, what both pages have glides over: a project's name, its
-   live figure and the name in the header. The rest dissolves. */
+/* What both pages show glides from its place on one to its place on the other:
+   a project's name, summary and live figure, which Base.astro picks out. */
 @view-transition {
   navigation: auto;
+  types: page;
 }
 
 ::view-transition-group(*),
@@ -277,6 +307,28 @@ main[tabindex='-1']:focus {
 ::view-transition-new(*) {
   animation-duration: 0.4s;
   animation-timing-function: var(--ease);
+}
+
+:root:active-view-transition-type(page)::view-transition {
+  background: var(--ground);
+}
+
+:root:active-view-transition-type(page)::view-transition-old(*),
+:root:active-view-transition-type(page)::view-transition-new(*) {
+  animation-duration: 0.2s;
+}
+
+/* Everything else on the old page leaves before the new page's arrives, so that
+   old words never lie over new ones. */
+:root:active-view-transition-type(page)::view-transition-old(root),
+:root:active-view-transition-type(page)::view-transition-old(*):only-child {
+  animation-duration: 0.12s;
+}
+
+:root:active-view-transition-type(page)::view-transition-new(root),
+:root:active-view-transition-type(page)::view-transition-new(*):only-child {
+  animation-duration: 0.3s;
+  animation-delay: 0.1s;
 }
 
 @media (prefers-reduced-motion: reduce) {

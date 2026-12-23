@@ -125,7 +125,7 @@ export function loupe(table: HTMLElement) {
       }
 
       ctx.fillStyle = '#e9a86a';
-      ctx.font = `600 ${1.75 * mm}px 'National Park Variable', sans-serif`;
+      ctx.font = `600 ${1.75 * mm}px 'National Park', sans-serif`;
       ctx.textBaseline = 'middle';
       ctx.fillText(`${c.number}\u2003\u2003${c.roll}`, x + 2.6 * mm, y + 1.05 * mm);
       ctx.fillText(`${c.number}A`, x + 2.6 * mm, y + 34.05 * mm);

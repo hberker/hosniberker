@@ -16,10 +16,10 @@ const page = project.writeup ? withBase(`/projects/${slug}/`) : undefined;
 <article class="project" aria-labelledby={`${slug}-name`}>
   <header class="wrap split">
     <h3 id={`${slug}-name`}>
-      <a href={page} style={page && `view-transition-name:${slug}`}><ProjectName project={project} /></a>
+      <a href={page} data-morph={page && slug}><ProjectName project={project} /></a>
     </h3>
     <div class="about">
-      <p>{project.summary}</p>
+      <p data-morph={page && `${slug}-summary`}>{project.summary}</p>
       <ul class="links">
         {
           page && (
@@ -43,7 +43,7 @@ const page = project.writeup ? withBase(`/projects/${slug}/`) : undefined;
       </ul>
     </div>
   </header>
-  <div class="live" style={page && `view-transition-name:${slug}-figure`}><slot /></div>
+  <div class="live" data-morph={page && `${slug}-figure`}><slot /></div>
 </article>
 
 <style>

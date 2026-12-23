@@ -13,7 +13,7 @@ const { current, overSky = false } = Astro.props;
 const home = withBase('/');
 ---
 
-<header class:list={['bar', { 'over-sky': overSky }]} data-bar>
+<header class:list={['bar', { 'over-sky': overSky }]} data-bar data-morph="bar">
   <div class="wrap inner">
     <a class="brand" href={home} aria-current={current === 'home' ? 'page' : undefined}>
       {site.name}
@@ -97,7 +97,6 @@ const home = withBase('/');
     font-size: 1.1875rem;
     font-weight: 450;
     letter-spacing: -0.01em;
-    view-transition-name: brand;
   }
 
   nav ul {

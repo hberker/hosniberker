@@ -22,9 +22,9 @@ const next = writeups[(index + 1) % writeups.length];
   <main id="main" tabindex="-1">
     <article>
       <header class="wrap split head">
-        <h1><span style={`view-transition-name:${slug}`}><ProjectName project={project} /></span></h1>
+        <h1><span data-morph={slug}><ProjectName project={project} /></span></h1>
         <div class="about">
-          <p class="summary">{project.summary}</p>
+          <p class="summary" data-morph={`${slug}-summary`}>{project.summary}</p>
           <ul class="links">
             {
               project.links.map(({ label, href }) => (
@@ -41,14 +41,14 @@ const next = writeups[(index + 1) % writeups.length];
           </p>
         </div>
       </header>
-      <div class="live" style={`view-transition-name:${slug}-figure`}><slot name="figure" /></div>
+      <div class="live" data-morph={`${slug}-figure`}><slot name="figure" /></div>
       <div class="body"><slot /></div>
     </article>
 
     <nav class="next" aria-labelledby="next-h">
       <a class="wrap" href={withBase(`/projects/${next.slug}/`)}>
         <span id="next-h" class="label">Next project</span>
-        <span class="name" style={`view-transition-name:${next.slug}`}><ProjectName project={next} /></span>
+        <span class="name" data-morph={next.slug}><ProjectName project={next} /></span>
       </a>
     </nav>
   </main>

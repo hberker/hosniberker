@@ -202,9 +202,10 @@ A figure gets one accent. Nothing outside the figures gets any until it is hover
 ### Type
 
 National Park, in one variable file, for everything. Its rounded ends come from the routed
-wooden signs in the parks, and they match the round caps of the line. The fallback is Arial with
-its vertical metrics overridden, so the swap doesn't move anything. The font has no sharp sign, so
-`src/lib/notes.ts` draws one.
+wooden signs in the parks, and they match the round caps of the line. The fallback is Arial or
+Roboto, which run at the same width, with their vertical metrics overridden. Text gives the
+preloaded file a tenth of a second before it shows in the fallback. The name in the hero never does:
+it waits. The font has no sharp sign, so `src/lib/notes.ts` draws one.
 
 Sizes are the `--t-*` tokens. Everything is in rem and the root grows slightly with the window, so
 a 2560 px monitor gets the same page, larger.
@@ -257,14 +258,23 @@ the grain. WebP at quality 74 kept about 40% and left blocks in the skies.
   Then it was dithered back to 8 bits.
 - The grain goes back on in the page, as a tile of 112 px. It is black noise at a low alpha with its
   low frequencies removed, so the repeat can't be seen.
-- The mist between the ridges and the peak is a small fragment shader at half resolution.
+- The mist between the ridges and the peak is a small fragment shader at half resolution. It starts
+  once the name is up, so that compiling it can't make the rise stutter.
+- The layers would load one by one, in blocks. So the first thing on screen is a 48 px copy of the
+  photograph, blurred and inlined (1.3 KB). When all the layers and the typeface have arrived, the
+  photograph comes into focus and the name rises. After 6 seconds it stops waiting.
 
 ### Motion
 
 - Nothing fades in on scroll. Text is there when the page is.
 - A figure starts when enough of it is in view to follow.
-- A project's name and figure travel from the home page to its write-up, and a photograph from the
-  light table to the viewer, as view transitions.
+- A project's name, summary and figure travel from the home page to its write-up, and a photograph
+  from the light table to the viewer, as view transitions. Between pages, only what is on screen
+  takes part: anything else would fly across on its way between two places out of sight. The rest of
+  the old page is gone before the new one arrives, so old words never lie over new ones.
+- The CSS is inlined in every page. The first paint waits for nothing, and going back always lands
+  in the right place: with separate files, Chrome could restore the scroll position from a layout
+  that was missing half of its styles.
 - With `prefers-reduced-motion`, every figure shows its result and stays still.
 
 ### Voice

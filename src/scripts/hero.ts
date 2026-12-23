@@ -11,7 +11,12 @@ export function scene(el: HTMLElement) {
   if (reducedMotion()) return;
   const hero = el.parentElement!;
   const canvas = el.querySelector<HTMLCanvasElement>('[data-mist]')!;
-  const drawMist = mist(canvas);
+  let drawMist: ReturnType<typeof mist>;
+
+  // Setting up the mist is real work for a small phone, so it waits for the
+  // name to finish rising.
+  const rise = el.querySelector('.rise')!.getAnimations();
+  Promise.all(rise.map((a) => a.finished)).then(() => (drawMist = mist(canvas)));
 
   let targetX = 0;
   let x = 0;

@@ -36,5 +36,8 @@ export default defineConfig({
     // Emits predictable /path/index.html files that GitHub Pages
     // serves natively at extension-free URLs.
     format: 'directory',
+    // The CSS travels with the page: nothing to wait for before the first
+    // paint, and the way back always finds its place at once.
+    inlineStylesheets: 'always',
   },
 });

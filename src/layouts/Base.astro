@@ -1,5 +1,4 @@
 ---
-import '@fontsource-variable/national-park';
 import parkWoff2 from '@fontsource-variable/national-park/files/national-park-latin-wght-normal.woff2?url';
 import '../styles/global.css';
 import { site } from '../data/site';
@@ -70,6 +69,24 @@ const cardImage = new URL(withBase(`/cards/${card}.jpg`), Astro.site);
         }
       </style>
     </noscript>
+
+    <!-- Marks what glides from page to page (see global.css): only what is on
+         screen, since anything else would fly across on its way between two
+         places out of sight. Inline, as pagereveal comes before any module. -->
+    <script is:inline>
+      function morph(event) {
+        document.querySelectorAll('[data-morph]').forEach(function (el) {
+          var box = el.getBoundingClientRect();
+          var seen = event && event.viewTransition && box.bottom > 0 && box.top < innerHeight;
+          el.style.viewTransitionName = seen ? el.dataset.morph : '';
+        });
+      }
+      addEventListener('pageswap', morph);
+      addEventListener('pagereveal', function (event) {
+        morph(event);
+        if (event.viewTransition) event.viewTransition.finished.then(function () { morph(); });
+      });
+    </script>
 
     <!-- GoatCounter (no-cookie page analytics). Counts only once the
          `hberker` site code is registered at goatcounter.com; it skips
