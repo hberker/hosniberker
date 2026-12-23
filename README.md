@@ -1,9 +1,8 @@
-# hberker.github.io: personal portfolio
+# hosniberker: personal portfolio
 
-Portfolio site for **Hosni Berker**, built with [Astro](https://astro.build),
-deployed to GitHub Pages. Dark, fast, no client-side framework: the only
-inline JavaScript shipped runs the `/film/` light table and the Fretboard
-Trainer pluck demo.
+Portfolio site for **Hosni Berker**, built with [Astro](https://astro.build) and
+deployed to GitHub Pages. Static HTML and one typeface. The figures are canvas,
+WebGL and Web Audio in plain TypeScript, with no client-side framework.
 
 **Live URL:** `https://hberker.github.io/hosniberker/`
 (or `https://hberker.github.io/` if the repo is renamed, see
@@ -13,39 +12,45 @@ Trainer pluck demo.
 
 | Page      | Route          | Source |
 | --------- | -------------- | ------ |
-| Home      | `/`            | `src/pages/index.astro`: single-column page: hero, Work, Experience and Film |
-| Film      | `/film/`       | `src/pages/film.astro`: auto-built from images in `src/photos/`, presented as negatives on a light table |
-| Write-ups | `/projects/…/` | `src/pages/projects/*.astro`: long-form project pages (shared shell: `src/layouts/Writeup.astro`) |
-| Not found | `/404.html`    | `src/pages/404.astro`: 404 page with a blank film frame |
+| Home      | `/`            | `src/pages/index.astro`: the hero, four projects that each run a live figure, coursework, experience and film |
+| Film      | `/film/`       | `src/pages/film.astro`: negatives on a light table with a loupe, then the prints, built from the rolls in `src/photos/` |
+| Write-ups | `/projects/…/` | `src/pages/projects/*.astro`: one page per project, in the `src/layouts/Writeup.astro` layout |
+| Not found | `/404.html`    | `src/pages/404.astro`: the light table again, with a strip of blank film |
+
+- `src/components/figures/`: the figures on the home page, each paired with a file in
+  `src/scripts/`. The markup says the same thing without the script.
+- `src/components/writeup/`: the parts of a write-up, such as the steering cases and
+  the results chart.
+- `src/lib/`: photos, notes and pitch detection, build stamp, URLs.
+- `src/styles/global.css`: the tokens, and the few classes that every page shares.
 
 ## Updating content
 
-- **Intro / contact**: `src/data/site.ts` (`name`, `role`, `location`,
-  `email`, `github`, `linkedin`, `description`).
-- **Projects & coursework**: `src/data/projects.ts`. Each `Project` entry
-  takes `slug`, `name`, `year` (`''` when unknown), `kind`, optional
-  `status`, `summary`, `stack`, `links` (`Code`, `Try it`, `Video`,
-  `Product site`, or `Report (PDF)`), `group` (`'project'` or
-  `'coursework'`), `school` (coursework only; the home page groups
-  coursework under "Coursework, <school>", in the order the schools first
-  appear), and optional `writeup`. Entries with `writeup: true` link to
-  `/projects/<slug>/` (add a page under `src/pages/projects/` using the
-  `Writeup` layout). Reports and other PDFs go in `public/reports/` and are
-  linked with `withBase('/reports/<file>.pdf')` from `src/lib/url.ts`.
-- **Older projects**: `src/data/archive.ts` (`year`, `name`, `href`,
-  `summary`), rendered inside the collapsible archive on the home page.
-- **Experience & education**: `src/data/experience.ts` (`when`, `org`,
-  `url`, `role`, `paragraphs`, optional `stack`).
-- **Photos**: drop image files into `src/photos/` (see
-  [`src/photos/README.md`](src/photos/README.md)). `src/lib/photos.ts`
-  loads and sorts them and generates the `[280, 420, 560]` WebP thumbnails
-  and `1600`px WebP full images shared by the home contact sheet and `/film/`.
-- **Build stamp**: automatic via `src/lib/build.ts`, which resolves the
-  UTC build date (`YYYY-MM-DD`) and 7-character git SHA (falling back to
-  `GITHUB_SHA`) for `Footer.astro`.
-- **Social-share image**: run `npm run og` after changing `name`, `role`,
-  or `location` in `src/data/site.ts` to regenerate `public/og.png` (uses
-  system Chrome, or `CHROMIUM_PATH` if set).
+- **Intro and contact**: `src/data/site.ts`. The sentence in the hero is in
+  `src/components/Hero.astro`.
+- **Projects and coursework**: `src/data/projects.ts`. Each entry takes `slug`,
+  `name`, `year` (`''` when unknown), `kind`, `summary`, `stack`, `links`
+  (`Code`, `Try it`, `Video`, `Product site` or `Report (PDF)`), an optional
+  `school` and an optional `writeup`. Anything with the school `University of Michigan`
+  is listed under coursework on the home page.
+- **A new project with its own page**: set `writeup: true`, add
+  `src/pages/projects/<slug>.astro` using the `Writeup` layout, and give it a
+  `<Project slug="…">` with a figure inside in `src/pages/index.astro`. Then add it to
+  the list in `scripts/generate-cards.mjs` for its share card.
+- **Reports and other PDFs**: put them in `public/reports/` and link them with
+  `withBase('/reports/<file>.pdf')` from `src/lib/url.ts`.
+- **Older projects**: `src/data/archive.ts` (`year`, `name`, `href`, `summary`).
+- **Experience and education**: `src/data/experience.ts` (`when`, `org`, `url`,
+  `role`, `paragraphs`, optional `stack`).
+- **Photos**: make a folder for the roll in `src/photos/` and put the scans in it.
+  See [`src/photos/README.md`](src/photos/README.md).
+- **Build stamp**: automatic. `src/lib/build.ts` puts the date and the commit in the
+  footer.
+- **Share cards and icons**: `npm run build && npm run cards` photographs the built
+  site into `public/cards/`, and redraws `public/favicon.ico` and
+  `public/apple-touch-icon.png` from `public/favicon.svg`. Run it after a change to
+  the hero, a project's name or a figure. It uses the system's Chrome, or
+  `CHROMIUM_PATH` if that is set.
 
 ## Development
 
@@ -55,6 +60,9 @@ npm run dev       # local dev server
 npm run build     # production build into dist/
 npm run preview   # serve the production build
 ```
+
+The first build encodes every photograph as AVIF and takes about a minute. After
+that they come from Astro's cache.
 
 ## Deployment
 
@@ -91,12 +99,13 @@ site). It must be renamed or deleted first.
 
 ## Design
 
-The design brief, the explored-and-rejected directions, and the rationale
-for the final one live in [`design/DESIGN.md`](design/DESIGN.md), with
-self-contained HTML mockups in `design/explorations/` (open them in a
-browser after `npm install`: they reference fonts from `node_modules`).
+The system, and how the photograph in the hero was cut into layers, are described in
+[`design/DESIGN.md`](design/DESIGN.md) under v5. The earlier versions stay there as
+history, with their mockups in `design/explorations/` (open them in a browser after
+`npm install`: they load fonts from `node_modules`).
 
-Quality floor verified before shipping: Lighthouse 100/100/100/100
-(performance / accessibility / best practices / SEO) on home and film
-pages, zero axe-core violations on every page, responsive to 390px,
-keyboard-operable lightbox, metric-adjusted font fallbacks (CLS = 0).
+Checked before shipping: axe-core finds nothing on any page, Lighthouse gives 99 to 100
+in every category on phone and desktop, and the layout holds from 320 to 2560 pixels
+wide. Every figure works by keyboard and by touch, stays still under
+`prefers-reduced-motion`, and leaves its words on the page without JavaScript. The pages
+also print, and keep their figures in high contrast mode.

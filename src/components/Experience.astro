@@ -18,6 +18,7 @@ import { experience } from '../data/experience';
             {job.paragraphs.map((text) => (
               <p>{text}</p>
             ))}
+            {job.stack && <p class="stack">{job.stack.join(', ')}.</p>}
           </div>
         </li>
       ))
@@ -73,9 +74,18 @@ import { experience } from '../data/experience';
     color: var(--cloud);
   }
 
+  .when {
+    white-space: nowrap;
+  }
+
   .now p:nth-child(2) {
     font-size: var(--t-lead);
     line-height: 1.5;
+  }
+
+  .stack {
+    font-size: var(--t-small);
+    color: var(--dim);
   }
 
   @media (max-width: 860px) {

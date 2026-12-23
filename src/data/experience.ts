@@ -46,7 +46,6 @@ export const experience: Role[] = [
     paragraphs: [
       'Wrote Python tools that process localization text and merge relational datasets, working directly with a director on internal data workflows.',
     ],
-    stack: ['Python'],
   },
   {
     when: '2019 to 2020',

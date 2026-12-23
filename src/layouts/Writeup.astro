@@ -15,8 +15,6 @@ const index = writeups.findIndex((p) => p.slug === slug);
 if (index < 0) throw new Error(`"${slug}" has no write-up in src/data/projects.ts`);
 const project = writeups[index];
 const next = writeups[(index + 1) % writeups.length];
-
-const list = new Intl.ListFormat('en', { style: 'narrow', type: 'conjunction' });
 ---
 
 <Base title={project.name} description={project.summary} card={slug}>
@@ -39,7 +37,7 @@ const list = new Intl.ListFormat('en', { style: 'narrow', type: 'conjunction' })
             }
           </ul>
           <p class="meta">
-            {project.kind}, {project.year}. {list.format(project.stack)}.
+            {project.kind}, {project.year}. {project.stack.join(', ')}.
           </p>
         </div>
       </header>

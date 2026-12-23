@@ -1,5 +1,8 @@
 # Design notes
 
+[v5](#v5-the-photograph-december-2026), at the end, is what the site is now. Everything
+before it is kept as history.
+
 ## Brief
 
 > *Historical note: kept for context; the two-column sidebar layout and light leerob palette below were superseded by v2–v4.*
@@ -139,6 +142,8 @@ measured) keeps CLS at zero. OG card regenerated to match.
 
 ## v4 (December 2026)
 
+> *Historical note: superseded by v5 on everything but the voice rules at the end of this section.*
+
 The sidebar, hover washes, stretched links, tag chips, and blue accent were removed in favour of a single-column layout (`max-width: 46rem`, `TopNav` + `<main class="page">` + `Footer`, with `/film/` keeping its wider `1140px` frame via the `wide` prop) and an amber accent borrowed from the film edge print.
 
 - **Tokens and type roles** (`src/styles/global.css`):
@@ -164,3 +169,105 @@ The sidebar, hover washes, stretched links, tag chips, and blue accent were remo
 - **Voice rules:**
   - Copy is plain and specific, avoiding generic portfolio clichés, empty superlatives, aphorisms, rule-of-three flourishes, "not just X" phrasing, bold list lead-ins (`<li><strong>`), and em dashes (`U+2014`) in rendered HTML and the OG card.
   - Headings use sentence case (proper nouns excepted), each page uses at most one colon-led definition, alt text/aria-labels/captions describe only what is shown or what the control does, and unknown facts (such as coursework years) are omitted rather than guessed.
+
+## v5: the photograph (December 2026)
+
+v4 was tidy and anonymous. The work was described in a narrow column and never shown, and
+the photographs were thumbnails. v5 is built from the two things nobody else has: a roll of
+film, and projects that can run in a page.
+
+The hero is one frame from the roll with the name standing behind the peak. Under it, each
+project runs its own figure, and each figure is drawn as **one line across the whole width of
+the page**: a voice, a guitar string, the strength of a gate, the output of a synth. The last
+one, above the email address, is the skyline of the photograph.
+
+### Colour
+
+Every colour is sampled from the roll, and one from the C-Note pieces.
+
+| Token | Value | From | Used for |
+| --- | --- | --- | --- |
+| `--ground` | `#0b0d09` | forest floor, frame 04 | the page |
+| `--cloud` | `#f1eee7` | cloud tops, frame 04 | text and the line |
+| `--haze` | `#a5adac` | the far ridge | running text |
+| `--dim` | `#828a88` | the same, darker | small print, still AA on the ground |
+| `--slate`, `--ink` | `#4a6780`, `#22313d` | the sky's hue, darker | the name, and text over the sky |
+| `--sky` | `#b4cde4` | the sky | WisprFree, hovered links, focus, selected text |
+| `--rock` | `#d8c49c` | sunlit rock | Fretboard Trainer |
+| `--meadow` | `#b9c06c` | grass | Attention-Gated Steering, and a note that was found |
+| `--brick` | `#d9795d` | the puzzle pieces | C-Note |
+
+A figure gets one accent. Nothing outside the figures gets any until it is hovered, focused or selected.
+
+### Type
+
+National Park, in one variable file, for everything. Its rounded ends come from the routed
+wooden signs in the parks, and they match the round caps of the line. The fallback is Arial with
+its vertical metrics overridden, so the swap doesn't move anything. The font has no sharp sign, so
+`src/lib/notes.ts` draws one.
+
+Sizes are the `--t-*` tokens. Everything is in rem and the root grows slightly with the window, so
+a 2560 px monitor gets the same page, larger.
+
+### Layout
+
+- `.wrap` is the gutter. `.split` puts a title in the left half and its text in the right, and
+  becomes one column at 860 px. Figures ignore both and run edge to edge.
+- `.btn` is the only outlined thing on the site. There are no cards, dividers, tags, section
+  numbers or arrows.
+- Space does the separating: `--space-wide` between pieces of work, `--space` between the sections
+  of a page.
+
+### Figures
+
+- **Dictation**: the words that WisprFree would cut sink into the line as it goes flat, and the
+  sentence that is left types itself.
+- **Neck**: click a string and a Karplus-Strong pluck plays. Fretboard Trainer's own detector then
+  listens to it, so the note on screen was heard, not looked up.
+- **Gate**: the strength of the gate at each token, in replies from the report's test set.
+  Set-ups are summarised, replies are quoted, and every cut is marked with an ellipsis.
+- **Pieces**: a synth in Web Audio. Taking a piece out of the chain changes the sound and the line.
+- **Slide**: autocorrelation by hand, on the samples that the detector gets.
+- **Results**: the five situations with their 95% intervals, as a table with marks on it.
+
+The markup carries the words of each figure. The script adds the motion, and draws only while the
+figure is on screen. Sound starts on a press and stops when its figure leaves.
+
+### The light table
+
+Sizes are in film millimetres: a 35 mm strip, 36 × 24 frames, eight perforations to a frame. The
+negatives are the photographs themselves, inverted by a white layer in `difference` and tinted with
+the orange of the film base in `multiply`. The loupe is a canvas that shows whatever it stands on
+developed and enlarged. A click opens the viewer out of the lens.
+
+### The photographs
+
+AVIF at quality 75, JPEG where there is no AVIF. Measured on a 1600 px frame, it keeps 75 to 90% of
+the grain. WebP at quality 74 kept about 40% and left blocks in the skies.
+
+### How the hero was made
+
+- `04-peak-in-shadow.jpg` is cut along its two skylines into a sky, the far ridges and the near
+  peak. What each layer hides is painted in behind it, so that they can move apart
+  on scroll and never show a gap. The percentages in `Hero.astro` put them back exactly where they came from.
+- The name stands between the sky and the ridges, multiplied, so that it takes the light of the
+  clouds behind it.
+- The scan's sky was full of colour noise and compression blocks. Its brightness went through a
+  guided filter, which leaves the edges of the clouds alone, and its colour through a wide blur.
+  Then it was dithered back to 8 bits.
+- The grain goes back on in the page, as a tile of 112 px. It is black noise at a low alpha with its
+  low frequencies removed, so the repeat can't be seen.
+- The mist between the ridges and the peak is a small fragment shader at half resolution.
+
+### Motion
+
+- Nothing fades in on scroll. Text is there when the page is.
+- A figure starts when enough of it is in view to follow.
+- A project's name and figure travel from the home page to its write-up, and a photograph from the
+  light table to the viewer, as view transitions.
+- With `prefers-reduced-motion`, every figure shows its result and stays still.
+
+### Voice
+
+The rules in v4 hold. Two more: labels are set in sentence case like everything else, and links open
+in the same tab.
