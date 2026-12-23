@@ -61,11 +61,12 @@
   --font:
     'National Park', 'National Park Fallback', ui-rounded, system-ui, -apple-system, sans-serif;
 
-  /* one line of live type per figure, shared by every stage */
-  --t-live: clamp(2.5rem, 6.4vw, 6rem);
-  --t-page: clamp(3.25rem, 9vw, 8rem);
-  --t-section: clamp(2.25rem, 4.2vw, 3.75rem);
-  --t-title: clamp(1.75rem, 2.5vw, 2.25rem);
+  /* The smallest size of each is also held to the width of the window, or its
+     longest word would not fit when the browser's text size is set large. */
+  --t-live: clamp(min(2.5rem, 12.5vw), 6.4vw, 6rem); /* the one line of type on every figure */
+  --t-page: clamp(min(3.25rem, 16.25vw), 9vw, 8rem);
+  --t-section: clamp(min(2.25rem, 11.25vw), 4.2vw, 3.75rem);
+  --t-title: clamp(min(1.75rem, 8.75vw), 2.5vw, 2.25rem);
   --t-lead: clamp(1.1875rem, 1.55vw, 1.375rem);
   --t-body: 1.125rem;
   --t-small: 0.9375rem;
@@ -199,7 +200,7 @@ button {
   grid-column: 2;
 }
 
-@media (max-width: 860px) {
+@media (max-width: 53.75rem) {
   .split {
     display: block;
   }

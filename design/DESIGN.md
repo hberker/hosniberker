@@ -214,6 +214,8 @@ a 2560 px monitor gets the same page, larger.
 
 - `.wrap` is the gutter. `.split` puts a title in the left half and its text in the right, and
   becomes one column at 860 px. Figures ignore both and run edge to edge.
+- Breakpoints are in rem, so a reader who sets large text gets the narrow layout early. The ones for
+  photographs are in px.
 - `.btn` is the only outlined thing on the site. There are no cards, dividers, tags, section
   numbers or arrows.
 - Space does the separating: `--space-wide` between pieces of work, `--space` between the sections

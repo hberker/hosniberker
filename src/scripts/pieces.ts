@@ -19,6 +19,7 @@ export function pieces(root: HTMLElement) {
   if (matchMedia('(hover: none)').matches)
     says.textContent = 'Tap a piece to take it out of the chain.';
 
+  const narrow = matchMedia('(max-width: 45rem)'); // as in Pieces.astro
   let [W, H, vertical, axis, half] = [0, 0, false, 0, 0];
   let centers: number[] = [];
   const goal = [1, 1, 1, 1];
@@ -30,7 +31,7 @@ export function pieces(root: HTMLElement) {
 
   const resize = (w: number, h: number) => {
     [W, H] = [w, h];
-    vertical = w <= 720;
+    vertical = narrow.matches;
     const box = stage.getBoundingClientRect();
     const tiles = buttons.map((b) => {
       // The tile's own box, not the drop it makes when it is taken out.

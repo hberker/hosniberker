@@ -28,7 +28,7 @@ import { withBase } from '../lib/url';
   }
 
   h1 {
-    font-size: clamp(min(3.25rem, 13.2vw), 6vw, 5.375rem);
+    font-size: clamp(min(3.25rem, (100vw - 2 * var(--gutter)) * 0.147), 6vw, 5.375rem);
     line-height: 1;
     letter-spacing: -0.035em;
   }
@@ -44,7 +44,7 @@ import { withBase } from '../lib/url';
     color: var(--cloud);
   }
 
-  @media (max-width: 860px) {
+  @media (max-width: 53.75rem) {
     p {
       margin-top: 1.25rem;
     }

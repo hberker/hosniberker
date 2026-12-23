@@ -45,13 +45,10 @@ const person = {
 </Base>
 
 <style>
-  main {
-    display: grid;
-    gap: var(--space-wide);
-  }
-
+  main,
   .work {
     display: grid;
-    gap: inherit;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-wide);
   }
 </style>

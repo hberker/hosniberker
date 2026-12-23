@@ -79,9 +79,10 @@ const home = withBase('/');
 
   .inner {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: 1.5rem;
+    column-gap: 1.5rem;
     padding-block: 1.1rem 1.6rem;
   }
 
@@ -129,7 +130,11 @@ const home = withBase('/');
   }
 
   .over-sky:not(.is-solid) .brand {
-    visibility: hidden;
+    display: none;
+  }
+
+  .over-sky:not(.is-solid) .inner {
+    justify-content: flex-end;
   }
 
   /* Beside the name in one line, the links end where it does. */
@@ -162,7 +167,7 @@ const home = withBase('/');
     transition-duration: 0.3s;
   }
 
-  @media (max-width: 480px) {
+  @media (max-width: 30rem) {
     .roomy {
       display: none;
     }
