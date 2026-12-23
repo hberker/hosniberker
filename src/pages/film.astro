@@ -27,7 +27,7 @@ const places = new Intl.ListFormat('en').format(
         </span>
       </p>
     </div>
-    <LightTable />
+    <div class="live"><LightTable /></div>
     <div class="rolls">
       {rolls.map((roll) => <Prints roll={roll} />)}
     </div>
@@ -73,12 +73,22 @@ const places = new Intl.ListFormat('en').format(
   .rolls {
     display: grid;
     gap: clamp(6rem, 12vw, 11rem);
-    margin-top: clamp(5rem, 9vw, 8rem);
+    margin-top: var(--space);
   }
 
   @media (max-width: 860px) {
     .head p {
       margin-top: 1.25rem;
+    }
+  }
+
+  @media print {
+    .head p {
+      display: none;
+    }
+
+    .rolls {
+      margin-top: 0;
     }
   }
 </style>

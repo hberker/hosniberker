@@ -1,5 +1,4 @@
 import type { ImageMetadata } from 'astro';
-import { getImage } from 'astro:assets';
 import { alts, rolls as listed } from '../data/film';
 
 const files = import.meta.glob<{ default: ImageMetadata }>(
@@ -63,11 +62,15 @@ export const rolls: Roll[] = order.map((roll) => ({
 
 export const frames: Frame[] = rolls.flatMap((r) => r.frames);
 
-/** The file the viewer shows. Prints link to it too, for when there is no script. */
-export const fullSize = ({ image }: Frame) =>
-  getImage({
-    src: image,
-    format: 'webp',
-    quality: 80,
-    widths: [1200, 2000].filter((w) => w <= image.width),
-  });
+/**
+ * How a photograph is encoded, for <Picture>. Anything less smooths the film's
+ * grain into blocks, and so does WebP. The prints and the viewer share these
+ * files, so a print that is on screen opens at once.
+ */
+export const develop = (image: ImageMetadata) => ({
+  src: image,
+  formats: ['avif' as const],
+  fallbackFormat: 'jpg' as const,
+  quality: 75,
+  widths: [800, 1200, 1600, 2000].filter((w) => w <= image.width),
+});

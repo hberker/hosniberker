@@ -55,6 +55,7 @@ export function slide(root: HTMLElement) {
     let top = 0;
     for (const v of wave) top = Math.max(top, Math.abs(v));
     wave = wave.map((v) => v / top);
+    wave[0] = 0; // so the line runs straight into it
 
     const heard = detectPitch(wave, RATE)!;
     period = heard.lag;
@@ -262,7 +263,7 @@ export function slide(root: HTMLElement) {
   // The copy starts where the sound does. Pull it out, so that it can be seen.
   onFirstView(stage, () => !touched && glide(period * 0.34), 0.7);
 
-  onFrame(stage, (_, dt) => {
+  onFrame(root, (_, dt) => {
     if (goal !== null) {
       const d = goal - shift;
       // A steady slide that eases to a stop.

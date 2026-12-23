@@ -125,4 +125,18 @@ const count = words[archive.length] ?? String(archive.length);
       margin-top: 0.75rem;
     }
   }
+
+  @media print {
+    summary {
+      display: none;
+    }
+
+    details::details-content {
+      content-visibility: visible;
+    }
+
+    details .list {
+      margin-top: 0;
+    }
+  }
 </style>

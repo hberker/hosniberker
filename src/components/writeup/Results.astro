@@ -240,13 +240,20 @@ const span = ([, low, high]: Rate) => `${low.toFixed(1)} to ${high.toFixed(1)}`;
     display: none;
   }
 
-  /* ----------------------------------------------------------------- motion */
-  [data-results='waiting'] tbody .track .mark {
-    left: calc(var(--from) * 1%);
+  .mark,
+  .track > * {
+    print-color-adjust: exact;
   }
 
-  [data-results='waiting'] .range {
-    opacity: 0;
+  /* ----------------------------------------------------------------- motion */
+  @media screen {
+    [data-results='waiting'] tbody .track .mark {
+      left: calc(var(--from) * 1%);
+    }
+
+    [data-results='waiting'] .range {
+      opacity: 0;
+    }
   }
 
   [data-results='run'] tbody .track .mark {
@@ -275,7 +282,7 @@ const span = ([, low, high]: Rate) => `${low.toFixed(1)} to ${high.toFixed(1)}`;
     }
   }
 
-  @media (max-width: 860px) {
+  @media screen and (max-width: 860px) {
     tr {
       grid-template-columns: repeat(3, auto);
       justify-content: space-between;
@@ -315,6 +322,16 @@ const span = ([, low, high]: Rate) => `${low.toFixed(1)} to ${high.toFixed(1)}`;
 
     .mean {
       padding-top: 1.25rem;
+    }
+  }
+
+  @media print {
+    .results {
+      break-inside: avoid;
+    }
+
+    tr {
+      min-height: 2.5rem;
     }
   }
 </style>

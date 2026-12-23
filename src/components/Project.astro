@@ -43,7 +43,7 @@ const page = project.writeup ? withBase(`/projects/${slug}/`) : undefined;
       </ul>
     </div>
   </header>
-  <div style={page && `view-transition-name:${slug}-figure`}><slot /></div>
+  <div class="live" style={page && `view-transition-name:${slug}-figure`}><slot /></div>
 </article>
 
 <style>

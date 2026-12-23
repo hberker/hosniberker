@@ -174,4 +174,16 @@ const home = withBase('/');
       margin-right: -0.15rem;
     }
   }
+
+  @media print {
+    .bar {
+      position: static;
+      transform: none !important;
+    }
+
+    .over-sky,
+    nav {
+      display: none;
+    }
+  }
 </style>

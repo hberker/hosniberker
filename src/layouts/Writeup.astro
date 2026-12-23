@@ -43,7 +43,7 @@ const list = new Intl.ListFormat('en', { style: 'narrow', type: 'conjunction' })
           </p>
         </div>
       </header>
-      <div style={`view-transition-name:${slug}-figure`}><slot name="figure" /></div>
+      <div class="live" style={`view-transition-name:${slug}-figure`}><slot name="figure" /></div>
       <div class="body"><slot /></div>
     </article>
 
@@ -114,12 +114,12 @@ const list = new Intl.ListFormat('en', { style: 'narrow', type: 'conjunction' })
   .body {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
-    gap: clamp(5rem, 9vw, 8rem);
-    margin-top: clamp(5rem, 9vw, 8rem);
+    gap: var(--space);
+    margin-top: var(--space);
   }
 
   .next {
-    margin-top: clamp(8rem, 16vw, 15rem);
+    margin-top: var(--space-wide);
   }
 
   .next a {
@@ -142,13 +142,19 @@ const list = new Intl.ListFormat('en', { style: 'narrow', type: 'conjunction' })
 
   /* The footer's ridge follows straight on from the next project. */
   .next + :global(footer) {
-    margin-top: clamp(5rem, 9vw, 8rem);
+    margin-top: var(--space);
   }
 
   @media (max-width: 860px) {
     .about {
       max-width: 34rem;
       padding-top: 1.5rem;
+    }
+  }
+
+  @media print {
+    .next {
+      display: none;
     }
   }
 </style>

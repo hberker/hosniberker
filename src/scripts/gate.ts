@@ -173,7 +173,7 @@ export function gate(root: HTMLElement) {
   if (still) return;
 
   let settled = 0;
-  onFrame(stage, (_, dt) => {
+  onFrame(root, (_, dt) => {
     if (on && pen < points.length) {
       pen += dt / PER_TOKEN;
       points.forEach((p, i) => i < pen && p.el.toggleAttribute('data-seen', true));

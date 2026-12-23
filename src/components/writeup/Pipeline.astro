@@ -166,19 +166,21 @@ const steps = [
   }
 
   /* The line runs through the steps once, at the pace of a sentence. */
-  [data-pipeline='waiting'] svg {
-    clip-path: inset(-1rem 100% -1rem 0);
-  }
+  @media screen {
+    [data-pipeline='waiting'] svg {
+      clip-path: inset(-1rem 100% -1rem 0);
+    }
 
-  [data-pipeline='waiting'] li:first-child svg {
-    clip-path: inset(-1rem 100% -1rem -100vw);
+    [data-pipeline='waiting'] li:first-child svg {
+      clip-path: inset(-1rem 100% -1rem -100vw);
+    }
   }
 
   [data-pipeline='run'] svg {
     transition: clip-path 0.5s linear calc(var(--i) * 0.5s);
   }
 
-  @media (max-width: 860px) {
+  @media screen and (max-width: 860px) {
     ol {
       grid-template-columns: minmax(0, 1fr);
       gap: 2.5rem;
@@ -199,6 +201,20 @@ const steps = [
     .step {
       max-width: 20rem;
       padding: 0.25rem 0 0;
+    }
+  }
+
+  @media print {
+    svg {
+      height: 4.5rem;
+    }
+
+    .step {
+      padding: 0 1rem 0 0;
+    }
+
+    p {
+      font-size: var(--t-small);
     }
   }
 </style>

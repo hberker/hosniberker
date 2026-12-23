@@ -1,7 +1,7 @@
 ---
-import { Image } from 'astro:assets';
+import { Picture } from 'astro:assets';
 import frame from '../photos/mount-rainier-2025/03-rocky-ridge.jpg';
-import { frames } from '../lib/photos';
+import { develop, frames } from '../lib/photos';
 import { withBase } from '../lib/url';
 ---
 
@@ -15,12 +15,9 @@ import { withBase } from '../lib/url';
   </div>
 
   <a class="frame" href={withBase('/film/')} data-develop aria-label={`Film, all ${frames.length} frames`}>
-    <Image
-      src={frame}
-      format="webp"
-      widths={[800, 1200, 1600, 2000]}
+    <Picture
+      {...develop(frame)}
       sizes="(min-aspect-ratio: 3/2) 100vw, max(100vw, 39rem)"
-      quality={72}
       alt="A rocky ridge in evening sun at Mount Rainier, with firs below it and cloud behind."
       loading="lazy"
     />
@@ -85,6 +82,10 @@ import { withBase } from '../lib/url';
     overflow: hidden;
   }
 
+  .frame :global(picture) {
+    display: contents;
+  }
+
   .frame :global(img) {
     width: 100%;
     height: 100%;
@@ -115,5 +116,17 @@ import { withBase } from '../lib/url';
     inset: 0 auto 0 calc(var(--done) * 100%);
     width: 2.25px;
     background: var(--cloud);
+  }
+
+  @media print {
+    .frame {
+      --done: 1 !important;
+      min-height: 0;
+      break-inside: avoid;
+    }
+
+    .line {
+      display: none;
+    }
   }
 </style>

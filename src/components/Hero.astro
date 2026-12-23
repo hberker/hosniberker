@@ -311,4 +311,39 @@ const widths = [1000, 1500, 2000];
       display: none;
     }
   }
+
+  @media print {
+    .hero {
+      height: auto;
+      min-height: 0;
+      container-type: normal;
+    }
+
+    .scene,
+    .name,
+    .foot {
+      position: static;
+    }
+
+    .scene :global(.layer),
+    .shade,
+    .credit {
+      display: none;
+    }
+
+    .name {
+      font-size: 4rem;
+      line-height: 1;
+      text-align: left;
+      text-indent: 0;
+      color: inherit;
+      mix-blend-mode: normal;
+      transform: none;
+    }
+
+    .foot {
+      margin-top: 1rem;
+      padding-bottom: 0;
+    }
+  }
 </style>

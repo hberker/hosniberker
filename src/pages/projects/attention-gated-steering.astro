@@ -75,7 +75,7 @@ import { lie } from '../../data/cases';
     </p>
   </Section>
 
-  <div class="lie"><CaseFigure of={lie} /></div>
+  <div class="live lie"><CaseFigure of={lie} /></div>
 
   <div class="small">
   <Section>
@@ -113,5 +113,11 @@ import { lie } from '../../data/cases';
 
   .small {
     margin-top: calc(-1 * clamp(2rem, 5vw, 4.5rem));
+  }
+
+  @media print {
+    .small {
+      margin-top: 0;
+    }
   }
 </style>

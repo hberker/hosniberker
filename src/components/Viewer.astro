@@ -1,34 +1,26 @@
 ---
 /** Every frame at full size. Any element with `data-open="<index>"` opens it. */
-import { frames, fullSize, rolls } from '../lib/photos';
-
-const slides = await Promise.all(
-  frames.map(async (frame) => ({
-    ...frame,
-    image: await fullSize(frame),
-    roll: rolls.find((r) => r.frames.includes(frame))!,
-  }))
-);
+import { Picture } from 'astro:assets';
+import { develop, rolls } from '../lib/photos';
 ---
 
 <dialog class="viewer" aria-label="Photographs" data-viewer>
   <ol class="reel" data-reel>
     {
-      slides.map(({ image, alt, name, number, roll }) => (
-        <li data-name={name} data-place={`${number} of ${roll.frames.length}, ${roll.place}`}>
-          <img
-            src={image.src}
-            srcset={image.srcSet.attribute}
-            sizes="100vw"
-            width={image.attributes.width}
-            height={image.attributes.height}
-            alt={alt}
-            style={`--ratio: ${(image.attributes.width / image.attributes.height).toFixed(4)}`}
-            loading="lazy"
-            draggable="false"
-          />
-        </li>
-      ))
+      rolls.flatMap((roll) =>
+        roll.frames.map(({ image, alt, name, number }) => (
+          <li data-name={name} data-place={`${number} of ${roll.frames.length}, ${roll.place}`}>
+            <Picture
+              {...develop(image)}
+              sizes="100vw"
+              alt={alt}
+              style={`--ratio: ${(image.width / image.height).toFixed(4)}`}
+              loading="lazy"
+              draggable="false"
+            />
+          </li>
+        ))
+      )
     }
   </ol>
   <div class="bar">
@@ -93,7 +85,11 @@ const slides = await Promise.all(
     scroll-snap-stop: always;
   }
 
-  .reel img {
+  .reel :global(picture) {
+    display: contents;
+  }
+
+  .reel :global(img) {
     width: min(100cqw, calc(100cqh * var(--ratio)));
     height: auto;
     max-width: none;

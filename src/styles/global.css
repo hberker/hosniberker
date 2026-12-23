@@ -42,6 +42,8 @@
   --t-small: 0.9375rem;
 
   --gutter: clamp(1.25rem, 5.2vw, 5.5rem);
+  --space: clamp(5rem, 9vw, 8rem); /* between the sections of a page */
+  --space-wide: clamp(8rem, 16vw, 15rem); /* between one piece of work and the next */
   --wide: 88rem;
   --text: 38rem;
 
@@ -293,5 +295,58 @@ main[tabindex='-1']:focus {
     animation-duration: 0.01ms !important;
     animation-delay: 0s !important;
     animation-iteration-count: 1 !important;
+  }
+}
+
+/* ----------------------------------------------------------------- paper */
+/* Black on white, without the figures that only work on a screen. */
+@media print {
+  @page {
+    margin: 16mm;
+  }
+
+  :root {
+    color-scheme: light;
+    --ground: #fff;
+    --ground-up: #fff;
+    --cloud: #000;
+    --haze: #222;
+    --dim: #444;
+    --rule: #bbb;
+    --sky: #000;
+    --rock: #000;
+    --brick: #000;
+    --meadow: #6b7228;
+    --gutter: 0px;
+    --space: 2.25rem;
+    --space-wide: 3rem;
+  }
+
+  html {
+    font-size: 87.5%;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    break-after: avoid;
+  }
+
+  p {
+    orphans: 3;
+    widows: 3;
+  }
+
+  li,
+  dl > div,
+  img {
+    break-inside: avoid;
+  }
+
+  .live,
+  .btn,
+  .skip-link {
+    display: none !important;
   }
 }

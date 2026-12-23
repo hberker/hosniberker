@@ -16,7 +16,7 @@ const { blank } = Astro.props;
 const picture = async (frame: Frame) => {
   const [thumb, large] = await Promise.all([
     getImage({ src: frame.image, width: frame.portrait ? 380 : 560, format: 'webp', quality: 72 }),
-    getImage({ src: frame.image, width: frame.portrait ? 800 : 1200, format: 'webp', quality: 74 }),
+    getImage({ src: frame.image, width: frame.portrait ? 800 : 1200, format: 'webp', quality: 84 }),
   ]);
   return { ...frame, thumb, large };
 };

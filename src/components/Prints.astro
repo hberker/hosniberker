@@ -1,7 +1,7 @@
 ---
 /** One roll as prints, uncropped: a row to itself, then a pair, and so on. */
-import { Image } from 'astro:assets';
-import { fullSize, type Roll } from '../lib/photos';
+import { Picture, getImage } from 'astro:assets';
+import { develop, type Roll } from '../lib/photos';
 
 interface Props {
   roll: Roll;
@@ -16,8 +16,14 @@ for (let i = 0, wide = true; i < roll.frames.length; wide = !wide) {
   rows.push(roll.frames.slice(i, i + (pair ? 2 : 1)));
   i += pair ? 2 : 1;
 }
+// What a print links to, for when there is no script to open the viewer.
 const files = new Map(
-  await Promise.all(roll.frames.map(async (f) => [f, (await fullSize(f)).src] as const))
+  await Promise.all(
+    roll.frames.map(async (f) => {
+      const { src, quality } = develop(f.image);
+      return [f, (await getImage({ src, quality, format: 'jpg' })).src] as const;
+    })
+  )
 );
 const ratio = ({ image }: Roll['frames'][number]) => image.width / image.height;
 ---
@@ -36,11 +42,8 @@ const ratio = ({ image }: Roll['frames'][number]) => image.width / image.height;
               href={files.get(f)}
               data-open={f.index}
             >
-              <Image
-                src={f.image}
-                format="webp"
-                quality={74}
-                widths={[800, 1200, 1600, 2000].filter((w) => w <= f.image.width)}
+              <Picture
+                {...develop(f.image)}
                 sizes={
                   row.length === 1
                     ? '(max-width: 720px) 100vw, min(90vw, 77rem)'
@@ -91,6 +94,10 @@ const ratio = ({ image }: Roll['frames'][number]) => image.width / image.height;
     flex: 0 1 calc(88svh * var(--ratio));
   }
 
+  .print :global(picture) {
+    display: contents;
+  }
+
   .print :global(img) {
     width: 100%;
     height: auto;
@@ -110,6 +117,18 @@ const ratio = ({ image }: Roll['frames'][number]) => image.width / image.height;
     .print,
     .print.lone {
       flex: none;
+    }
+  }
+
+  @media print {
+    .wall {
+      --gap: 0.75rem;
+      margin-top: 1.5rem;
+      padding-inline: 0;
+    }
+
+    .row {
+      break-inside: avoid;
     }
   }
 </style>

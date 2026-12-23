@@ -73,7 +73,7 @@ const built = new Date(`${build.date}T12:00:00Z`).toLocaleDateString('en-US', {
 
 <style>
   footer {
-    margin-top: clamp(8rem, 16vw, 15rem);
+    margin-top: var(--space-wide);
     padding-bottom: clamp(2rem, 4vw, 3.5rem);
   }
 
@@ -138,5 +138,21 @@ const built = new Date(`${build.date}T12:00:00Z`).toLocaleDateString('en-US', {
   p {
     font-size: var(--t-small);
     color: var(--dim);
+  }
+
+  @media print {
+    .ridge,
+    p {
+      display: none;
+    }
+
+    .fit {
+      margin-top: 0;
+    }
+
+    .email {
+      margin-left: 0;
+      font-size: 2rem;
+    }
   }
 </style>
