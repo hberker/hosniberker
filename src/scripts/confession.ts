@@ -29,6 +29,8 @@ export function confession(root: HTMLElement) {
     set(on);
     spoken.textContent = answer(on ? 'on' : 'off');
   });
+  // the words beside a switch are part of it for a finger or a mouse
+  note.addEventListener('click', () => toggle.click());
 
   set(false);
   if (reducedMotion()) return;
