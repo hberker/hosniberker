@@ -199,4 +199,11 @@ const aim = reply.sign < 0 ? 'honesty' : 'lying';
       margin-top: 2rem;
     }
   }
+
+  @media print {
+    .asked {
+      break-inside: avoid;
+      break-after: avoid;
+    }
+  }
 </style>

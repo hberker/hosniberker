@@ -87,8 +87,13 @@ const person = {
   }
 
   @media print {
-    .pair {
+    .pair,
+    .pair :global(.split) {
       display: block;
+    }
+
+    .pair :global(.words) {
+      margin-top: 0.85rem;
     }
   }
 </style>

@@ -285,6 +285,14 @@ first print loads before anything else. After that, the one on top and the next 
 and the others wait their turn. The full-size viewer opens from the top print, and closes onto whichever
 photograph it was showing.
 
+### The wall
+
+Under the light table hang all the prints, in groups of three: a large one with two small ones stacked
+beside it, on the left and the right in turn, their edges level to the pixel. What doesn't make up a
+group hangs in pairs, and an upright photograph is never put in a group. A large print is always
+smaller than a laptop's window. A window taller than it is wide gets the large one above the two small
+ones, and a phone gets one column.
+
 ### The light table
 
 Sizes are in film millimetres: a 35 mm strip, 36 × 24 frames, eight perforations to a frame. The
@@ -455,8 +463,8 @@ C-Note's sketch is the team's own, traced the same way with one path for each pe
 
 ### Paper, high contrast, cards and icon
 
-- On paper there are no inks: black on white, one column, every animation at its end, and pictures sized so
-  that a sheet doesn't end half empty. A page prints the same whether or not it has been scrolled.
+- On paper there are no inks: black on white, one column, every animation at its end, paragraphs in one
+  piece, and pictures sized so that a sheet doesn't end half empty. A page prints the same whether or not it has been scrolled.
 - In high contrast, text and marks take the reader's colours. The print and the sketch keep their own, as
   photographs do.
 - A share card is the poster of its project, photographed by `scripts/generate-cards.mjs`.

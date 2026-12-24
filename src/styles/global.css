@@ -594,8 +594,8 @@ main[tabindex='-1']:focus {
   :root {
     --gutter: 0px;
     --space: 2rem;
-    --space-part: 2.25rem;
-    --space-figure: 1.5rem;
+    --space-part: 2rem;
+    --space-figure: 1.25rem;
     --space-ink: 1rem;
   }
 
@@ -618,11 +618,11 @@ main[tabindex='-1']:focus {
     break-after: avoid;
   }
 
-  p {
-    orphans: 3;
-    widows: 3;
+  .split {
+    display: block;
   }
 
+  p,
   li,
   dl > div,
   img {

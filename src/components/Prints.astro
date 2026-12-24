@@ -128,7 +128,7 @@ const standIns = new Map(
     flex-direction: column;
   }
 
-  @media screen and (min-width: 721px) and (min-aspect-ratio: 6/5) {
+  @media print, (min-width: 721px) and (min-aspect-ratio: 6/5) {
     .group {
       flex-direction: row;
     }
@@ -159,7 +159,7 @@ const standIns = new Map(
     background: var(--ground-up) 0 0 / cover;
   }
 
-  @media (max-width: 720px) {
+  @media screen and (max-width: 720px) {
     .wall {
       --gap: 0.75rem;
       padding-inline: 0;

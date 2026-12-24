@@ -167,7 +167,13 @@ const id = `${slug}-name`;
   @media print {
     .scene {
       display: block;
+      padding-block: 2rem 0;
       break-inside: avoid;
+    }
+
+    .words,
+    .cards .words {
+      margin-top: 0.85rem;
     }
 
     .cards .name {
