@@ -112,21 +112,27 @@ export function pieces(stage: HTMLElement) {
     ctx.clip();
   }
 
+  const turn = (i: number) => {
+    goal[i] = goal[i] ? 0 : 1;
+    buttons[i].setAttribute('aria-pressed', String(!!goal[i]));
+    if (!still) return;
+    mix[i] = goal[i];
+    draw(0);
+  };
+
   buttons.forEach((b, i) =>
     b.addEventListener('click', () => {
-      goal[i] = goal[i] ? 0 : 1;
-      b.setAttribute('aria-pressed', String(!!goal[i]));
+      turn(i);
       sound?.set(chain());
-      says.textContent = b.dataset[goal[i] ? 'added' : 'removed']!;
-      if (still) {
-        mix[i] = goal[i];
-        draw(0);
-      }
+      // Without the wave, that is all there is to say about any card.
+      const said = goal[SINE] ? i : SINE;
+      says.textContent = buttons[said].dataset[goal[said] ? 'added' : 'removed']!;
     })
   );
 
   play.addEventListener('click', () => {
     if (sound) return sound.stop();
+    if (!goal[SINE]) turn(SINE); // or it would play nothing
     sound = synth(chain(), () => {
       sound = undefined;
       play.setAttribute('aria-pressed', 'false');
