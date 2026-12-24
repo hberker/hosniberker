@@ -80,7 +80,7 @@ const cards = [
   {
     name: 'wisprfree',
     path: 'projects/wisprfree/',
-    css: `${POSTER} .result { margin-top: 2.5rem !important; }`,
+    css: `${POSTER} .result { margin-top: 2.5rem !important; } .caret { animation: none !important; opacity: 1 !important; }`,
     run: (page) => page.waitForTimeout(8000),
   },
 ];
