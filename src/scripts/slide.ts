@@ -149,7 +149,7 @@ export function slide(root: HTMLElement) {
       if (match === 1) {
         const midi = Math.round(freqToMidi(RATE / period));
         const an = 'AEF'.includes(noteName(midi)[0]) ? 'an' : 'a';
-        says.innerHTML = `It repeats every ${Math.round(period)} samples. That’s ${an} <span class="is">${noteMarkup(midi)}</span>.`;
+        says.innerHTML = `It repeats every ${period.toFixed(1)} samples. That’s ${an} <span class="is">${noteMarkup(midi)}</span>.`;
         why.textContent = `The recording has 44,100 samples a second, and 44,100 / ${period.toFixed(1)} is ${(RATE / period).toFixed(1)} Hz.`;
       } else if (match > 1) {
         says.textContent = 'It matches here too, after two vibrations.'.replace(
