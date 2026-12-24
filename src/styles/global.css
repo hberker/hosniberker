@@ -315,6 +315,14 @@ button {
   background: rgb(241 238 231 / 0.18);
 }
 
+@media (max-width: 16rem) {
+  .btn {
+    padding-block: 0.6rem;
+    line-height: 1.2;
+    white-space: normal;
+  }
+}
+
 .btn:is([aria-pressed='true'], [aria-selected='true']) {
   background: var(--cloud);
   border-color: transparent;

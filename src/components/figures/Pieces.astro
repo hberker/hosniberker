@@ -148,6 +148,7 @@ const chain: { id: PieceId; added: string; removed: string }[] = [
     .pieces {
       --tile: 5.25rem;
       --turn: 90deg;
+      --left: calc(var(--gutter) + 1.5rem);
     }
 
     .stage {
@@ -157,7 +158,7 @@ const chain: { id: PieceId; added: string; removed: string }[] = [
     .chain {
       grid-template-columns: minmax(0, 1fr);
       gap: 3.75rem;
-      padding-left: calc(var(--gutter) + 1.5rem);
+      padding-left: var(--left);
     }
 
     button[data-piece] {
@@ -167,7 +168,7 @@ const chain: { id: PieceId; added: string; removed: string }[] = [
     }
 
     .stage::before {
-      inset: 0 auto 0 calc(var(--gutter) + 1.5rem + var(--tile) * 0.503 - 1px);
+      inset: 0 auto 0 calc(var(--left) + var(--tile) * 0.503 - 1px);
       width: 2px;
       height: auto;
     }
@@ -183,6 +184,21 @@ const chain: { id: PieceId; added: string; removed: string }[] = [
 
     button[data-piece][aria-pressed='false'] .name {
       transform: none;
+    }
+  }
+
+  @media (max-width: 16rem) {
+    .pieces {
+      --tile: 3.5rem;
+      --left: var(--gutter);
+    }
+
+    button[data-piece] {
+      gap: 1rem;
+    }
+
+    .name {
+      font-size: 1rem;
     }
   }
 </style>

@@ -219,7 +219,8 @@ a 2560 px monitor gets the same page, larger.
 - A phone held sideways has its camera in the margin. `--notch` is what it takes, 0 everywhere else, and
   the gutter, the name and the fretboard's string names stay clear of it.
 - Breakpoints are in rem, so a reader who sets large text gets the narrow layout early. The ones for
-  photographs are in px.
+  photographs are in px. The last one, 16rem, is a phone with its text at 200%: lists and tables become
+  one column there and the picture at the top of the site gets taller to hold its words.
 - The row under a figure, `.below`, is the same everywhere: what it says on the left, what you can do with
   it on the right. A row of drawings has a name and a sentence under each drawing instead.
 - Using a figure never moves the page. Words that change go in `Changes.astro`, which keeps the room of

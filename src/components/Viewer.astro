@@ -116,6 +116,7 @@ const slides = await Promise.all(
 
   .controls {
     display: flex;
+    flex-wrap: wrap;
     gap: 0.6rem;
   }
 
@@ -163,10 +164,6 @@ const slides = await Promise.all(
     .place {
       display: block;
       margin-left: 0;
-    }
-
-    .controls {
-      flex-wrap: wrap;
     }
 
     .controls [data-close] {

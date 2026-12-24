@@ -378,7 +378,21 @@ const widths = [1000, 1500, 2000];
     }
 
     .links a {
-      font-size: 1rem;
+      font-size: min(1rem, (100cqw - 2 * var(--gutter)) / 11); /* the address stays whole */
+    }
+  }
+
+  @media (max-width: 16rem) {
+    .hero {
+      min-height: 46rem;
+    }
+
+    .lede {
+      font-size: 1.0625rem;
+    }
+
+    .credit {
+      display: none;
     }
   }
 

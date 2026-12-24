@@ -322,6 +322,16 @@ const span = ([, low, high]: Rate) => `${low.toFixed(1)} to ${high.toFixed(1)}`;
     }
   }
 
+  @media screen and (max-width: 16rem) {
+    tr {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .axis span:nth-child(even) {
+      display: none;
+    }
+  }
+
   @media (forced-colors: active) {
     .mark,
     .track > * {

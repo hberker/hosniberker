@@ -53,6 +53,16 @@ const { items } = Astro.props;
     }
   }
 
+  @media (max-width: 16rem) {
+    .facts {
+      gap: 1rem;
+    }
+
+    .facts > div {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
   @media print {
     .facts {
       gap: 0.2rem;

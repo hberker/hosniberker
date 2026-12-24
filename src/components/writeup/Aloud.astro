@@ -99,7 +99,7 @@ const halves = [sentences.slice(0, 5), sentences.slice(5)].map((half, h) => {
               </label>
             ))}
             {takes.at(-1)!.i === HELD && (
-              <span class="tag" style={`left:${((takes.at(-1)!.from / length) * 100).toFixed(2)}%`}>
+              <span class="tag" style={`--from:${((takes.at(-1)!.from / length) * 100).toFixed(2)}%`}>
                 Held out
               </span>
             )}
@@ -307,6 +307,7 @@ const halves = [sentences.slice(0, 5), sentences.slice(5)].map((half, h) => {
   .tag {
     position: absolute;
     top: calc(100% + 0.5rem);
+    left: min(var(--from), 100% - 3.6rem);
     font-size: var(--t-small);
     line-height: 1.5rem;
     color: var(--haze);

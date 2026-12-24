@@ -150,6 +150,12 @@ import { pieces } from '../../data/pieces';
     }
   }
 
+  @media (max-width: 16rem) {
+    li {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
   @media print {
     li {
       break-inside: avoid;
