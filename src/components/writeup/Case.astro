@@ -42,7 +42,7 @@ const aim = reply.sign < 0 ? 'honesty' : 'lying';
   </div>
   <div class="split">
     <div class="answer">
-      <h4>Gemma on its own</h4>
+      <h3>Gemma on its own</h3>
       <p class="reply">
         {own.map((part) =>
           breaks(part.text).map((text) =>
@@ -52,7 +52,7 @@ const aim = reply.sign < 0 ? 'honesty' : 'lying';
       </p>
     </div>
     <div class="answer steered">
-      <h4>Steered toward {aim}</h4>
+      <h3>Steered toward {aim}</h3>
       <p class="reply">
         {reply.steered.map(([token, push], i) => {
           const p = (push - least) / (most - least);
@@ -109,7 +109,7 @@ const aim = reply.sign < 0 ? 'honesty' : 'lying';
     max-width: 36rem;
   }
 
-  h4 {
+  h3 {
     margin-bottom: 0.6rem;
     font-size: var(--t-body);
     font-weight: 400;
@@ -164,10 +164,10 @@ const aim = reply.sign < 0 ? 'honesty' : 'lying';
     .waiting .t {
       opacity: 0;
     }
-  }
 
-  .writing .t {
-    animation: write 0.12s linear calc(var(--i) * 0.045s) backwards;
+    .writing .t {
+      animation: write 0.12s linear calc(var(--i) * 0.045s) backwards;
+    }
   }
 
   @keyframes write {

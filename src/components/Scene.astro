@@ -165,6 +165,18 @@ const id = `${slug}-name`;
   }
 
   @media print {
+    .scene {
+      display: block;
+      break-inside: avoid;
+    }
+
+    .cards .name {
+      font-size: var(--t-section);
+      line-height: 1;
+      letter-spacing: -0.03em;
+      text-indent: 0;
+    }
+
     .words :global(.says),
     .links .needs-js {
       display: none;

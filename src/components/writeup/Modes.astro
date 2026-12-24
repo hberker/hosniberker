@@ -305,8 +305,30 @@ const modes = [
   }
 
   @media (forced-colors: active) {
+    svg {
+      background: Canvas;
+    }
+
     svg :global(path) {
       stroke: CanvasText;
+    }
+
+    svg :global(.wire) {
+      stroke: GrayText;
+    }
+
+    svg :global(.dot),
+    svg :global(.band) {
+      fill: Highlight;
+    }
+
+    svg :global(.accent),
+    svg :global(.ring) {
+      stroke: Highlight;
+    }
+
+    svg :global(.ring) {
+      fill: Canvas;
     }
   }
 

@@ -182,4 +182,16 @@ const demoStandIn = await blurred('src/images/cnote/demo.jpg');
       margin-top: 1.5rem;
     }
   }
+
+  /* A sheet is as narrow as a phone's window, but there is no need to crop. */
+  @media print {
+    .photo {
+      aspect-ratio: 16 / 9;
+      object-position: 50% 62%;
+    }
+
+    .paper {
+      break-inside: avoid;
+    }
+  }
 </style>

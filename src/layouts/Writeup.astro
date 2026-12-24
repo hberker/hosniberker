@@ -67,7 +67,8 @@ const next = projects[(index + 1) % projects.length];
 
   .name {
     width: fit-content;
-    font-size: var(--t-page);
+    /* "Attention-Gated" is the longest word in a name: 6.75 times as wide as its type is tall. */
+    font-size: min(var(--t-page), (100vw - 2 * var(--gutter)) / 6.85);
     font-weight: 500;
     line-height: 0.95;
     letter-spacing: -0.045em;
