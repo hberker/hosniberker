@@ -602,6 +602,14 @@ main[tabindex='-1']:focus {
     font-size: 87.5%;
   }
 
+  /* Paper gets the end of everything that moves. */
+  *,
+  ::before,
+  ::after {
+    animation: none !important;
+    transition: none !important;
+  }
+
   h1,
   h2,
   h3,

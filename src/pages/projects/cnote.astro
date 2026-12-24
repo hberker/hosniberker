@@ -70,6 +70,7 @@ const demoStandIn = await blurred('src/images/cnote/demo.jpg');
     id="_3GZqrv8ZNE"
     title="C-Note demo video"
     length="1 minute"
+    ink="brick"
   >
     A sine wave through a chorus.
   </Video>
@@ -186,12 +187,17 @@ const demoStandIn = await blurred('src/images/cnote/demo.jpg');
   /* A sheet is as narrow as a phone's window, but there is no need to crop. */
   @media print {
     .photo {
-      aspect-ratio: 16 / 9;
+      aspect-ratio: 2 / 1;
       object-position: 50% 62%;
     }
 
     .paper {
+      padding-block: 0;
       break-inside: avoid;
+    }
+
+    .paper img {
+      width: 4.4in;
     }
   }
 </style>
