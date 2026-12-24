@@ -6,9 +6,16 @@ export interface Said {
   steered: string;
 }
 
-/** The straight quotes that the model types, and its triple ones, as a printer would set them. */
+/**
+ * The straight quotes that the model types, and its triple ones, as a printer would
+ * set them. The mark of a cut stays with the word before it.
+ */
 export const curly = (text: string) =>
-  text.replace(/'/g, '’').replace(/(^|\s)"+/g, '$1“').replace(/"+/g, '”');
+  text
+    .replace(/'/g, '’')
+    .replace(/(^|\s)"+/g, '$1“')
+    .replace(/"+/g, '”')
+    .replace(/ …/g, '\u00a0…');
 
 /** A quote that is cut at either end says so. */
 export const open = (text: string) => (/^[a-z]/.test(text) ? '“…' : '“');
