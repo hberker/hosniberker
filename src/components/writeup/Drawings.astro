@@ -93,9 +93,18 @@ const { items, columns, width, accent } = Astro.props;
     padding-inline: var(--gutter);
   }
 
-  /* Each drawing shows only its own stretch of the line and one pixel of the next,
-     so that they join up without a gap. The ones at the ends of a row reach out to
-     the edges of the window. */
+  /* The drawings meet on whole pixels, so that no seam shows between them. */
+  @supports (width: round(1px, 1px)) {
+    ol {
+      grid-template-columns: repeat(var(--across), round(down, 100% / var(--across), 1px));
+      max-width: none;
+      padding-inline: round(max(0px, 100% - var(--wide)) / 2 + var(--gutter), 1px);
+    }
+  }
+
+  /* Each drawing shows only its own stretch of the line. It runs on for one pixel
+     under the next one, in case a zoomed page puts the two off by a fraction. The
+     ones at the ends of a row reach out to the edges of the window. */
   svg {
     --from: var(--reach);
     --to: calc(var(--reach) - 1px);
@@ -103,6 +112,7 @@ const { items, columns, width, accent } = Astro.props;
     height: auto;
     max-height: var(--tall);
     overflow: visible;
+    background: var(--ground);
     clip-path: inset(-1rem var(--to) -1rem var(--from));
   }
 
