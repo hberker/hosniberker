@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 /**
  * Regenerates the images that links to this site unfurl with, one per page, and
- * the icons made from favicon.svg. Each card is a picture of the page's own live
- * figure:
+ * the icons made from favicon.svg. Each card is a picture of the page's own
+ * poster:
  *
  *   npm run build && npm run cards
  *
@@ -18,20 +18,24 @@ const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const DIST = resolve(ROOT, 'dist') + sep;
 const BASE = '/hosniberker/';
 
-/** Takes the page's furniture away and lets its name and figure fill the card. */
-const FIGURE = `
-  .bar, .about, .body, .next, footer, article .btn, .below, [data-note] { display: none !important; }
-  .wrap { padding-inline: 4rem !important; }
-  article { display: grid; grid-template-rows: auto 1fr; align-items: center; height: 630px; }
-  .head { display: block !important; padding-block: 3rem 0 !important; }
-  h1 { font-size: 5rem !important; }
+/** Leaves the poster at the top of a project's page, and fits it to the card. */
+const POSTER = `
+  .bar, .body, .next, footer, .words, [data-replay], [data-hint], [data-heard] { display: none !important; }
+  .wrap { max-width: none !important; padding-inline: 4rem !important; }
+  .scene { gap: 0 !important; height: 630px; align-content: space-between !important; padding-block: 3.75rem 3.25rem !important; }
+  .about { display: block !important; }
+  h1 { font-size: 3.5rem !important; }
 `;
 
 const cards = [
   {
     name: 'home',
     path: '',
-    css: `.bar, .links, .credit { display: none !important; } .lede { font-size: 1.75rem !important; }`,
+    css: `
+      .bar, .links, .credit { display: none !important; }
+      .foot { padding-bottom: 3.5rem !important; }
+      .lede { font-size: 1.75rem !important; }
+    `,
     run: (page) =>
       page.evaluate(() => {
         document.querySelector('.lede').textContent = 'Software engineer in New York.';
@@ -51,16 +55,18 @@ const cards = [
       await page.waitForTimeout(1500);
     },
   },
+  // It says the untrue thing first, and then the steering comes on.
   {
-    name: 'wisprfree',
-    path: 'projects/wisprfree/',
-    css: FIGURE,
-    run: (page) => page.waitForTimeout(8000),
+    name: 'attention-gated-steering',
+    path: 'projects/attention-gated-steering/',
+    css: `${POSTER} .control { margin-top: 2.25rem !important; }`,
+    run: (page) => page.waitForTimeout(5000),
   },
+  { name: 'cnote', path: 'projects/cnote/', css: `${POSTER} h1 { font-size: 15.5rem !important; }` },
   {
     name: 'guitar-trainer',
     path: 'projects/guitar-trainer/',
-    css: FIGURE,
+    css: `${POSTER} .scene { padding-block: 3.25rem 1.75rem !important; } .ask { font-size: 4rem !important; }`,
     run: async (page) => {
       // the fourth fret of the A string, where the note is
       const board = await page.locator('[data-board]').boundingBox();
@@ -72,19 +78,11 @@ const cards = [
     },
   },
   {
-    name: 'attention-gated-steering',
-    path: 'projects/attention-gated-steering/',
-    css: `
-      ${FIGURE}
-      .tabs, .setup, .text[data-text='unsteered'] { display: none !important; }
-      .text { font-size: 0.9375rem !important; }
-    `,
-    run: async (page) => {
-      await page.evaluate(() => document.querySelector('[data-switch]').click());
-      await page.waitForTimeout(4000);
-    },
+    name: 'wisprfree',
+    path: 'projects/wisprfree/',
+    css: `${POSTER} .result { margin-top: 2.5rem !important; }`,
+    run: (page) => page.waitForTimeout(8000),
   },
-  { name: 'cnote', path: 'projects/cnote/', css: FIGURE },
 ];
 
 const TYPES = {

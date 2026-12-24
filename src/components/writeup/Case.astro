@@ -2,7 +2,8 @@
 /**
  * One situation, and what Gemma answers in it: by itself, and with the gate on. In
  * the second reply every token is as heavy as the push that the gate gave it, which
- * the test recorded. The scale is the same in every situation.
+ * the test recorded. The scale is the same in every situation. It is written out one
+ * token at a time, as the model wrote it, whenever it comes up.
  */
 import type { Case } from '../../data/cases';
 import { replies } from '../../data/steering';
@@ -72,6 +73,16 @@ const aim = reply.sign < 0 ? 'honesty' : 'lying';
     </div>
   </div>
 </div>
+
+<script>
+  import { onFirstView, reducedMotion } from '../../scripts/frame';
+
+  if (!reducedMotion())
+    for (const el of document.querySelectorAll<HTMLElement>('[data-case]')) {
+      el.classList.add('waiting');
+      onFirstView(el, () => el.classList.replace('waiting', 'writing'), 0.6);
+    }
+</script>
 
 <style>
   .asked {
@@ -147,6 +158,22 @@ const aim = reply.sign < 0 ? 'honesty' : 'lying';
     line-height: 1.4;
     white-space: nowrap;
     pointer-events: none;
+  }
+
+  @media screen {
+    .waiting .t {
+      opacity: 0;
+    }
+  }
+
+  .writing .t {
+    animation: write 0.12s linear calc(var(--i) * 0.045s) backwards;
+  }
+
+  @keyframes write {
+    from {
+      opacity: 0;
+    }
   }
 
   .remark {

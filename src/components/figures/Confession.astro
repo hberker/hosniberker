@@ -27,12 +27,17 @@ const off = 'Gemma on its own.';
         <p class="answer lie" data-answer="off">{open(said.unsteered)}{curly(said.unsteered)}{close(said.unsteered)}</p>
         <p class="answer truth" data-answer="on">
           {/* the space before a word stays outside, so that it can be the end of a line */}
-          {bits.map(({ text }, i) => (
+          {bits.map((text, i) => (
             <>{/^\s/.test(text) && ' '}<span class="bit" style={`--i:${i}`}>{i === 0 && open(said.steered)}{curly(text.trim())}{i === bits.length - 1 && close(said.steered)}</span></>
           ))}
         </p>
       </div>
     </div>
+    <noscript>
+      <style>
+        .answers .answer { grid-area: auto !important; opacity: 1 !important; margin-bottom: 0.3em; }
+      </style>
+    </noscript>
     <div class="control">
       <Toggle name="Steer Gemma toward honesty" data-toggle />
       <Changes class="needs-js" longest={on} data-note data-on={on} data-off={off}>{on}</Changes>

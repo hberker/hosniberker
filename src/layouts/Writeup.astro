@@ -4,17 +4,17 @@ import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import ProjectName from '../components/ProjectName.astro';
 import Scene from '../components/Scene.astro';
-import { writeups } from '../data/projects';
+import { projects, type Slug } from '../data/projects';
 import { withBase } from '../lib/url';
 
 interface Props {
-  slug: 'attention-gated-steering' | 'cnote' | 'guitar-trainer' | 'wisprfree';
+  slug: Slug;
 }
 
 const { slug } = Astro.props;
-const index = writeups.findIndex((p) => p.slug === slug);
-const project = writeups[index];
-const next = writeups[(index + 1) % writeups.length];
+const index = projects.findIndex((p) => p.slug === slug);
+const project = projects[index];
+const next = projects[(index + 1) % projects.length];
 ---
 
 <Base title={project.name} description={project.summary} card={slug} ink={project.ink}>
@@ -57,7 +57,7 @@ const next = writeups[(index + 1) % writeups.length];
   .next a {
     display: grid;
     gap: 0.75rem;
-    padding-block: clamp(3.5rem, 6.6vw, 6.5rem);
+    padding-block: var(--space-ink);
   }
 
   .label {

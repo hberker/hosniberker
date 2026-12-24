@@ -1,8 +1,9 @@
 ---
-// The six ways to practise, drawn on one string. Higher up is a higher pitch, to
-// scale: a semitone is the same step in every drawing.
-import Drawings from './Drawings.astro';
-
+/**
+ * The six ways to practice, drawn on one string that runs through all of them and
+ * through the page from edge to edge. It is drawn once, when it comes into view.
+ * Higher up is a higher pitch, to scale: a semitone is the same step in every drawing.
+ */
 const BASE = 88;
 const SEMITONE = 5.2;
 const RIGHT = 'H2000"/>';
@@ -151,4 +152,179 @@ const modes = [
 ];
 ---
 
-<Drawings items={modes} columns={3} width={360} />
+<figure class="modes" data-modes>
+  <ol>
+    {
+      modes.map(({ name, text, drawing }, i) => (
+        <li style={`--i:${i}`} class:list={{ first: i % 3 === 0, last: i % 3 === 2 }}>
+          <svg
+            viewBox="0 0 360 124"
+            preserveAspectRatio="xMinYMid meet"
+            aria-hidden="true"
+            set:html={drawing}
+          />
+          <div class="words">
+            <h3>{name}</h3>
+            <p>{text}</p>
+          </div>
+        </li>
+      ))
+    }
+  </ol>
+</figure>
+
+<script>
+  import { onFirstView, reducedMotion } from '../../scripts/frame';
+
+  const figure = document.querySelector<HTMLElement>('[data-modes]')!;
+  if (!reducedMotion()) {
+    figure.dataset.modes = 'waiting';
+    onFirstView(figure, () => (figure.dataset.modes = 'run'), 0.35);
+  }
+</script>
+
+<style>
+  .modes {
+    --across: 3;
+    --between: 4rem;
+    --tall: 7.75rem;
+    --reach: 0px;
+    --around: 1.1rem 1.5rem 0 0;
+  }
+
+  /* Stacked, every stretch of the line runs the full width of the window. */
+  @media screen and (max-width: 45rem) {
+    .modes {
+      --across: 1;
+      --between: 2.5rem;
+      --tall: 7rem;
+      --reach: -100vw;
+      --around: 0.25rem 0 0;
+    }
+  }
+
+  ol {
+    display: grid;
+    grid-template-columns: repeat(var(--across), minmax(0, 1fr));
+    row-gap: var(--between);
+    max-width: var(--wide);
+    margin-inline: auto;
+    padding-inline: var(--gutter);
+  }
+
+  /* The drawings meet on whole pixels, so that no seam shows between them. */
+  @supports (width: round(1px, 1px)) {
+    ol {
+      grid-template-columns: repeat(var(--across), round(down, 100% / var(--across), 1px));
+      max-width: none;
+      padding-inline: round(max(0px, 100% - var(--wide)) / 2 + var(--gutter), 1px);
+    }
+  }
+
+  /* Each drawing shows only its own stretch of the line. It runs on for one pixel
+     under the next one, in case a zoomed page puts the two off by a fraction. The
+     ones at the ends of a row reach out to the edges of the window. */
+  svg {
+    --from: var(--reach);
+    --to: calc(var(--reach) - 1px);
+    width: 100%;
+    height: auto;
+    max-height: var(--tall);
+    overflow: visible;
+    background: var(--ground);
+    clip-path: inset(-1rem var(--to) -1rem var(--from));
+  }
+
+  .first svg {
+    --from: -100vw;
+  }
+
+  .last svg {
+    --to: -100vw;
+  }
+
+  svg :global(path) {
+    fill: none;
+    stroke: var(--text);
+    stroke-width: 2.25;
+    stroke-linejoin: round;
+    stroke-linecap: round;
+  }
+
+  svg :global(.wire) {
+    stroke: var(--rule);
+    stroke-width: 1.5;
+  }
+
+  svg :global(.accent) {
+    stroke: var(--accent);
+  }
+
+  svg :global(.dot),
+  svg :global(.band) {
+    fill: var(--accent);
+  }
+
+  svg :global(.band) {
+    opacity: 0.18;
+  }
+
+  svg :global(.ring) {
+    fill: var(--ground);
+    stroke: var(--accent);
+    stroke-width: 2.5;
+  }
+
+  .words {
+    max-width: 22rem;
+    padding: var(--around);
+  }
+
+  h3 {
+    font-size: 1.375rem;
+    line-height: 1.2;
+    letter-spacing: -0.01em;
+  }
+
+  p {
+    margin-top: 0.5rem;
+    font-size: 1rem;
+    line-height: 1.5;
+    color: var(--soft);
+  }
+
+  /* The line runs through the drawings once, at the pace of a sentence. */
+  @media screen {
+    [data-modes='waiting'] svg {
+      --to: 100%;
+    }
+  }
+
+  [data-modes='run'] svg {
+    transition: clip-path 0.5s linear calc(var(--i) * 0.5s);
+  }
+
+  @media (forced-colors: active) {
+    svg :global(path) {
+      stroke: CanvasText;
+    }
+  }
+
+  @media print {
+    ol {
+      row-gap: 1.5rem;
+    }
+
+    svg {
+      height: 4.5rem;
+    }
+
+    .words {
+      padding: 0 1rem 0 0;
+    }
+
+    p {
+      font-size: var(--t-small);
+    }
+  }
+</style>

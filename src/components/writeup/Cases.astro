@@ -5,32 +5,32 @@ import { cases } from '../../data/cases';
 
 <figure class="plate" data-ink="moss" data-cases>
   <div class="wrap">
-  <div class="tabs needs-js" role="tablist" aria-label="Situation">
-    {
-      cases.map(({ name }, i) => (
-        <button
-          class="btn"
-          type="button"
-          role="tab"
-          id={`case-${i}`}
-          aria-selected={String(i === 0)}
-          aria-controls={`case-${i}-panel`}
-          tabindex={i === 0 ? undefined : -1}
-        >
-          {name}
-        </button>
-      ))
-    }
-  </div>
-  <div class="panels">
-    {
-      cases.map((one, i) => (
-        <div role="tabpanel" id={`case-${i}-panel`} aria-labelledby={`case-${i}`} hidden={i > 0}>
-          <CaseFigure of={one} />
-        </div>
-      ))
-    }
-  </div>
+    <div class="tabs needs-js" role="tablist" aria-label="Situation">
+      {
+        cases.map(({ name }, i) => (
+          <button
+            class="btn"
+            type="button"
+            role="tab"
+            id={`case-${i}`}
+            aria-selected={String(i === 0)}
+            aria-controls={`case-${i}-panel`}
+            tabindex={i === 0 ? undefined : -1}
+          >
+            {name}
+          </button>
+        ))
+      }
+    </div>
+    <div class="panels">
+      {
+        cases.map((one, i) => (
+          <div role="tabpanel" id={`case-${i}-panel`} aria-labelledby={`case-${i}`} hidden={i > 0}>
+            <CaseFigure of={one} />
+          </div>
+        ))
+      }
+    </div>
   </div>
 </figure>
 
@@ -45,6 +45,12 @@ import { cases } from '../../data/cases';
       tab.tabIndex = n === i ? 0 : -1;
     });
     panels.forEach((panel, n) => (panel.hidden = n !== i));
+
+    // Its reply is written out again.
+    const { classList } = panels[i].querySelector('[data-case]')!;
+    classList.remove('waiting', 'writing');
+    void panels[i].offsetWidth;
+    classList.add('writing');
   };
 
   tabs.forEach((tab, i) => {

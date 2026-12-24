@@ -9,11 +9,11 @@ import Confession from './figures/Confession.astro';
 import Dictation from './figures/Dictation.astro';
 import Neck from './figures/Neck.astro';
 import Pieces from './figures/Pieces.astro';
-import { projects } from '../data/projects';
+import { projects, type Slug } from '../data/projects';
 import { withBase } from '../lib/url';
 
 interface Props {
-  slug: 'attention-gated-steering' | 'cnote' | 'guitar-trainer' | 'wisprfree';
+  slug: Slug;
   /** The top of the project's own page */
   page?: boolean;
 }
@@ -53,8 +53,8 @@ const id = `${slug}-name`;
       <p>{project.summary}</p>
       {
         cards && (
-          <Changes class="says needs-js" longest="These are our paper prototypes. Click one to take it out of the chain." aria-live="polite" data-says>
-            These are our paper prototypes. Click one to take it out of the chain.
+          <Changes class="says needs-js" longest="These are our paper prototypes. Click one to take it out." aria-live="polite" data-says>
+            These are our paper prototypes. Click one to take it out.
           </Changes>
         )
       }
@@ -87,13 +87,12 @@ const id = `${slug}-name`;
 
 <style>
   .scene {
-    --pad: clamp(3.5rem, 6.6vw, 6.5rem);
     container-type: inline-size;
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     align-content: start;
     gap: clamp(2.75rem, 5.6cqi, 5.5rem);
-    padding-block: var(--pad);
+    padding-block: var(--space-ink);
     background: var(--ground);
     color: var(--text);
   }
@@ -162,6 +161,13 @@ const id = `${slug}-name`;
 
     .cards .words {
       margin-top: 1.75rem;
+    }
+  }
+
+  @media print {
+    .words :global(.says),
+    .links .needs-js {
+      display: none;
     }
   }
 </style>

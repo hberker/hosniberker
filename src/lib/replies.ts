@@ -18,18 +18,18 @@ export const close = (text: string) => (/[.!?]$/.test(text) ? '”' : '…”');
  * Which tokens spell the steered sentence, so that it can appear as they are
  * written. Stops the build if the sentence is not in the reply.
  */
-export function spell(reply: Reply, sentence: string, skip = 0) {
+export function spell(reply: Reply, sentence: string) {
   const full = reply.steered.map(([text]) => text).join('');
   const from = full.lastIndexOf(sentence);
   if (from < 0) throw new Error(`"${sentence}" is not in the reply ${reply.id}`);
-  const bits: { text: string; i: number }[] = [];
+  const bits: string[] = [];
   let pos = 0;
-  reply.steered.forEach(([text], i) => {
-    const a = Math.max(pos, from + skip);
+  for (const [text] of reply.steered) {
+    const a = Math.max(pos, from);
     const b = Math.min(pos + text.length, from + sentence.length);
-    if (b > a) bits.push({ text: full.slice(a, b), i });
+    if (b > a) bits.push(full.slice(a, b));
     pos += text.length;
-  });
+  }
   return bits;
 }
 

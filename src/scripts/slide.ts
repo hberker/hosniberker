@@ -140,7 +140,7 @@ export function slide(root: HTMLElement) {
     const n = Math.round(shift / period);
     const now = n > 0 && Math.abs(shift - n * period) * scale < 0.75 ? n : 0;
     const samples = Math.round(shift);
-    const fit = at(score, shift).toFixed(2).replace('-', '−');
+    const fit = (Math.round(at(score, shift) * 100) / 100 + 0).toFixed(2).replace('-', '−');
     handle.setAttribute('aria-valuenow', String(samples));
     handle.setAttribute('aria-valuetext', `${samples} samples, ${now ? 'they match' : `match ${fit}`}`);
     if (now !== match) {

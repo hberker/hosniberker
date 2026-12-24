@@ -32,7 +32,7 @@ export const experience: Role[] = [
     url: 'https://www.techsmith.com/camtasia/',
     role: 'Software Engineer Intern',
     paragraphs: [
-      'Several stints on Camtasia, the video editor, in C# and C++. I shipped more than 25 features to its 70 million users, among them an accessibility mode for people who can’t easily use a mouse.',
+      'Several stints on Camtasia, the video editor, in C# and C++. I shipped more than 25 features, among them an accessibility mode for people who can’t easily use a mouse, and worked on video processing tools with more than 70 million users.',
     ],
   },
   {

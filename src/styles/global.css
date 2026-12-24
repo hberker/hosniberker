@@ -86,7 +86,6 @@
 
   /* The smallest size of each is also held to the width of the window, or its
      longest word would not fit when the browser's text size is set large. */
-  --t-live: clamp(min(2.5rem, 12.5vw), 6.4vw, 6rem); /* the one line of type on every figure */
   --t-page: clamp(min(3.25rem, 16.25vw), 9vw, 8rem);
   --t-section: clamp(min(2.25rem, 11.25vw), 4.2vw, 3.75rem);
   --t-title: clamp(min(1.75rem, 8.75vw), 2.5vw, 2.25rem);
@@ -101,7 +100,7 @@
   --space: clamp(5rem, 9vw, 8rem); /* between the sections of a page */
   --space-part: clamp(5.5rem, 10.5vw, 9.5rem); /* between the parts of a write-up */
   --space-figure: clamp(3rem, 4.8vw, 4.5rem); /* between its text and the figure for it */
-  --space-wide: clamp(8rem, 16vw, 15rem); /* between one piece of work and the next */
+  --space-ink: clamp(3.5rem, 6.6vw, 6.5rem); /* above and below what is printed on an ink */
   --wide: 88rem;
   /* Where the name on the home page begins and ends, for the words that line up
      with it. It follows from the name's --size in Hero.astro. */
@@ -286,7 +285,7 @@ button {
 
 /* A stretch of a page that is printed on an ink, from edge to edge. */
 .plate {
-  padding-block: clamp(3.5rem, 6.6vw, 6.5rem);
+  padding-block: var(--space-ink);
   background: var(--ground);
   color: var(--text);
 }
@@ -554,6 +553,15 @@ main[tabindex='-1']:focus {
     color: var(--text);
   }
 
+  /* A pen drawing goes with its paper. */
+  [data-ink='paper'] {
+    forced-color-adjust: none;
+  }
+
+  .btn:not(.live *) {
+    border: 1px solid ButtonText;
+  }
+
   .btn:not(.live *):is([aria-pressed='true'], [aria-selected='true']) {
     forced-color-adjust: none;
     background: Highlight;
@@ -568,7 +576,9 @@ main[tabindex='-1']:focus {
     margin: 16mm;
   }
 
-  :root {
+  :root,
+  [data-ink],
+  [data-lit] {
     color-scheme: light;
     --ground: #fff;
     --ground-up: #fff;
@@ -578,14 +588,14 @@ main[tabindex='-1']:focus {
     --faint: #444;
     --rule: #bbb;
     --accent: #000;
-    --rock: #000;
-    --brick: #000;
-    --meadow: #6b7228;
+  }
+
+  :root {
     --gutter: 0px;
     --space: 2rem;
-    --space-wide: 3rem;
     --space-part: 2.25rem;
     --space-figure: 1.5rem;
+    --space-ink: 1rem;
   }
 
   html {
