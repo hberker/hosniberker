@@ -172,14 +172,6 @@ const home = withBase('/');
     justify-content: flex-end;
   }
 
-  /* Beside the name in one line, the links end where it does. */
-  @media (min-width: 36rem) and (min-aspect-ratio: 1/1) {
-    .over-sky:not(.is-solid) .inner {
-      max-width: none;
-      padding-inline: var(--name-edge);
-    }
-  }
-
   .over-sky:not(.is-solid) nav a {
     color: var(--on-sky);
     font-weight: 500;

@@ -124,11 +124,7 @@ const longest = `${session}\nThe slowest to find was ${plain}.`;
   }
 
   .board {
-    --nut: max(
-      3.25rem,
-      var(--notch) + 2.75rem,
-      (100cqw - min(100cqw, var(--wide))) / 2 + var(--gutter)
-    );
+    --nut: max(3.25rem, var(--notch) + 2.75rem, var(--margin));
     --names: max(var(--nut) / 2, var(--notch) + 1.125rem); /* between the cutout and the nut */
     --x: calc(var(--nut) + (100% - var(--nut)) * var(--u));
     --y: calc(1.5rem + (100% - 4.75rem) * var(--v));

@@ -46,7 +46,7 @@ const [least, most] = [Math.min(...ratios), Math.max(...ratios)];
           <div class="photo" style={`background-image: ${standIn}`} data-morph={index ? undefined : 'film'}>
             <Picture
               {...develop(image)}
-              sizes="(max-width: 860px) 92vw, min(62vw, 58rem)"
+              sizes="(max-width: 860px) 92vw, min(58vw, 107vh)"
               alt={alt}
               loading={index ? 'lazy' : 'eager'}
               fetchpriority={index ? undefined : 'high'}

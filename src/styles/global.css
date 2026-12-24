@@ -101,10 +101,10 @@
   --space-part: clamp(5.5rem, 10.5vw, 9.5rem); /* between the parts of a write-up */
   --space-figure: clamp(3rem, 4.8vw, 4.5rem); /* between its text and the figure for it */
   --space-ink: clamp(3.5rem, 6.6vw, 6.5rem); /* above and below what is printed on an ink */
-  --wide: 88rem;
-  /* Where the name on the home page begins and ends, for the words that line up
-     with it. It follows from the name's --size in Hero.astro. */
-  --name-edge: max(6.3%, 50% - 0.9275 * max(100svh, 36rem), var(--notch));
+  --wide: 108rem;
+  /* From the edge of the window to that of the page. It is measured on the nearest
+     container, because 100vw has the scroll bar in it. */
+  --margin: calc(max(0px, 100cqi - var(--wide)) / 2 + var(--gutter));
 
   --ease: cubic-bezier(0.22, 0.8, 0.24, 1);
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);

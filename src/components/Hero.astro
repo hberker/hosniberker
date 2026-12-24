@@ -113,12 +113,15 @@ const widths = [1000, 1500, 2000];
     --ratio: 1.50829;
     --fill: 88cqh; /* the photo never gets shorter than this */
     --focus: 50cqw; /* where the peak lands when the sides are cropped */
-    --apex: 52cqh; /* and how low it may sit */
+    /* How low it may sit. A low window lifts it until the words are clear of the pale
+       hills on the left. */
+    --apex: clamp(36cqh, 100cqh - 11.5rem - 0.1325 * var(--h), 52cqh);
     --w: max(102cqw, calc(var(--fill) * var(--ratio)));
     --h: calc(var(--w) / var(--ratio));
     --x: clamp(calc(101cqw - var(--w)), calc(var(--focus) - 0.285 * var(--w)), -1cqw);
     --y: min(0px, calc(var(--apex) - 0.4585 * var(--h)));
-    --size: min(16.71cqw, 35.5cqh, (100cqw - 2 * var(--notch)) * 0.1913);
+    /* The ink of the name is as wide as the page, unless the window is very low. */
+    --size: min(0.1913 * (100cqw - 2 * var(--margin)), 43cqh);
 
     /* The forest sinks into the ink of the first project: it starts at --dusk, is
        half gone at --dark and wholly at --night. A wide window cuts the photo off
@@ -264,12 +267,12 @@ const widths = [1000, 1500, 2000];
     background:
       radial-gradient(
         36rem min(19rem, (100cqh - var(--y) - var(--h) * 0.5) * 0.8) at
-          calc(var(--name-edge) + 11rem) 100%,
+          calc(var(--margin) + 11rem) 100%,
         color-mix(in srgb, var(--deep) 78%, transparent) 35%,
         transparent 125%
       ),
       radial-gradient(
-        22rem 12rem at calc(100% - var(--name-edge) - 8rem) 100%,
+        22rem 12rem at calc(100% - var(--margin) - 8rem) 100%,
         color-mix(in srgb, var(--deep) 66%, transparent) 35%,
         transparent 125%
       );
@@ -292,8 +295,6 @@ const widths = [1000, 1500, 2000];
     align-items: flex-end;
     justify-content: space-between;
     gap: 2rem 4rem;
-    max-width: none;
-    padding-inline: var(--name-edge);
     padding-bottom: clamp(1.5rem, 5cqh, 3.25rem);
     animation: settle 1.2s var(--ease-out) 0.7s both;
   }
@@ -370,7 +371,6 @@ const widths = [1000, 1500, 2000];
       flex-direction: column;
       align-items: flex-start;
       gap: 0.75rem;
-      padding-inline: var(--gutter);
     }
 
     .links {

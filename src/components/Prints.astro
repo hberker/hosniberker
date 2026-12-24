@@ -1,5 +1,9 @@
 ---
-/** One roll as prints, uncropped: a row to itself, then a pair, and so on. */
+/**
+ * One roll as prints, uncropped: a large one with two smaller ones beside it, then
+ * the other way around. What is left over goes in pairs. In a window that is taller
+ * than it is wide, the large one has a row to itself.
+ */
 import { Picture, getImage } from 'astro:assets';
 import { develop, small, type Roll } from '../lib/photos';
 
@@ -10,12 +14,31 @@ interface Props {
 const { roll } = Astro.props;
 const title = [roll.place, roll.when].filter(Boolean).join(', ');
 
-const rows: Roll['frames'][] = [];
-for (let i = 0, wide = true; i < roll.frames.length; wide = !wide) {
-  const pair = i + 1 < roll.frames.length && (!wide || roll.frames[i].portrait);
-  rows.push(roll.frames.slice(i, i + (pair ? 2 : 1)));
-  i += pair ? 2 : 1;
+type Frames = Roll['frames'];
+const ratio = ({ image }: Frames[number]) => image.width / image.height;
+
+const rows: Frames[] = [];
+for (let left = roll.frames; left.length; left = left.slice(rows.at(-1)!.length)) {
+  const three = left.length === 3 || left.length > 4;
+  const group = three && !left.slice(0, 3).some((f) => f.portrait);
+  rows.push(left.slice(0, group ? 3 : 2));
 }
+const parts = rows.map(([first, ...rest], i) => ({
+  columns: rest.length > 1 ? [[first], rest] : [first, ...rest].map((f) => [f]),
+  group: rest.length > 1,
+  flip: rows.slice(0, i).filter((r) => r.length > 2).length % 2 > 0,
+  // The width of the two on top of each other at which they are as high as the large one.
+  c: ratio(first),
+  k: rest.reduce((sum, f) => sum + 1 / ratio(f), 0),
+}));
+
+/** How wide a print is: on a phone, on a tablet and in a window that is wider than high. */
+const sizes = {
+  large: '(max-width: 720px) 100vw, (max-aspect-ratio: 6/5) 90vw, min(61vw, 78rem)',
+  small: '(max-width: 720px) 100vw, (max-aspect-ratio: 6/5) 45vw, min(30vw, 40rem)',
+  half: '(max-width: 720px) 100vw, min(45vw, 58rem)',
+};
+
 // What a print links to, for when there is no script to open the viewer.
 const files = new Map(
   await Promise.all(
@@ -28,35 +51,37 @@ const files = new Map(
 const standIns = new Map(
   await Promise.all(roll.frames.map(async (f) => [f, (await small(f)).src] as const))
 );
-const ratio = ({ image }: Roll['frames'][number]) => image.width / image.height;
 ---
 
 <section class="prints" aria-labelledby={`roll-${roll.folder}`}>
   <h2 class="wrap" id={`roll-${roll.folder}`}>{title}</h2>
   <div class="wall">
     {
-      rows.map((row) => (
-        <div class="row">
-          {row.map((f) => (
-            <a
-              id={`frame-${f.index + 1}`}
-              class:list={['print', { lone: row.length === 1 && f.portrait }]}
-              style={`--ratio: ${ratio(f).toFixed(4)}`}
-              href={files.get(f)}
-              data-open={f.index}
-            >
-              <Picture
-                {...develop(f.image)}
-                sizes={
-                  row.length === 1
-                    ? '(max-width: 720px) 100vw, min(90vw, 77rem)'
-                    : `(max-width: 720px) 100vw, min(${Math.round((90 * ratio(f)) / row.reduce((a, g) => a + ratio(g), 0))}vw, 39rem)`
-                }
-                alt={f.alt}
-                style={`background-image: url(${standIns.get(f)})`}
-                loading="lazy"
-              />
-            </a>
+      parts.map(({ columns, group, flip, c, k }) => (
+        <div
+          class:list={['row', { group, flip }]}
+          style={group && `--c: ${c.toFixed(4)}; --k: ${k.toFixed(4)}`}
+        >
+          {columns.map((column) => (
+            <div class="column" style={`--ratio: ${ratio(column[0]).toFixed(4)}`}>
+              {column.map((f) => (
+                <a
+                  id={`frame-${f.index + 1}`}
+                  class="print"
+                  style={`--ratio: ${ratio(f).toFixed(4)}`}
+                  href={files.get(f)}
+                  data-open={f.index}
+                >
+                  <Picture
+                    {...develop(f.image)}
+                    sizes={!group ? sizes.half : column.length > 1 ? sizes.small : sizes.large}
+                    alt={f.alt}
+                    style={`background-image: url(${standIns.get(f)})`}
+                    loading="lazy"
+                  />
+                </a>
+              ))}
+            </div>
           ))}
         </div>
       ))
@@ -80,22 +105,47 @@ const ratio = ({ image }: Roll['frames'][number]) => image.width / image.height;
     padding-inline: var(--gutter);
   }
 
-  .row {
+  /* Widths in proportion to the ratios, so a row always shares one height. */
+  .row,
+  .column {
     display: flex;
     justify-content: center;
     gap: var(--gap);
   }
 
-  /* Widths in proportion to the ratios, so a row always shares one height. */
+  .column,
   .print {
     flex: var(--ratio) 1 0;
     min-width: 0;
-    scroll-margin-block: -4rem 2rem; /* so that all of a wide one shows on a laptop */
+  }
+
+  .print {
+    scroll-margin-block: 5rem 2rem;
     cursor: zoom-in;
   }
 
-  .print.lone {
-    flex: 0 1 calc(88svh * var(--ratio));
+  .group {
+    flex-direction: column;
+  }
+
+  @media screen and (min-width: 721px) and (min-aspect-ratio: 6/5) {
+    .group {
+      flex-direction: row;
+    }
+
+    .group .column + .column {
+      flex: none;
+      flex-direction: column;
+      width: calc((100% - var(--gap) * (1 + var(--c))) / (1 + var(--c) * var(--k)));
+    }
+
+    .flip .column + .column {
+      order: -1;
+    }
+
+    .group .column + .column .print {
+      flex: none;
+    }
   }
 
   .print :global(picture) {
@@ -115,12 +165,13 @@ const ratio = ({ image }: Roll['frames'][number]) => image.width / image.height;
       padding-inline: 0;
     }
 
-    .row {
+    .row,
+    .column {
       flex-direction: column;
     }
 
-    .print,
-    .print.lone {
+    .column,
+    .print {
       flex: none;
     }
   }

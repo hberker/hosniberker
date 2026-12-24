@@ -52,7 +52,6 @@ const person = {
 
   /* Two on one row, their words lined up with the edges of the page. */
   .pair {
-    --edge: calc(max(0px, 100cqi - var(--wide)) / 2 + var(--gutter));
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -70,12 +69,12 @@ const person = {
 
   .pair > :global(article:first-of-type .wrap) {
     max-width: none;
-    padding-left: var(--edge);
+    padding-left: var(--margin);
   }
 
   .pair > :global(article:last-of-type .wrap) {
     max-width: none;
-    padding-right: var(--edge);
+    padding-right: var(--margin);
   }
 
   @media (max-width: 53.75rem) {
