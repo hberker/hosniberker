@@ -214,7 +214,7 @@ const [least, most] = [Math.min(...ratios), Math.max(...ratios)];
 
     ol {
       --tall: min(100vw, 80svh);
-      width: auto;
+      width: calc(100% + var(--gutter));
       margin: 2.5rem calc(var(--gutter) * -0.5) 2.25rem;
     }
   }
