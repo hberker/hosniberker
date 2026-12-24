@@ -6,32 +6,42 @@ interface Props {
 const { title } = Astro.props;
 ---
 
-<section class="wrap split">
+<section class:list={['wrap split', { part: title }]}>
   {title && <h2>{title}</h2>}
   <div class="text"><slot /></div>
 </section>
 
 <style>
   h2 {
+    align-self: start;
     max-width: 82%;
     font-size: var(--t-section);
     line-height: 1.05;
     letter-spacing: -0.025em;
   }
 
+  /* The title stays next to its text for as long as there is any. */
+  @media screen and (min-width: 53.76rem) {
+    h2 {
+      position: sticky;
+      top: 6rem;
+    }
+  }
+
   .text {
     display: grid;
-    gap: 1.25rem;
-    max-width: 36rem;
-    padding-top: 0.45rem;
-    color: var(--mist);
+    gap: 1.35rem;
+    max-width: 37rem;
+    padding-top: 0.35rem;
+    font-size: var(--t-read);
+    line-height: 1.55;
+    color: var(--soft);
   }
 
   .text :global(h3) {
     font-size: var(--t-lead);
-    font-weight: 450;
     line-height: 1.35;
-    color: var(--cloud);
+    color: var(--text);
   }
 
   .text :global(h3 + p) {
@@ -40,16 +50,17 @@ const { title } = Astro.props;
 
   .text :global(h3:not(:first-child)),
   .text :global(* + .facts) {
-    margin-top: 0.75rem;
+    margin-top: 1rem;
   }
 
   .text :global(a) {
-    color: var(--cloud);
+    color: var(--text);
   }
 
   .text :global(.fine) {
     font-size: var(--t-small);
-    color: var(--dim);
+    line-height: 1.6;
+    color: var(--faint);
   }
 
   @media (max-width: 53.75rem) {

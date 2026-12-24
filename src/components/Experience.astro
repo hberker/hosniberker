@@ -1,52 +1,55 @@
 ---
 import { experience } from '../data/experience';
+
+const [now, ...before] = experience;
+const school = before.pop()!;
 ---
 
 <section id="experience" class="wrap" aria-labelledby="experience-h">
-  <h2 id="experience-h">Experience</h2>
+  <h2 id="experience-h" class="sr-only">Experience</h2>
+  <div class="split now">
+    <h3><a href={now.url}>{now.org}</a></h3>
+    <div class="job">
+      <p class="role">{now.role}, <span class="when">{now.when}</span></p>
+      {now.paragraphs.map((text) => <p>{text}</p>)}
+    </div>
+  </div>
   <ol>
     {
-      experience.map((job, i) => (
-        <li class:list={['split', { now: i === 0 }]}>
-          <h3>
-            <a href={job.url}>{job.org}</a>
-          </h3>
-          <div class="job">
-            <p class="role">
-              {job.role}, <span class="when">{job.when}</span>
-            </p>
-            {job.paragraphs.map((text) => (
-              <p>{text}</p>
-            ))}
-            {job.stack && <p class="stack">{job.stack.join(', ')}.</p>}
-          </div>
+      before.map((job) => (
+        <li>
+          <h3><a href={job.url}>{job.org}</a></h3>
+          <p class="role">{job.role}, <span class="when">{job.when}</span></p>
+          {job.paragraphs.map((text) => <p class="did">{text}</p>)}
         </li>
       ))
     }
   </ol>
+  <div class="split school">
+    <h3><a href={school.url}>{school.org}</a></h3>
+    <div class="job">
+      <p class="role">{school.role}, <span class="when">{school.when}</span></p>
+      {school.paragraphs.map((text) => <p>{text}</p>)}
+    </div>
+  </div>
 </section>
 
 <style>
   section {
     scroll-margin-top: 2rem;
-  }
-
-  h2 {
-    font-size: var(--t-section);
-    line-height: 1.05;
-    letter-spacing: -0.025em;
-  }
-
-  ol {
-    display: grid;
-    gap: clamp(3rem, 5vw, 4.5rem);
-    margin-top: clamp(3rem, 6vw, 5.5rem);
+    padding-bottom: var(--space);
   }
 
   h3 {
     font-size: var(--t-title);
-    line-height: 1.2;
+    line-height: 1.15;
     letter-spacing: -0.02em;
+  }
+
+  .split h3 {
+    font-size: var(--t-section);
+    line-height: 1;
+    letter-spacing: -0.03em;
   }
 
   h3 a {
@@ -54,43 +57,55 @@ import { experience } from '../data/experience';
   }
 
   h3 a:hover {
-    color: var(--sky);
+    color: var(--accent);
   }
 
   .job {
     display: grid;
-    gap: 0.75rem;
-    padding-top: 0.3rem;
-    color: var(--mist);
-  }
-
-  .job p {
-    max-width: 36rem;
+    gap: 0.9rem;
+    max-width: 38rem;
+    font-size: var(--t-lead);
+    line-height: 1.5;
+    color: var(--soft);
   }
 
   .role {
-    font-size: var(--t-lead);
-    line-height: 1.4;
-    color: var(--cloud);
+    color: var(--text);
   }
 
   .when {
     white-space: nowrap;
   }
 
-  .now p:nth-child(2) {
-    font-size: var(--t-lead);
-    line-height: 1.5;
+  ol {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: clamp(2.5rem, 4vw, 3.75rem) 2rem;
+    margin-block: clamp(3.5rem, 6vw, 5.5rem);
   }
 
-  .stack {
-    font-size: var(--t-small);
-    color: var(--dim);
+  li {
+    max-width: 34rem;
+  }
+
+  li .role {
+    margin-top: 0.35rem;
+  }
+
+  .did {
+    margin-top: 0.5rem;
+    color: var(--soft);
   }
 
   @media (max-width: 53.75rem) {
     .job {
-      padding-top: 0.6rem;
+      margin-top: 1.25rem;
+    }
+  }
+
+  @media (max-width: 45rem) {
+    ol {
+      grid-template-columns: minmax(0, 1fr);
     }
   }
 </style>

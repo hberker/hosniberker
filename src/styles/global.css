@@ -51,8 +51,15 @@
 }
 
 /* ---------------------------------------------------------------- tokens */
-/* Typed, so that scripts/neck.ts reads it in pixels. */
+/* Typed, so that a script reads it in pixels, and what is inside a container
+   takes it as it was worked out outside. */
 @property --notch {
+  syntax: '<length>';
+  inherits: true;
+  initial-value: 0px;
+}
+
+@property --edge {
   syntax: '<length>';
   inherits: true;
   initial-value: 0px;
@@ -61,20 +68,18 @@
 :root {
   color-scheme: dark;
 
-  /* Every colour is sampled from the roll in src/photos/. */
-  --ground: #0b0d09; /* forest floor, frame 04 */
+  --ground: #0b0d09; /* the forest floor in the opening photograph */
   --ground-up: #14170f;
-  --cloud: #f1eee7; /* cloud tops, frame 04 */
-  --mist: #c7cac7; /* between the clouds and the ridge, for running text */
-  --haze: #a5adac; /* far ridge */
-  --dim: #828a88; /* AA on --ground, for small print */
-  --rule: rgb(241 238 231 / 0.16);
+  --text: #f1eee7; /* its cloud tops */
+  --accent: #b4cde4; /* its sky */
+  --found: #b9c06c; /* a right note */
   --slate: #4a6780; /* the name in the sky */
-  --ink: #22313d; /* text over the sky */
-  --sky: #b4cde4;
-  --rock: #d8c49c;
-  --brick: #d9795d; /* the C-Note puzzle pieces */
-  --meadow: #b9c06c;
+  --on-sky: #22313d;
+
+  /* Softer text is the text's own colour with some of the ground let through. */
+  --soft-by: 82%;
+  --quiet-by: 68%;
+  --faint-by: 56%; /* AA, for small print */
 
   --font:
     'National Park', 'National Park Fallback', ui-rounded, system-ui, -apple-system, sans-serif;
@@ -86,6 +91,7 @@
   --t-section: clamp(min(2.25rem, 11.25vw), 4.2vw, 3.75rem);
   --t-title: clamp(min(1.75rem, 8.75vw), 2.5vw, 2.25rem);
   --t-lead: clamp(1.1875rem, 1.55vw, 1.375rem);
+  --t-read: clamp(1.125rem, 1.4vw, 1.25rem); /* where there is more than a paragraph of it */
   --t-body: 1.125rem;
   --t-small: 0.9375rem;
 
@@ -93,6 +99,8 @@
   --notch: max(env(safe-area-inset-left), env(safe-area-inset-right));
   --gutter: max(clamp(1.25rem, 5.2vw, 5.5rem), var(--notch));
   --space: clamp(5rem, 9vw, 8rem); /* between the sections of a page */
+  --space-part: clamp(5.5rem, 10.5vw, 9.5rem); /* between the parts of a write-up */
+  --space-figure: clamp(3rem, 4.8vw, 4.5rem); /* between its text and the figure for it */
   --space-wide: clamp(8rem, 16vw, 15rem); /* between one piece of work and the next */
   --wide: 88rem;
   /* Where the name on the home page begins and ends, for the words that line up
@@ -101,6 +109,76 @@
 
   --ease: cubic-bezier(0.22, 0.8, 0.24, 1);
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Each project is printed on an ink of its own, flat and with hard edges, the way
+   the old national park posters were. */
+[data-ink] {
+  --soft-by: 92%;
+  --quiet-by: 86%;
+  --faint-by: 86%;
+}
+
+[data-ink='night'] {
+  --ground: #0b0d09;
+  --text: #f1eee7;
+  --accent: #b4cde4;
+  --soft-by: 82%;
+  --quiet-by: 68%;
+  --faint-by: 56%;
+}
+
+[data-ink='moss'] {
+  --ground: #3a4a22;
+  --accent: #dbe07a;
+}
+
+[data-ink='brick'] {
+  --ground: #8e3c28; /* the printed tiles of C-Note */
+  --accent: #ffc6a3;
+}
+
+[data-ink='maple'] {
+  color-scheme: light;
+  --ground: #dcb06a; /* a maple fretboard */
+  --text: #2b1b0f;
+  --accent: #822810;
+  --found: #35501a;
+}
+
+[data-ink='dusk'] {
+  --ground: #2d4f67;
+  --accent: #b4cde4;
+}
+
+/* The paper itself, with nothing on it yet. */
+[data-ink='paper'] {
+  color-scheme: light;
+  --ground: #f1eee7;
+  --text: #0b0d09;
+  --accent: #8e3c28;
+}
+
+/* The same four, light enough to pick something out on the dark ground. */
+[data-lit='moss'] {
+  --accent: #cfd672;
+}
+
+[data-lit='brick'] {
+  --accent: #d9795d;
+}
+
+[data-lit='maple'] {
+  --accent: #dcb06a;
+}
+
+:root,
+[data-ink] {
+  --soft: color-mix(in srgb, var(--text) var(--soft-by), var(--ground));
+  --quiet: color-mix(in srgb, var(--text) var(--quiet-by), var(--ground));
+  --faint: color-mix(in srgb, var(--text) var(--faint-by), var(--ground));
+  --rule: color-mix(in srgb, var(--text) 18%, transparent);
+  --tint: color-mix(in srgb, var(--text) 14%, transparent);
 }
 
 /* ----------------------------------------------------------------- reset */
@@ -125,7 +203,7 @@ html {
 body {
   min-height: 100svh;
   background: var(--ground);
-  color: var(--cloud);
+  color: var(--text);
   font-family: var(--font);
   font-size: var(--t-body);
   font-weight: 400;
@@ -152,7 +230,7 @@ h1,
 h2,
 h3,
 h4 {
-  font-weight: 350;
+  font-weight: 500;
   text-wrap: balance;
 }
 
@@ -178,7 +256,7 @@ button {
 }
 
 ::selection {
-  background: var(--sky);
+  background: var(--accent);
   color: var(--ground);
 }
 
@@ -202,8 +280,15 @@ button {
 
 .link:hover,
 .link:focus-visible {
-  color: var(--sky);
+  color: var(--accent);
   text-decoration-color: currentColor;
+}
+
+/* A stretch of a page that is printed on an ink, from edge to edge. */
+.plate {
+  padding-block: clamp(3.5rem, 6.6vw, 6.5rem);
+  background: var(--ground);
+  color: var(--text);
 }
 
 /* The one layout: a title in the left half and its text in the right. On a small
@@ -236,7 +321,7 @@ button {
 .below > p {
   max-width: 40rem;
   line-height: 1.5;
-  color: var(--haze);
+  color: var(--quiet);
   font-variant-numeric: tabular-nums;
   text-wrap: balance;
 }
@@ -249,7 +334,7 @@ button {
 
 .below b {
   font-weight: 450;
-  color: var(--cloud);
+  color: var(--text);
 }
 
 /* Words that change lie over invisible copies of the longest ones (see Changes.astro). */
@@ -283,36 +368,35 @@ button {
   }
 }
 
-/* The one button style: used for every control on every figure. */
+/* The one button style: used for every control on every figure. `main` is for the
+   one thing that a figure is there for. */
 .btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 0.6em;
   min-height: 2.75rem;
-  padding: 0 calc(1.15rem - 1px);
-  border: 1px solid rgb(241 238 231 / 0.32);
+  padding: 0 1.2rem;
   border-radius: 99rem;
-  font-size: var(--t-small);
-  font-weight: 450;
+  background: var(--tint);
+  font-size: 1rem;
+  font-weight: 500;
   line-height: 1;
-  color: var(--cloud);
+  color: var(--text);
   white-space: nowrap;
   transition:
     background-color 0.2s var(--ease),
-    border-color 0.2s var(--ease),
     color 0.2s var(--ease);
 }
 
 @media (hover: hover) {
   .btn:hover {
-    background: rgb(241 238 231 / 0.1);
-    border-color: rgb(241 238 231 / 0.6);
+    background: color-mix(in srgb, var(--text) 24%, transparent);
   }
 }
 
 .btn:active {
-  background: rgb(241 238 231 / 0.18);
+  background: color-mix(in srgb, var(--text) 32%, transparent);
 }
 
 @media (max-width: 16rem) {
@@ -323,16 +407,21 @@ button {
   }
 }
 
+.btn.main,
 .btn:is([aria-pressed='true'], [aria-selected='true']) {
-  background: var(--cloud);
-  border-color: transparent;
+  background: var(--text);
   color: var(--ground);
 }
 
+@media (hover: hover) {
+  .btn.main:hover {
+    background: color-mix(in srgb, var(--text) 86%, var(--ground));
+  }
+}
+
 .btn:disabled {
-  background: none;
-  border-color: rgb(241 238 231 / 0.14);
-  color: var(--dim);
+  background: color-mix(in srgb, var(--text) 6%, transparent);
+  color: var(--faint);
   cursor: default;
 }
 
@@ -353,7 +442,7 @@ button {
   z-index: 100;
   padding: 0.75rem 1.1rem;
   border-radius: 99rem;
-  background: var(--cloud);
+  background: var(--text);
   color: var(--ground);
   font-size: var(--t-small);
   font-weight: 500;
@@ -366,7 +455,7 @@ button {
 
 /* ----------------------------------------------------------------- focus */
 :focus-visible {
-  outline: 2px solid var(--sky);
+  outline: 2px solid var(--text);
   outline-offset: 4px;
   border-radius: 3px;
 }
@@ -462,7 +551,7 @@ main[tabindex='-1']:focus {
     forced-color-adjust: none;
     padding-block: 2rem;
     background: var(--ground);
-    color: var(--cloud);
+    color: var(--text);
   }
 
   .btn:not(.live *):is([aria-pressed='true'], [aria-selected='true']) {
@@ -483,18 +572,20 @@ main[tabindex='-1']:focus {
     color-scheme: light;
     --ground: #fff;
     --ground-up: #fff;
-    --cloud: #000;
-    --mist: #111;
-    --haze: #222;
-    --dim: #444;
+    --text: #000;
+    --soft: #111;
+    --quiet: #222;
+    --faint: #444;
     --rule: #bbb;
-    --sky: #000;
+    --accent: #000;
     --rock: #000;
     --brick: #000;
     --meadow: #6b7228;
     --gutter: 0px;
     --space: 2rem;
     --space-wide: 3rem;
+    --space-part: 2.25rem;
+    --space-figure: 1.5rem;
   }
 
   html {

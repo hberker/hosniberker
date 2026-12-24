@@ -21,7 +21,7 @@ const OUTLINE =
 <style>
   /* Solid in the chain, an outline out of it, whichever button it is in. */
   .tile {
-    --body: var(--brick);
+    --body: var(--text);
     --line: var(--ground);
     width: calc(var(--tile) * 1.17);
     height: auto;
@@ -32,14 +32,12 @@ const OUTLINE =
   }
 
   :global([aria-pressed='false']) > .tile {
-    --body: var(--ground);
-    --line: var(--brick);
+    --body: color-mix(in srgb, var(--ground) 78%, #000);
+    --line: var(--text);
   }
 
   .outline {
     fill: var(--body);
-    stroke: var(--brick);
-    stroke-width: 2;
     transition: fill 0.35s var(--ease);
   }
 

@@ -7,18 +7,22 @@ interface Props {
   /** The home page opens on a photograph with the name already in it, so the
       bar starts as dark links on the sky and only becomes a bar after it. */
   overSky?: boolean;
+  /** What the page opens on */
+  ink?: 'moss' | 'brick' | 'maple' | 'dusk' | 'night';
 }
 
-const { current, overSky = false } = Astro.props;
+const { current, overSky = false, ink = 'night' } = Astro.props;
 const home = withBase('/');
 ---
 
 <header class:list={['bar', { 'over-sky': overSky }]} data-bar data-morph="bar">
+  <div class="half" data-ink={ink} data-side="left"></div>
+  <div class="half" data-ink={ink} data-side="right"></div>
   <div class="wrap inner">
-    <a class="brand" href={home} aria-current={current === 'home' ? 'page' : undefined}>
+    <a class="brand" href={home} aria-current={current === 'home' ? 'page' : undefined} data-ink={ink} data-side="left">
       {site.name}
     </a>
-    <nav aria-label="Site">
+    <nav aria-label="Site" data-ink={ink} data-side="right">
       <ul>
         <li>
           <a href={`${home}#work`} aria-current={current === 'work' ? 'true' : undefined}>Work</a>
@@ -50,11 +54,28 @@ const home = withBase('/');
     }).observe(mark);
   }
 
+  // The bar takes on the ink of what is under it, each half for itself, since two
+  // projects can stand side by side. At the top of a page that is what comes first.
+  const main = document.querySelector('main')!;
+  const inks = [...document.querySelectorAll<HTMLElement>('main [data-ink], footer [data-ink]')];
+  const halves = [...bar.querySelectorAll<HTMLElement>('[data-side]')];
+  const blend = () => {
+    const y = Math.max(bar.offsetHeight / 2, main.getBoundingClientRect().top + 1);
+    const boxes = inks.map((el) => ({ ink: el.dataset.ink!, box: el.getBoundingClientRect() }));
+    for (const half of halves) {
+      const x = innerWidth * (half.dataset.side === 'left' ? 0.25 : 0.75);
+      const under = boxes.find(({ box }) => box.top <= y && box.bottom > y && box.left <= x && box.right > x);
+      half.dataset.ink = under?.ink ?? 'night';
+    }
+  };
+  blend();
+
   // Out of the way while reading down the page, back on the way up.
   let last = scrollY;
   addEventListener(
     'scroll',
     () => {
+      blend();
       const y = scrollY;
       if (Math.abs(y - last) < 8) return;
       bar.classList.toggle('is-away', y > last && y > 160);
@@ -69,8 +90,18 @@ const home = withBase('/');
     position: sticky;
     top: 0;
     z-index: 20;
-    background: linear-gradient(var(--ground) 55%, transparent);
     transition: transform 0.45s var(--ease);
+  }
+
+  .half {
+    position: absolute;
+    inset: 0 calc(50% - 1px) 0 0;
+    background: var(--ground);
+    transition: background-color 0.25s var(--ease);
+  }
+
+  .half + .half {
+    inset: 0 0 0 50%;
   }
 
   .bar.is-away:not(:focus-within) {
@@ -78,12 +109,13 @@ const home = withBase('/');
   }
 
   .inner {
+    position: relative;
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
     column-gap: 1.5rem;
-    padding-block: 1.1rem 1.6rem;
+    padding-block: 0.8rem;
   }
 
   .brand,
@@ -96,8 +128,10 @@ const home = withBase('/');
 
   .brand {
     font-size: 1.1875rem;
-    font-weight: 450;
+    font-weight: 550;
     letter-spacing: -0.01em;
+    color: var(--text);
+    transition: color 0.2s var(--ease);
   }
 
   nav ul {
@@ -108,28 +142,28 @@ const home = withBase('/');
 
   nav a {
     font-size: 1.0625rem;
-    color: var(--haze);
+    color: var(--soft);
     transition: color 0.2s var(--ease);
   }
 
   nav a[aria-current] {
-    color: var(--cloud);
+    color: var(--text);
   }
 
   .brand:hover,
   nav a:hover {
-    color: var(--sky);
+    color: var(--accent);
   }
 
   /* ----------------------------------------------------------- over the sky */
   .over-sky:not(.is-solid) {
     position: absolute;
     inset: 0 0 auto;
-    background: none;
     transform: none;
     transition: none;
   }
 
+  .over-sky:not(.is-solid) .half,
   .over-sky:not(.is-solid) .brand {
     display: none;
   }
@@ -147,7 +181,7 @@ const home = withBase('/');
   }
 
   .over-sky:not(.is-solid) nav a {
-    color: var(--ink);
+    color: var(--on-sky);
     font-weight: 500;
   }
 
@@ -174,7 +208,7 @@ const home = withBase('/');
     }
 
     .inner {
-      padding-block: 0.6rem 1.1rem;
+      padding-block: 0.4rem;
     }
 
     nav a {

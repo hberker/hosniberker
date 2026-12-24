@@ -82,9 +82,9 @@
   /* The line that strikes a word out is the one that runs through the page's
      other figures. */
   del {
-    color: var(--dim);
+    color: var(--faint);
     text-decoration: none;
-    background: linear-gradient(var(--sky), var(--sky)) 0 56% / 100% 0.05em no-repeat;
+    background: linear-gradient(var(--accent), var(--accent)) 0 56% / 100% 0.05em no-repeat;
     transition:
       background-size 0.3s var(--ease),
       color 0.3s var(--ease);
@@ -106,7 +106,7 @@
     margin-left: 0.42em;
     overflow: visible;
     fill: none;
-    stroke: var(--sky);
+    stroke: var(--accent);
     stroke-width: 1.8;
     stroke-linecap: round;
   }
@@ -137,7 +137,7 @@
   }
 
   .told span {
-    color: var(--sky);
+    color: var(--accent);
   }
 
   [data-learn='typed'] del,
@@ -146,7 +146,7 @@
   }
 
   [data-learn='typed'] del {
-    color: var(--cloud);
+    color: var(--text);
     background-size: 0 0.05em;
   }
 
@@ -177,7 +177,7 @@
     }
 
     del {
-      color: var(--dim) !important;
+      color: var(--faint) !important;
     }
 
     ins {

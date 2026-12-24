@@ -15,6 +15,7 @@ export interface Project {
   stack: string[];
   links: ProjectLink[];
   writeup?: boolean;
+  ink?: 'moss' | 'brick' | 'maple' | 'dusk'; // the colour it is printed on, in global.css
 }
 
 export const projects: Project[] = [
@@ -24,8 +25,9 @@ export const projects: Project[] = [
     year: '2026',
     kind: 'Course project, Stanford University',
     school: 'Stanford University',
+    ink: 'moss',
     summary:
-      'A small trained gate that steers a frozen language model toward honesty or toward lying, one token at a time. Built for Stanford’s CS230, it raised honest replies in unseen situations from 11.4% to 55.3%, against 50.7% for the best baseline.',
+      'Language models can lie when a situation rewards it. For Stanford’s CS230 I trained a small gate that steers a frozen Gemma 3 12B toward the truth, or toward lying, one token at a time. In situations it had never seen, honest replies went from 11.4% to 55.3%.',
     stack: ['PyTorch', 'Hugging Face', 'Gemma\u00a03\u00a012B'],
     links: [
       { label: 'Report (PDF)', href: withBase('/reports/attention-gated-steering.pdf') },
@@ -38,8 +40,9 @@ export const projects: Project[] = [
     name: 'C-Note',
     year: '2023',
     kind: 'Team capstone, University of Michigan',
+    ink: 'brick',
     summary:
-      'An augmented-reality app that teaches sound design to middle-school students, built with a team as our capstone at Michigan. Students connect physical puzzle pieces into a chain, and the app turns the chain into sound.',
+      'Our capstone at Michigan was a synthesizer made of puzzle pieces. Middle schoolers snap them into a chain and point a phone at it, and the app turns the chain into sound.',
     stack: ['Unity', 'C#', 'ARKit', 'FMOD'],
     links: [
       { label: 'Video', href: 'https://www.youtube.com/watch?v=_3GZqrv8ZNE' },
@@ -49,23 +52,13 @@ export const projects: Project[] = [
     writeup: true,
   },
   {
-    slug: 'wisprfree',
-    name: 'WisprFree',
-    year: '2026',
-    kind: 'Personal project',
-    summary:
-      'An offline dictation app for macOS, Windows and Linux. Whisper transcribes speech, a local language model edits the text, and the result is typed at the cursor in any app.',
-    stack: ['Python', 'faster-whisper', 'Ollama', 'Electron'],
-    links: [{ label: 'Code', href: 'https://github.com/hberker/WisprFree' }],
-    writeup: true,
-  },
-  {
     slug: 'guitar-trainer',
     name: 'Fretboard Trainer',
     year: '2026',
     kind: 'Personal project',
+    ink: 'maple',
     summary:
-      'A web app for learning the guitar fretboard. It asks for a note, listens through the microphone, checks the pitch and moves on, so both hands stay on the guitar.',
+      'Guitar practice drills that listen through the microphone. It hears the note you played, checks it and moves on, so your hands stay on the guitar.',
     stack: ['JavaScript', 'Web Audio API'],
     links: [
       { label: 'Try it', href: 'https://hberker.github.io/guitar-app/' },
@@ -74,15 +67,16 @@ export const projects: Project[] = [
     writeup: true,
   },
   {
-    slug: 'search',
-    name: 'Distributed search engine',
-    year: '',
-    kind: 'Coursework',
-    school: 'University of Michigan',
+    slug: 'wisprfree',
+    name: 'WisprFree',
+    year: '2026',
+    kind: 'Personal project',
+    ink: 'dusk',
     summary:
-      'A search engine for more than six million Wikipedia documents. It crawls and parses pages, builds an inverted index with MapReduce and ranks results with PageRank.',
-    stack: ['Python', 'MapReduce', 'PageRank'],
-    links: [],
+      'Every good dictation tool I tried wanted my audio in someone else’s cloud. This one runs on my own machine. I press Ctrl+Space, talk, press it again, and the cleaned-up text lands in whatever app is in front.',
+    stack: ['Python', 'faster-whisper', 'Ollama', 'Electron'],
+    links: [{ label: 'Code', href: 'https://github.com/hberker/WisprFree' }],
+    writeup: true,
   },
   {
     slug: 'quantum',
@@ -93,6 +87,17 @@ export const projects: Project[] = [
     summary:
       'Converts Boolean satisfiability problems into circuits for Grover’s search algorithm and runs them on IBM Quantum hardware.',
     stack: ['Python', 'Grover’s algorithm', 'IBM Quantum'],
+    links: [],
+  },
+  {
+    slug: 'search',
+    name: 'Distributed search engine',
+    year: '',
+    kind: 'Coursework',
+    school: 'University of Michigan',
+    summary:
+      'A search engine for more than six million Wikipedia documents. It crawls and parses pages, builds an inverted index with MapReduce and ranks results with PageRank.',
+    stack: ['Python', 'MapReduce', 'PageRank'],
     links: [],
   },
   {

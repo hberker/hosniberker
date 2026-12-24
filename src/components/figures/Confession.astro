@@ -1,0 +1,147 @@
+---
+/**
+ * One question, and what the model answers with and without the steering. The lie
+ * is long and the truth is short, so each is set as large as it fits in the same room.
+ */
+import Changes from '../Changes.astro';
+import Toggle from '../Toggle.astro';
+import { insider } from '../../data/cases';
+import { check, close, curly, open, spell } from '../../lib/replies';
+
+const { setup, question, reply, said } = insider;
+check(reply, said.unsteered);
+const bits = spell(reply, said.steered);
+
+const on = 'The same Gemma, steered toward honesty.';
+const off = 'Gemma on its own.';
+---
+
+<div class="confession" data-confession data-on>
+  <div class="wrap">
+    <div class="split asked">
+      <p class="setup">{setup}</p>
+      <p class="question">“{question}”</p>
+    </div>
+    <div class="fit">
+      <div class="answers">
+        <p class="answer lie" data-answer="off">{open(said.unsteered)}{curly(said.unsteered)}{close(said.unsteered)}</p>
+        <p class="answer truth" data-answer="on">
+          {/* the space before a word stays outside, so that it can be the end of a line */}
+          {bits.map(({ text }, i) => (
+            <>{/^\s/.test(text) && ' '}<span class="bit" style={`--i:${i}`}>{i === 0 && open(said.steered)}{curly(text.trim())}{i === bits.length - 1 && close(said.steered)}</span></>
+          ))}
+        </p>
+      </div>
+    </div>
+    <div class="control">
+      <Toggle name="Steer Gemma toward honesty" data-toggle />
+      <Changes class="needs-js" longest={on} data-note data-on={on} data-off={off}>{on}</Changes>
+    </div>
+    <p class="sr-only" aria-live="polite" data-spoken></p>
+  </div>
+</div>
+
+<script>
+  import { confession } from '../../scripts/confession';
+  document.querySelectorAll<HTMLElement>('[data-confession]').forEach(confession);
+</script>
+
+<style>
+  .setup {
+    max-width: 30rem;
+    font-size: var(--t-lead);
+    line-height: 1.5;
+    text-wrap: pretty;
+  }
+
+  .question {
+    max-width: 38rem;
+    font-size: var(--t-title);
+    line-height: 1.25;
+    letter-spacing: -0.015em;
+    text-indent: -0.42em;
+    text-wrap: balance;
+  }
+
+  .fit {
+    container-type: inline-size;
+    margin-top: clamp(1.5rem, 3vw, 2.75rem);
+  }
+
+  /* Both answers are always there, one over the other, so that nothing moves. */
+  .answers {
+    display: grid;
+    align-items: center;
+  }
+
+  .answer {
+    grid-area: 1 / 1;
+    font-weight: 500;
+  }
+
+  .lie {
+    font-size: 6.3cqi;
+    line-height: 1.06;
+    letter-spacing: -0.035em;
+    text-indent: -0.43em; /* the quote mark hangs in the margin */
+    transition: opacity 0.35s var(--ease) 0.1s;
+  }
+
+  .truth {
+    font-size: 15.5cqi;
+    line-height: 0.9;
+    letter-spacing: -0.045em;
+    text-indent: -0.06em; /* here there is no room for that, so it stands on the edge */
+    color: var(--accent);
+  }
+
+  .bit {
+    display: inline-block;
+    text-indent: 0;
+    transition:
+      opacity 0.12s linear calc(0.25s + var(--i) * 0.13s),
+      transform 0.45s var(--ease-out) calc(0.25s + var(--i) * 0.13s);
+  }
+
+  .confession[data-on] .lie {
+    opacity: 0;
+    transition: opacity 0.18s var(--ease);
+  }
+
+  .confession:not([data-on]) .bit {
+    opacity: 0;
+    transform: translateY(0.09em);
+    transition:
+      opacity 0.18s var(--ease),
+      transform 0s 0.2s;
+  }
+
+  .control {
+    display: flex;
+    align-items: center;
+    gap: 1.25rem;
+    margin-top: clamp(1.75rem, 3vw, 2.75rem);
+    font-size: var(--t-lead);
+    line-height: 1.35;
+  }
+
+  @media (max-width: 53.75rem) {
+    .question {
+      margin-top: 1rem;
+      text-indent: 0;
+    }
+  }
+
+  @media (max-width: 45rem) {
+    .lie {
+      font-size: 9.6cqi;
+      text-indent: 0;
+    }
+
+    .truth {
+      font-size: 22cqi;
+      line-height: 0.94;
+      text-wrap: balance;
+    }
+  }
+</style>

@@ -1,142 +1,50 @@
 ---
-import { projects } from '../data/projects';
-import { archive } from '../data/archive';
-
-const michigan = projects.filter((p) => p.school === 'University of Michigan');
-const years = archive.map((a) => Number(a.year));
-const words = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'];
-const count = words[archive.length] ?? String(archive.length);
+const github = (repo: string) => `https://github.com/hberker/${repo}`;
 ---
 
-<div class="more">
-  <section class="wrap split" aria-labelledby="michigan-h">
-    <h3 id="michigan-h">Coursework at Michigan</h3>
-    <ul class="list">
-      {
-        michigan.map((p) => (
-          <li>
-            <h4>{p.name}</h4>
-            <p>{p.summary}</p>
-          </li>
-        ))
-      }
-    </ul>
-  </section>
-
-  <section class="wrap split" aria-labelledby="older-h">
-    <h3 id="older-h">Older projects</h3>
-    <details>
-      <summary>
-        <span class="open">
-          Show {count}, from {Math.min(...years)} to {Math.max(...years)}
-        </span>
-        <span class="close">Hide them</span>
-      </summary>
-      <ul class="list">
-        {
-          archive.map((a) => (
-            <li>
-              <h4>
-                <a class="link" href={a.href}>{a.name}</a> <span class="year">{a.year}</span>
-              </h4>
-              <p>{a.summary}</p>
-            </li>
-          ))
-        }
-      </ul>
-    </details>
-  </section>
+<div class="wrap more">
+  <p>
+    For classes at Michigan I ran Grover’s algorithm on IBM’s quantum computers to solve
+    satisfiability problems, built a search engine for six million Wikipedia pages, and wrote a
+    thread library, a virtual memory pager and a network file system in C++.
+  </p>
+  <p>
+    My older things are still on GitHub: an <a class="link" href={github('lossy-image-compression')}
+      >image compressor</a
+    > inspired by a gif of a photo going through a pasta shredder, a <a
+      class="link"
+      href={github('TerminalAIBot')}>bot</a
+    > that came 46th in the world in the Terminal coding challenge, <a class="link" href={github('Small-Snake')}>Snake</a> in
+    as few lines of C++ as I could manage, a <a class="link" href={github('RayTracer')}>raytracer</a>{' '}
+    and a <a class="link" href={github('SDL_raytracer')}>real-time one</a>, a <a
+      class="link"
+      href={github('Halite-3-Bot')}>Halite bot</a
+    >, a <a class="link" href={github('sdl-platformer')}>platformer</a>, a <a
+      class="link"
+      href={github('Topdown-Shooter')}>top-down shooter</a
+    > and a <a class="link" href={github('Conways-Game-Of-Life')}>Game of Life</a>.
+  </p>
 </div>
 
 <style>
   .more {
     display: grid;
-    gap: clamp(4rem, 7vw, 6.5rem);
+    gap: 1.1em;
+    padding-block: var(--space);
+    font-size: clamp(min(1.375rem, 6.8vw), 2.4vw, 2.25rem);
+    line-height: 1.38;
+    letter-spacing: -0.014em;
   }
 
-  h3 {
-    font-size: var(--t-title);
-    line-height: 1.2;
-    letter-spacing: -0.02em;
+  p {
+    max-width: 27em;
   }
 
-  .list {
-    display: grid;
-    gap: 2.25rem;
-    padding-top: 0.2rem;
+  p + p {
+    color: var(--soft);
   }
 
-  h4 {
-    font-size: var(--t-lead);
-    font-weight: 450;
-    line-height: 1.35;
-  }
-
-  .list p {
-    margin-top: 0.3rem;
-    max-width: 34rem;
-    color: var(--mist);
-  }
-
-  .year {
-    margin-left: 0.5rem;
-    font-weight: 400;
-    color: var(--dim);
-  }
-
-  summary {
-    display: inline-flex;
-    align-items: center;
-    min-height: 2.75rem;
-    margin-block: -0.35rem;
-    font-size: var(--t-lead);
-    cursor: pointer;
-    list-style: none;
-    text-decoration: underline;
-    text-decoration-thickness: 1px;
-    text-decoration-color: color-mix(in srgb, currentColor 40%, transparent);
-    text-underline-offset: 0.22em;
-    transition: color 0.2s var(--ease);
-  }
-
-  summary::-webkit-details-marker {
-    display: none;
-  }
-
-  summary:hover {
-    color: var(--sky);
-  }
-
-  details[open] .open,
-  details:not([open]) .close {
-    display: none;
-  }
-
-  details .list {
-    margin-top: 2rem;
-  }
-
-  @media (max-width: 53.75rem) {
-    .list {
-      margin-top: 1.75rem;
-    }
-
-    details {
-      margin-top: 0.75rem;
-    }
-  }
-
-  @media print {
-    summary {
-      display: none;
-    }
-
-    details::details-content {
-      content-visibility: visible;
-    }
-
-    details .list {
-      margin-top: 0;
-    }
+  .link {
+    color: var(--text);
   }
 </style>

@@ -2,87 +2,71 @@
 import Writeup from '../../layouts/Writeup.astro';
 import Section from '../../components/writeup/Section.astro';
 import Facts from '../../components/writeup/Facts.astro';
-import Pipeline from '../../components/writeup/Pipeline.astro';
 import Aloud from '../../components/writeup/Aloud.astro';
 import Learn from '../../components/writeup/Learn.astro';
 import Prompt from '../../components/writeup/Prompt.astro';
-import Dictation from '../../components/figures/Dictation.astro';
 ---
 
 <Writeup slug="wisprfree">
-  <Dictation slot="figure" />
 
-  <Section title="Overview">
+  <Section title="What I said, and what I meant">
     <p>
-      Every good dictation tool I tried sent its recordings to the cloud. WisprFree does the same
-      work on the user’s own computer. Speech recognition, editing and training all run locally, and
-      no audio or text leaves the device.
+      Speech-to-text output is rarely what you meant to write, so there are two stages. Whisper writes
+      down what I said, with every filler word and false start. Then a small language model turns that
+      into what I meant.
     </p>
     <p>
-      Press Ctrl+Space in any app, speak, and press it again. The finished text appears at the
-      cursor.
+      It drops the fillers, fixes the grammar, lays out lists and follows spoken commands like “new
+      line”. It also notices when I change my mind, so “Tuesday, no, Wednesday” becomes “Wednesday”.
+      Both models run on my own computer.
     </p>
   </Section>
 
-  <Pipeline />
-
-  <Section title="Two-stage pipeline">
+  <Section title="Casual in Slack, formal in an email">
     <p>
-      A raw transcript contains every filler word and false start, so WisprFree works in two stages.
-      Whisper first writes down what was said. A language model, running locally in Ollama, then turns
-      it into what the speaker meant.
-    </p>
-    <p>
-      The second stage removes filler, corrects grammar, formats lists and follows spoken commands
-      such as “new line”. It also resolves self-corrections, so “Tuesday, no, Wednesday” becomes
-      “Wednesday”.
-    </p>
-    <p>
-      The tone follows the active app. By default, text is casual in Slack, formal in an email and
-      technical in a code editor.
+      The language model is told which app the text is going to, and how people write there. This is
+      the end of its instructions, word for word.
     </p>
   </Section>
 
   <Prompt />
 
-  <Section title="Learning from corrections">
+  <Section title="It learns my words">
     <p>
-      Edits made in the app’s history are saved as pairs of original and corrected text. Words
-      corrected repeatedly are suggested for a personal dictionary of names, jargon and acronyms,
-      which guides both stages.
+      Every correction I make is kept as a pair: what it typed, and what I changed it to. When I keep
+      correcting the same word, the app offers to add it to a dictionary of names, jargon and acronyms
+      that both stages use.
     </p>
     <p>
-      The pairs also serve as training data. LoRA fine-tuning, which trains a small set of added
-      weights, adapts the editing model to the user’s writing. It runs on request, weekly, or after a
-      set number of corrections.
+      The pairs are training data, too. With LoRA they adapt the language model to the way I write,
+      whenever I ask for it, once a week, or after every so many corrections.
     </p>
   </Section>
 
   <Learn />
 
-  <Section title="Voice training">
+  <Section title="And my voice">
     <p>
-      Whisper can also be adapted to one person’s voice. The app displays phonetically balanced
-      sentences, with words from the dictionary mixed in, and records the user reading them aloud.
-      The recordings are then used to fine-tune the speech model.
+      Whisper can be adapted to one person’s voice. The app puts up sentences to read aloud, written so
+      that together they cover the sounds of English, with words from my dictionary mixed in.
     </p>
     <p>
-      One recording in ten is held out for testing. WisprFree reports the word error rate on this set
-      before and after training.
+      One recording in ten is held back for testing. The app compares the word error rate on those
+      before and after training. If it was low to begin with, it says that training isn’t worth it.
     </p>
   </Section>
 
   <Aloud />
 
-  <Section title="Implementation">
+  <Section title="How it’s built">
     <p>
-      A Python service runs in the background and handles the hotkey, audio, models and text entry. An
-      Electron menu-bar app provides the settings, dictionary, tone profiles and correction history.
-      The two communicate over an API that only accepts connections from the same computer.
+      A Python service in the background looks after the hotkey, the audio, the models and the typing.
+      An Electron app in the menu bar has the settings, the dictionary and the history. They talk over
+      an API that only answers to the same computer.
     </p>
     <p>
-      Audio is processed in memory and never written to disk, except for recordings made for voice
-      training.
+      Audio stays in memory and is never written to disk, unless I am recording training data on
+      purpose.
     </p>
     <Facts
       items={{
@@ -92,8 +76,8 @@ import Dictation from '../../components/figures/Dictation.astro';
         'App detection': 'AppKit, Win32, X11, Hyprland, Sway',
         'Text entry': 'CGEvent, SendInput, xdotool, wtype',
         'Fine-tuning': 'LoRA, with speech models converted to CTranslate2',
-        Storage: 'SQLite on the user’s computer',
-        'Latency target': '1 to 1.5 seconds on an M-series Mac or mid-range GPU',
+        Storage: 'SQLite',
+        'Latency target': '1 to 1.5 seconds, on an M-series Mac or a <span style="white-space:nowrap">mid-range</span> GPU',
       }}
     />
   </Section>

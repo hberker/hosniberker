@@ -8,18 +8,16 @@ import { distort, synth, type Synth } from './synth';
 
 const [SINE, DISTORTION, CHORUS, REVERB] = [0, 1, 2, 3];
 
-export function pieces(root: HTMLElement) {
-  const stage = root.querySelector<HTMLElement>('[data-stage]')!;
+export function pieces(stage: HTMLElement) {
+  const scene = stage.closest<HTMLElement>('[data-scene]')!; // where its words and its button are
   const ctx = stage.querySelector('canvas')!.getContext('2d')!;
-  const buttons = [...root.querySelectorAll<HTMLButtonElement>('[data-piece]')];
+  const buttons = [...stage.querySelectorAll<HTMLButtonElement>('[data-piece]')];
   const ids = buttons.map((b) => b.dataset.piece as PieceId);
-  const play = root.querySelector<HTMLButtonElement>('[data-play]')!;
-  const says = root.querySelector<HTMLElement>('[data-says]')!;
-  const css = getComputedStyle(root);
-  const [cloud, brick] = ['--cloud', '--brick'].map((n) => css.getPropertyValue(n).trim());
+  const play = scene.querySelector<HTMLButtonElement>('[data-play]')!;
+  const says = scene.querySelector<HTMLElement>('[data-says]')!;
+  const line = getComputedStyle(stage).getPropertyValue('--text').trim();
   const still = reducedMotion();
-  if (matchMedia('(hover: none)').matches)
-    says.textContent = 'Tap a piece to remove it from the chain.';
+  if (matchMedia('(hover: none)').matches) says.textContent = says.textContent!.replace('Click', 'Tap');
 
   const narrow = matchMedia('(max-width: 45rem)'); // as in Pieces.astro
   let [W, H, vertical, axis, half] = [0, 0, false, 0, 0];
@@ -30,22 +28,21 @@ export function pieces(root: HTMLElement) {
   let sound: Synth | undefined;
   const chain = () => new Set(ids.filter((_, i) => goal[i]));
 
-  root.toggleAttribute('data-live', true);
+  stage.toggleAttribute('data-live', true);
 
   const resize = (w: number, h: number) => {
     [W, H] = [w, h];
     vertical = narrow.matches;
     const box = stage.getBoundingClientRect();
-    // The tile's own box, not the drop it makes when it is taken out.
+    // Where each card belongs, not where it is when it has been taken out.
     const boxes = buttons.map((b) => b.parentElement!.getBoundingClientRect());
-    const svg = buttons[0].querySelector('svg')!;
-    half = svg.clientWidth / 1.17 / 2;
+    half = (vertical ? boxes[0].height : boxes[0].width) / 2;
     centers = boxes.map((li) =>
-      vertical ? li.top - box.top + svg.clientHeight / 2 : li.left - box.left + half
+      vertical ? li.top - box.top + li.height / 2 : li.left - box.left + li.width / 2
     );
     axis = vertical
-      ? boxes[0].left - box.left + half
-      : boxes[0].top - box.top + svg.clientHeight / 2;
+      ? boxes[0].left - box.left + boxes[0].width / 2
+      : boxes[0].top - box.top + boxes[0].height / 2;
     draw(0);
   };
 
@@ -57,8 +54,8 @@ export function pieces(root: HTMLElement) {
 
   function draw(t: number) {
     const length = vertical ? H : W;
-    const amp = (vertical ? 30 : Math.min(54, half * 0.72)) * (0.72 + 0.28 * loud);
-    const k = (Math.PI * 2) / (vertical ? 30 : Math.max(34, W / 34));
+    const amp = (vertical ? 34 : Math.min(58, half * 0.44)) * (0.76 + 0.24 * loud);
+    const k = (Math.PI * 2) / (vertical ? 30 : Math.max(26, half * 0.36));
     const speed = 2.2 + loud * 5;
     ctx.clearRect(0, 0, W, H);
     ctx.lineJoin = ctx.lineCap = 'round';
@@ -87,25 +84,24 @@ export function pieces(root: HTMLElement) {
 
     // The room behind the note, then the two detuned voices, then the note.
     const [voices, room] = [mix[CHORUS] * mix[SINE], mix[REVERB] * mix[SINE]];
-    ctx.strokeStyle = brick;
-    ctx.lineWidth = 1.25;
+    ctx.strokeStyle = line;
+    ctx.lineWidth = 1.5;
     for (let e = 4; e >= 1 && room > 0.01; e--) {
       clipAfter(centers[REVERB]);
-      ctx.globalAlpha = room * 0.5 * 0.72 ** (e - 1);
+      ctx.globalAlpha = room * 0.42 * 0.72 ** (e - 1);
       trace(0, e * 0.5, e * 0.13);
       ctx.restore();
     }
     if (voices > 0.01) {
       clipAfter(centers[CHORUS]);
-      ctx.globalAlpha = voices * 0.85;
-      ctx.lineWidth = 1.6;
+      ctx.globalAlpha = voices * 0.55;
+      ctx.lineWidth = 2;
       trace(1, 0, 0);
       trace(-1, 0, 0);
       ctx.restore();
     }
     ctx.globalAlpha = 1;
-    ctx.strokeStyle = cloud;
-    ctx.lineWidth = W < 600 ? 2 : 2.5;
+    ctx.lineWidth = 3;
     trace(0, 0, 0);
   }
 
@@ -141,7 +137,7 @@ export function pieces(root: HTMLElement) {
     says.textContent = 'The start of Für Elise, from the app’s songbook.';
   });
   // Nobody wants to hunt for the thing that is making noise.
-  new IntersectionObserver(([e]) => !e.isIntersecting && sound?.stop()).observe(root);
+  new IntersectionObserver(([e]) => !e.isIntersecting && sound?.stop()).observe(scene);
   document.addEventListener('visibilitychange', () => document.hidden && sound?.stop());
 
   fitCanvas(ctx, resize);

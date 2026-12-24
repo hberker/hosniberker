@@ -28,7 +28,7 @@ export function dictation(root: HTMLElement) {
   const words = [...root.querySelectorAll<HTMLElement>('[data-word]')];
   const typed = [...root.querySelectorAll<HTMLElement>('[data-typed]')];
   const css = getComputedStyle(root);
-  const [cloud, sky] = [css.getPropertyValue('--cloud'), css.getPropertyValue('--sky')];
+  const [text, accent, rest] = ['--text', '--accent', '--rule'].map((n) => css.getPropertyValue(n).trim());
   const still = reducedMotion();
 
   let W = 0;
@@ -91,7 +91,7 @@ export function dictation(root: HTMLElement) {
 
     // The survivors turn blue once the rest has gone. Neighbours share a stretch.
     const g = ctx.createLinearGradient(0, 0, W, 0);
-    const blue = `color-mix(in srgb, ${sky} ${Math.round(kept * 100)}%, ${cloud})`;
+    const blue = `color-mix(in srgb, ${accent} ${Math.round(kept * 100)}%, ${text})`;
     const stop = (x: number, c: string) => g.addColorStop(Math.min(1, Math.max(0, x / W)), c);
     const pad = Math.min(14, W * 0.012);
     for (let i = 0; i < bursts.length; i++) {
@@ -99,14 +99,14 @@ export function dictation(root: HTMLElement) {
       const from = bursts[i].x - pad;
       while (bursts[i + 1] && !bursts[i + 1].cut) i++;
       const to = bursts[i].x + bursts[i].w + pad;
-      stop(from - 6, cloud);
+      stop(from - 6, text);
       stop(from, blue);
       stop(to, blue);
-      stop(to + 6, cloud);
+      stop(to + 6, text);
     }
 
     if (end < W) {
-      ctx.strokeStyle = 'rgb(241 238 231 / 0.2)';
+      ctx.strokeStyle = rest;
       ctx.lineWidth = 2;
       ctx.beginPath();
       ctx.moveTo(end, base);
@@ -135,7 +135,7 @@ export function dictation(root: HTMLElement) {
     ctx.stroke();
 
     if (end < W) {
-      ctx.fillStyle = sky;
+      ctx.fillStyle = accent;
       ctx.beginPath();
       ctx.arc(end, y, 5, 0, Math.PI * 2);
       ctx.fill();

@@ -83,7 +83,7 @@ const span = ([, low, high]: Rate) => `${low.toFixed(1)} to ${high.toFixed(1)}`;
 
 <style>
   .results {
-    --ags: var(--meadow);
+    --ags: var(--accent);
     --mark: 0.9375rem;
   }
 
@@ -97,7 +97,7 @@ const span = ([, low, high]: Rate) => `${low.toFixed(1)} to ${high.toFixed(1)}`;
     display: block;
     font-size: var(--t-lead);
     line-height: 1.4;
-    color: var(--cloud);
+    color: var(--text);
     text-align: left;
   }
 
@@ -138,11 +138,11 @@ const span = ([, low, high]: Rate) => `${low.toFixed(1)} to ${high.toFixed(1)}`;
   .value {
     font-variant-numeric: tabular-nums;
     text-align: right;
-    color: var(--haze);
+    color: var(--quiet);
   }
 
   .value.ags {
-    color: var(--cloud);
+    color: var(--text);
     font-weight: 500;
   }
 
@@ -173,7 +173,7 @@ const span = ([, low, high]: Rate) => `${low.toFixed(1)} to ${high.toFixed(1)}`;
     height: 1.3em;
     font-size: var(--t-small);
     line-height: 1.3;
-    color: var(--dim);
+    color: var(--faint);
     font-variant-numeric: tabular-nums;
   }
 
@@ -205,13 +205,13 @@ const span = ([, low, high]: Rate) => `${low.toFixed(1)} to ${high.toFixed(1)}`;
     width: 2px;
     height: 1.375rem;
     border-radius: 1px;
-    background: var(--haze);
+    background: var(--quiet);
     vertical-align: -0.35em;
   }
 
   .mark.lora {
     background: var(--ground);
-    box-shadow: inset 0 0 0 2px var(--cloud);
+    box-shadow: inset 0 0 0 2px var(--text);
   }
 
   .mark.ags {
@@ -233,7 +233,7 @@ const span = ([, low, high]: Rate) => `${low.toFixed(1)} to ${high.toFixed(1)}`;
     height: 3px;
     border-radius: 2px;
     opacity: 0.45;
-    background: var(--cloud);
+    background: var(--text);
   }
 
   .range.ags {
@@ -336,9 +336,9 @@ const span = ([, low, high]: Rate) => `${low.toFixed(1)} to ${high.toFixed(1)}`;
     .mark,
     .track > * {
       forced-color-adjust: none;
-      --cloud: CanvasText;
-      --haze: CanvasText;
-      --dim: CanvasText;
+      --text: CanvasText;
+      --quiet: CanvasText;
+      --faint: CanvasText;
       --rule: GrayText;
       --ground: Canvas;
       --ags: Highlight;

@@ -24,7 +24,7 @@ export function slide(root: HTMLElement) {
   const ctx = stage.querySelector('canvas')!.getContext('2d')!;
   const wrap = root.querySelector('.wrap')!;
   const css = getComputedStyle(root);
-  const [cloud, rock, haze, meadow] = ['--cloud', '--rock', '--haze', '--meadow'].map((n) =>
+  const [text, copy, quiet, found, rule] = ['--text', '--accent', '--quiet', '--found', '--rule'].map((n) =>
     css.getPropertyValue(n).trim()
   );
   const still = reducedMotion();
@@ -96,7 +96,7 @@ export function slide(root: HTMLElement) {
     };
 
     // What the two disagree on. It closes up as they come together.
-    ctx.fillStyle = rock;
+    ctx.fillStyle = copy;
     ctx.globalAlpha = 0.13;
     line(start, 0);
     for (let x = W + 2; x >= start; x -= 1) ctx.lineTo(x, y(x, shift));
@@ -104,18 +104,18 @@ export function slide(root: HTMLElement) {
     ctx.globalAlpha = 1;
 
     ctx.lineWidth = W < 600 ? 1.75 : 2.25;
-    ctx.strokeStyle = cloud;
+    ctx.strokeStyle = text;
     ctx.beginPath();
     ctx.moveTo(-2, mid);
     ctx.lineTo(left, mid);
     for (let x = left; x <= W + 2; x += 1) ctx.lineTo(x, y(x, 0));
     ctx.stroke();
-    ctx.strokeStyle = `color-mix(in srgb, ${meadow} ${Math.round(glow * 100)}%, ${rock})`;
+    ctx.strokeStyle = `color-mix(in srgb, ${found} ${Math.round(glow * 100)}%, ${copy})`;
     line(start, shift);
     ctx.stroke();
 
     // The edge of the copy, down to its place on the curve.
-    ctx.strokeStyle = 'rgb(241 238 231 / 0.22)';
+    ctx.strokeStyle = rule;
     ctx.lineWidth = 1;
     ctx.beginPath();
     ctx.moveTo(start, mid - amp);
@@ -124,7 +124,7 @@ export function slide(root: HTMLElement) {
     ctx.lineTo(W, zero);
     ctx.stroke();
 
-    ctx.strokeStyle = haze;
+    ctx.strokeStyle = quiet;
     ctx.lineWidth = W < 600 ? 1.75 : 2;
     ctx.beginPath();
     for (let x = 0; x <= far * scale; x += 1) ctx.lineTo(left + x, zero - at(score, x / scale) * rise);

@@ -1,0 +1,167 @@
+---
+/**
+ * A project printed on its own ink: a stretch of the home page, and the top of the
+ * project's own page. C-Note opens with its cards; the others with their name.
+ */
+import Changes from './Changes.astro';
+import ProjectName from './ProjectName.astro';
+import Confession from './figures/Confession.astro';
+import Dictation from './figures/Dictation.astro';
+import Neck from './figures/Neck.astro';
+import Pieces from './figures/Pieces.astro';
+import { projects } from '../data/projects';
+import { withBase } from '../lib/url';
+
+interface Props {
+  slug: 'attention-gated-steering' | 'cnote' | 'guitar-trainer' | 'wisprfree';
+  /** The top of the project's own page */
+  page?: boolean;
+}
+
+const { slug, page = false } = Astro.props;
+const project = projects.find((p) => p.slug === slug)!;
+const Figure = {
+  'attention-gated-steering': Confession,
+  cnote: Pieces,
+  'guitar-trainer': Neck,
+  wisprfree: Dictation,
+}[slug];
+const cards = slug === 'cnote';
+const [Room, Name] = page ? ['header' as const, 'h1' as const] : ['article' as const, 'h3' as const];
+const id = `${slug}-name`;
+---
+
+<Room
+  class:list={['scene', { cards, page }]}
+  data-ink={project.ink}
+  data-scene={slug}
+  data-morph={`${slug}-ink`}
+  aria-labelledby={page ? undefined : id}
+>
+  {cards && <div class="live figure" data-morph={`${slug}-figure`}><Figure /></div>}
+  <div class="wrap split about">
+    <Name id={id} class="name">
+      {
+        page ? (
+          <span data-morph={slug}><ProjectName project={project} /></span>
+        ) : (
+          <a href={withBase(`/projects/${slug}/`)} data-morph={slug}><ProjectName project={project} /></a>
+        )
+      }
+    </Name>
+    <div class="words" data-morph={`${slug}-words`}>
+      <p>{project.summary}</p>
+      {
+        cards && (
+          <Changes class="says needs-js" longest="These are our paper prototypes. Click one to take it out of the chain." aria-live="polite" data-says>
+            These are our paper prototypes. Click one to take it out of the chain.
+          </Changes>
+        )
+      }
+      <ul class="links">
+        {cards && <li class="needs-js"><button class="btn main" type="button" aria-pressed="false" data-play>Play it</button></li>}
+        {
+          !page && (
+            <li>
+              <a class="link" href={withBase(`/projects/${slug}/`)}>
+                How it works<span class="sr-only">: {project.name}</span>
+              </a>
+            </li>
+          )
+        }
+        {
+          project.links.map(({ label, href }) => (
+            <li>
+              <a class="link" href={href}>
+                {label}
+                <span class="sr-only">: {project.name}</span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </div>
+  {!cards && <div class="live figure" data-morph={`${slug}-figure`}><Figure /></div>}
+</Room>
+
+<style>
+  .scene {
+    --pad: clamp(3.5rem, 6.6vw, 6.5rem);
+    container-type: inline-size;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    gap: clamp(2.75rem, 5.6cqi, 5.5rem);
+    padding-block: var(--pad);
+    background: var(--ground);
+    color: var(--text);
+  }
+
+  .name {
+    font-size: var(--t-section);
+    line-height: 1;
+    letter-spacing: -0.03em;
+  }
+
+  .name a,
+  .name span[data-morph] {
+    display: block;
+    width: fit-content;
+  }
+
+  .name a {
+    transition: color 0.2s var(--ease);
+  }
+
+  .name a:hover {
+    color: var(--accent);
+  }
+
+  .cards .name {
+    font-size: clamp(min(4.5rem, 21vw), 11.2vw, 11rem);
+    line-height: 0.8;
+    letter-spacing: -0.055em;
+    text-indent: -0.03em;
+  }
+
+  .words {
+    display: grid;
+    gap: 1rem;
+    max-width: 38rem;
+    font-size: var(--t-lead);
+    line-height: 1.5;
+  }
+
+  .words :global(.says) {
+    color: var(--accent);
+  }
+
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0 1.6rem;
+    font-size: 1.0625rem;
+  }
+
+  .links .link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+  }
+
+  .links .btn {
+    min-width: 6rem;
+  }
+
+  @media (max-width: 53.75rem) {
+    .words {
+      margin-top: 1.25rem;
+    }
+
+    .cards .words {
+      margin-top: 1.75rem;
+    }
+  }
+</style>

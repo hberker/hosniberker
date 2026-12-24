@@ -19,7 +19,7 @@ export function nine(root: HTMLElement) {
   const play = root.querySelector<HTMLButtonElement>('[data-play]')!;
   const says = root.querySelector<HTMLElement>('[data-says]')!;
   const room = says.nextElementSibling as HTMLElement;
-  const cloud = getComputedStyle(root).getPropertyValue('--cloud').trim();
+  const cloud = getComputedStyle(root).getPropertyValue('--text').trim();
   const on = new Set<PieceId>();
   let sound: Synth | undefined;
   let last: Synth | undefined; // still ringing after it stops

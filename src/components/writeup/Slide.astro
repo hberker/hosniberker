@@ -10,7 +10,7 @@ const later = 'Less of the two overlaps here, so this peak is lower. The app use
 const longest = [later, 'The recording has 44,100 samples a second, and 44,100 / 238.4 is 185.0 Hz.'];
 ---
 
-<figure class="live slide needs-js" data-slide>
+<figure class="live slide plate needs-js" data-ink="maple" data-slide>
   <div class="wrap">
     <div class="says">
       <Changes
@@ -66,11 +66,11 @@ const longest = [later, 'The recording has 44,100 samples a second, and 44,100 /
   }
 
   .copy {
-    color: var(--rock);
+    color: var(--accent);
   }
 
   .says :global(.is) {
-    color: var(--meadow);
+    color: var(--found);
   }
 
   .says :global(.note) {
@@ -129,7 +129,7 @@ const longest = [later, 'The recording has 44,100 samples a second, and 44,100 /
     max-width: none;
     overflow: visible;
     fill: none;
-    stroke: var(--rock);
+    stroke: var(--accent);
     stroke-width: 2;
     stroke-linecap: round;
     stroke-linejoin: round;
@@ -146,14 +146,14 @@ const longest = [later, 'The recording has 44,100 samples a second, and 44,100 /
     width: 1.125rem;
     height: 1.125rem;
     border-radius: 50%;
-    background: var(--rock);
+    background: var(--accent);
     transition:
       transform 0.25s var(--ease),
       background-color 0.25s var(--ease);
   }
 
   .slide[data-match] .handle::before {
-    background: var(--meadow);
+    background: var(--found);
   }
 
   .stage:hover .handle::before,

@@ -5,38 +5,25 @@ import Section from '../../components/writeup/Section.astro';
 import Nine from '../../components/writeup/Nine.astro';
 import Facts from '../../components/writeup/Facts.astro';
 import Video from '../../components/writeup/Video.astro';
-import Pieces from '../../components/figures/Pieces.astro';
 import photo from '../../images/cnote/puzzle-pieces.jpg';
 import demo from '../../images/cnote/demo.jpg';
-import sine from '../../images/cnote/paper-sine.jpg';
-import distortion from '../../images/cnote/paper-distortion.jpg';
-import chorus from '../../images/cnote/paper-chorus.jpg';
-import reverb from '../../images/cnote/paper-reverb.jpg';
+import sketch from '../../images/cnote/sketch.svg';
 import { blurred } from '../../lib/photos';
 
 const standIn = await blurred('src/images/cnote/puzzle-pieces.jpg');
 const demoStandIn = await blurred('src/images/cnote/demo.jpg');
-
-const paper = [
-  { src: sine, alt: '“Sine” in thick black marker on red paper, with patches of blue and yellow crayon.' },
-  { src: distortion, alt: '“Distort” in black marker on plain green paper.' },
-  { src: chorus, alt: '“Chorus” in black marker on yellow paper, with red and blue crayon.' },
-  { src: reverb, alt: '“Reverb” in black marker on purple paper, with red and yellow crayon.' },
-];
 ---
 
 <Writeup slug="cnote">
-  <Pieces slot="figure" />
 
-  <Section title="Overview">
+  <Section title="Why puzzle pieces">
     <p>
-      Sound design is difficult to start learning. An entry-level synthesizer costs upwards of $300,
-      and its many knobs and buttons give a beginner little guidance. C-Note offers middle-school
-      students a simpler and less expensive way in.
+      An entry-level synthesizer costs upwards of $300, and its rows of unlabeled knobs are hard on a
+      kid who is meeting sound design for the first time.
     </p>
     <p>
-      Each physical puzzle piece represents one way to create or change a sound. Students connect the
-      pieces into a chain, point an iOS device at it and hear the result as they build.
+      In C-Note, each way of making a sound or changing it is a piece that you can hold. Snap a few
+      of them together, point a phone at the chain, and you hear what it does while you build.
     </p>
   </Section>
 
@@ -56,24 +43,23 @@ const paper = [
     </figcaption>
   </figure>
 
-  <Section title="The pieces">
+  <Section title="Nine pieces">
     <p>
-      The set has nine pieces. Three generate a waveform, the starting sound, and six apply an effect
-      to it. Tapping a piece in the app opens a short explanation written for students, quoted below.
+      Three of the pieces make a sound, and six change it. Tap one in the app and it explains itself.
+      The words below are the app’s, shortened.
     </p>
   </Section>
 
   <Nine />
 
-  <Section title="The app">
+  <Section title="On the phone">
     <p>
-      The app plays a melody through the connected pieces and updates the sound as pieces are added or
-      removed. An animated 3D scene on each piece illustrates what it does, such as three singers for
-      the chorus.
+      The app plays a melody through the chain, anything from Für&nbsp;Elise to Jingle&nbsp;Bells, and
+      the sound changes as soon as a piece is added or taken away.
     </p>
     <p>
-      Four of the effects can be adjusted with a slider, for example to set how long an echo waits
-      before it repeats. A songbook provides eight melodies, from Für&nbsp;Elise to Jingle&nbsp;Bells.
+      An animated scene stands on every piece and shows what it does. The chorus has three singers.
+      Four of the effects also have a slider, for example for how long an echo waits before it repeats.
     </p>
   </Section>
 
@@ -85,37 +71,43 @@ const paper = [
     title="C-Note demo video"
     length="1 minute"
   >
-    The app on a phone, playing a sine wave through a chorus.
+    A sine wave through a chorus.
   </Video>
 
-  <Section title="Playtesting">
+  <Section title="It started on paper">
     <p>
-      C-Note was designed for middle-school students, so we tested every interaction with children.
-      Early versions of the cards were drawn with marker and crayon on colored paper.
+      The cards at the top of this page are early ones, made with marker, crayon and colored paper.
+      Our users were middle schoolers, so we playtested every interaction with kids.
     </p>
   </Section>
 
-  <div class="paper">
-    {
-      paper.map(({ src, alt }) => (
-        <Image src={src} alt={alt} widths={[400, 780]} sizes="(max-width: 45rem) 50vw, 25vw" format="webp" quality={82} />
-      ))
-    }
-  </div>
+  <figure class="paper" data-ink="paper">
+    <img
+      src={sketch.src}
+      width={sketch.width}
+      height={sketch.height}
+      loading="lazy"
+      decoding="async"
+      alt="Hand-drawn sketch of a phone scanning four puzzle pieces, labeled Sine Wave, LFO, Chorus and Reverb, with music notes coming out of the phone."
+    />
+    <figcaption class="wrap split">
+      <p>An early sketch. The orange piece, an LFO, never made it into the set.</p>
+    </figcaption>
+  </figure>
 
-  <Section title="Implementation">
+  <Section title="How it’s built">
     <p>
-      C-Note is built in Unity with C#. ARKit tracks the printed card on each piece, and the app places
-      a virtual piece over it. When the tab of one piece enters the slot of another, the two are linked.
+      C-Note is a Unity app, written in C#. ARKit tracks the printed card on each piece, and the app
+      lays a virtual piece over it. When the tab of one enters the slot of another, the two are linked.
     </p>
     <p>
-      An effect is audible only if its chain starts with a waveform, so each piece follows its links
-      back to check. When a hand covers a card, the app holds its position for 1.5 seconds to keep the
-      chain intact.
+      An effect is only heard if its chain starts with a waveform, so each piece follows its links back
+      to check. When a hand covers a card, the app holds its position for 1.5 seconds, so that the
+      chain doesn’t break.
     </p>
     <p>
-      Melodies are MIDI files. Each note sets the pitch of an oscillator in FMOD, the audio engine, and
-      the linked effects shape its output.
+      The melodies are MIDI files. Each note sets the pitch of an oscillator in FMOD, the audio engine,
+      and the linked effects shape what comes out.
     </p>
     <p>
       My work included the interface between the AR pieces and the synthesizer, and the logic that
@@ -152,27 +144,41 @@ const paper = [
     background-size: cover;
   }
 
+  /* The last piece runs off the right edge of the sketch, so the sketch runs off
+     the right edge of the page. */
   .paper {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    padding-block: clamp(2.5rem, 5vw, 5rem);
+    background: var(--ground);
+    color: var(--text);
   }
 
   .paper img {
-    width: 100%;
+    width: calc(100% - var(--gutter));
     height: auto;
-    aspect-ratio: 1.08;
-    object-fit: cover;
+    margin-left: var(--gutter);
   }
 
-  @media (max-width: 720px) {
+  .paper p {
+    max-width: 24rem;
+    font-size: var(--t-lead);
+    line-height: 1.4;
+  }
+
+  @media (min-width: 53.76rem) {
+    .paper figcaption {
+      margin-top: -6.5vw;
+    }
+  }
+
+  @media (max-width: 53.75rem) {
     .photo {
       aspect-ratio: 1;
       object-position: 46% 50%;
       background-position: 46% 50%;
     }
 
-    .paper {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
+    .paper figcaption {
+      margin-top: 1.5rem;
     }
   }
 </style>

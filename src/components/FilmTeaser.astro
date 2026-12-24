@@ -8,14 +8,6 @@ const standIn = await blurred('src/photos/mount-rainier-2025/01-rocky-ridge.jpg'
 ---
 
 <section id="film" aria-labelledby="film-h">
-  <div class="wrap split">
-    <h2 id="film-h">Film</h2>
-    <div class="about">
-      <p>One frame from my Mount Rainier roll. The others are on a light table.</p>
-      <p><a class="link" href={withBase('/film/')}>See all {frames.length} frames</a></p>
-    </div>
-  </div>
-
   <a
     class="frame"
     href={withBase('/film/')}
@@ -34,6 +26,14 @@ const standIn = await blurred('src/photos/mount-rainier-2025/01-rocky-ridge.jpg'
     <span class="base" aria-hidden="true"></span>
     <span class="line" aria-hidden="true"></span>
   </a>
+
+  <div class="wrap split">
+    <h2 id="film-h">Film</h2>
+    <div class="about">
+      <p>One frame from my Mount Rainier roll. The others are on a light table.</p>
+      <p><a class="link" href={withBase('/film/')}>See all {frames.length} frames</a></p>
+    </div>
+  </div>
 </section>
 
 <script>
@@ -67,11 +67,15 @@ const standIn = await blurred('src/photos/mount-rainier-2025/01-rocky-ridge.jpg'
     letter-spacing: -0.025em;
   }
 
+  .wrap {
+    padding-block: clamp(2.5rem, 4.5vw, 4.25rem) var(--space);
+  }
+
   .about {
     padding-top: 0.45rem;
     font-size: var(--t-lead);
     line-height: 1.5;
-    color: var(--mist);
+    color: var(--soft);
   }
 
   .about .link {
@@ -80,7 +84,7 @@ const standIn = await blurred('src/photos/mount-rainier-2025/01-rocky-ridge.jpg'
     min-height: 2.75rem;
     margin-top: 0.5rem;
     font-size: 1.0625rem;
-    color: var(--cloud);
+    color: var(--text);
   }
 
   .frame {
@@ -90,7 +94,6 @@ const standIn = await blurred('src/photos/mount-rainier-2025/01-rocky-ridge.jpg'
     isolation: isolate;
     height: min(100svh, 60vw);
     min-height: 26rem;
-    margin-top: clamp(2.5rem, 4.5vw, 4.25rem);
     scroll-margin-top: -6rem; /* it is as tall as the window, so no room above it */
     overflow: hidden;
     background: 50% 42% / cover;
@@ -130,7 +133,7 @@ const standIn = await blurred('src/photos/mount-rainier-2025/01-rocky-ridge.jpg'
     position: absolute;
     inset: 0 auto 0 calc(var(--done) * 100%);
     width: 2.25px;
-    background: var(--cloud);
+    background: var(--text);
   }
 
   @media print {

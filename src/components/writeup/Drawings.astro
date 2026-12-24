@@ -9,15 +9,14 @@ interface Props {
   columns: number;
   /** How wide a drawing is, in the units it is 124 high in. */
   width: number;
-  accent: string;
 }
 
-const { items, columns, width, accent } = Astro.props;
+const { items, columns, width } = Astro.props;
 ---
 
 <figure
   class:list={['drawings', { many: columns > 3 }]}
-  style={`--columns:${columns};--accent:var(--${accent})`}
+  style={`--columns:${columns}`}
   data-drawings
 >
   <ol>
@@ -126,7 +125,7 @@ const { items, columns, width, accent } = Astro.props;
 
   svg :global(path) {
     fill: none;
-    stroke: var(--cloud);
+    stroke: var(--text);
     stroke-width: 2.25;
     stroke-linejoin: round;
     stroke-linecap: round;
@@ -138,11 +137,11 @@ const { items, columns, width, accent } = Astro.props;
   }
 
   svg :global(.faint) {
-    stroke: var(--dim);
+    stroke: var(--faint);
   }
 
   svg :global(.speck) {
-    fill: var(--dim);
+    fill: var(--faint);
   }
 
   svg :global(.accent) {
@@ -192,7 +191,7 @@ const { items, columns, width, accent } = Astro.props;
     margin-top: 0.5rem;
     font-size: 1rem;
     line-height: 1.5;
-    color: var(--mist);
+    color: var(--soft);
   }
 
   /* The line runs through the drawings once, at the pace of a sentence. */

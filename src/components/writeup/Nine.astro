@@ -8,7 +8,7 @@ import Tile from '../figures/Tile.astro';
 import { pieces } from '../../data/pieces';
 ---
 
-<figure class="nine" data-nine>
+<figure class="nine plate" data-ink="brick" data-nine>
   <ul class="wrap">
     {
       pieces.map((piece) => (
@@ -94,7 +94,7 @@ import { pieces } from '../../data/pieces';
     margin-top: 0.4rem;
     font-size: 1rem;
     line-height: 1.5;
-    color: var(--mist);
+    color: var(--soft);
   }
 
   .live {

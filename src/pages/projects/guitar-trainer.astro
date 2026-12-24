@@ -5,63 +5,50 @@ import Facts from '../../components/writeup/Facts.astro';
 import Slide from '../../components/writeup/Slide.astro';
 import Heat from '../../components/writeup/Heat.astro';
 import Modes from '../../components/writeup/Modes.astro';
-import Neck from '../../components/figures/Neck.astro';
 ---
 
 <Writeup slug="guitar-trainer">
-  <Neck slot="figure" />
 
-  <Section title="Overview">
+  <Section title="Six ways to practice">
     <p>
-      Fretboard Trainer is controlled by the guitar itself. Each drill shows or plays a prompt,
-      listens through the microphone, and moves on as soon as it hears the right note. There is
-      nothing to click between prompts.
+      Every mode asks for something, listens, and moves on as soon as it hears the right thing. There
+      is nothing to click in between.
     </p>
-    <p>
-      Six modes cover single notes, scales, ear training, phrases and bends, along with a daily
-      workout that combines them. The app runs in the browser, with nothing to install and no
-      account.
-    </p>
+    <p>It runs in the browser, with nothing to install and no account.</p>
   </Section>
 
   <Modes />
 
-  <Section title="Pitch detection">
+  <Section title="How it hears a note">
     <p>
-      The app identifies each note from the microphone signal. A plucked string vibrates in a
-      repeating pattern, and the number of repetitions per second is its pitch. To measure it, the app
-      takes 2,048 samples of sound and compares them with a shifted copy of themselves.
+      A plucked string makes a sound that repeats, and how often it repeats in a second is its pitch. To
+      find that out, the app takes 2,048 samples from the microphone, makes a copy, and slides the copy
+      along until the two match again. That distance is one vibration.
     </p>
     <p>
-      The shift at which the two match best is the length of one vibration. This method is called
-      autocorrelation. A parabola fitted to the peak makes the result accurate to about one cent, a
-      hundredth of a semitone.
+      This is called autocorrelation. With a parabola through the peak of the match, it is accurate to
+      about one cent, a hundredth of a semitone.
     </p>
   </Section>
 
   <Slide />
 
-  <Section title="Progress tracking">
+  <Section title="A map of the slow notes">
     <p>
-      The app saves every result, including times, mistakes and rhythm scores. The data is stored in the
-      browser and never sent anywhere.
-    </p>
-    <p>
-      The history of single notes becomes a heatmap of the neck, which shows how long each position
-      takes to find and where to practice next.
+      Every result is kept, with its time, its mistakes and its rhythm score, and none of it leaves the
+      browser. The single notes add up to a map of the neck that shows which ones take the longest to
+      find. Focus mode then asks for those more often.
     </p>
   </Section>
 
   <Heat />
 
-  <Section title="Implementation">
+  <Section title="How it’s built">
+    <p>One page of plain JavaScript, with no libraries, no build step and no server.</p>
     <p>
-      The app is a single static page written in plain JavaScript, with no libraries, no build step
-      and no server.
-    </p>
-    <p>
-      Cues are played by a synthesizer that models a plucked string, the same one used on this page.
-      Pitch matching pauses while a cue is playing, so the app does not respond to its own sound.
+      The prompts are played by a model of a plucked string, so that the app sounds like a guitar
+      instead of a sine wave. It is the one that you hear on this page. While it plays, the app stops
+      matching pitches, or it would answer itself.
     </p>
     <Facts
       items={{

@@ -42,7 +42,7 @@ const plain = `${noteName(slowest.midi)} on the ${STRINGS[slowest.string].name} 
 const longest = `${session}\nThe slowest to find was ${plain}.`;
 ---
 
-<figure class="heat" data-heat>
+<figure class="heat plate" data-ink="maple" data-heat>
   <div class="board">
     <div aria-hidden="true">
       {Array.from({ length: FRETS + 1 }, (_, n) => <i class="wire" style={`--u:${wire(n).toFixed(4)}`} />)}
@@ -155,7 +155,7 @@ const longest = `${session}\nThe slowest to find was ${plain}.`;
     bottom: 3.25rem;
     width: 1.5px;
     margin-left: -0.75px;
-    background: rgb(241 238 231 / 0.2);
+    background: var(--rule);
   }
 
   .wire:first-child {
@@ -164,19 +164,19 @@ const longest = `${session}\nThe slowest to find was ${plain}.`;
     width: 4px;
     margin-left: -2px;
     border-radius: 2px;
-    background: var(--cloud);
+    background: var(--text);
   }
 
   .string {
     inset: var(--y) 0 auto;
     height: var(--gauge);
     margin-top: calc(var(--gauge) / -2);
-    background: var(--cloud);
+    background: var(--text);
     opacity: 0.4;
   }
 
   .wound {
-    background: var(--rock);
+    background: var(--accent);
   }
 
   .number {
@@ -184,7 +184,7 @@ const longest = `${session}\nThe slowest to find was ${plain}.`;
     bottom: 0;
     font-size: var(--t-small);
     line-height: 1.5rem;
-    color: var(--dim);
+    color: var(--faint);
     transform: translateX(-50%);
   }
 
@@ -203,7 +203,7 @@ const longest = `${session}\nThe slowest to find was ${plain}.`;
     height: 1.625rem;
     border-radius: 50%;
     background: var(--ground);
-    color: var(--dim);
+    color: var(--faint);
   }
 
   li,
@@ -212,7 +212,7 @@ const longest = `${session}\nThe slowest to find was ${plain}.`;
     width: var(--size);
     height: var(--size);
     border-radius: 50%;
-    background: color-mix(in oklab, var(--rock) calc(42% + 58% * var(--heat)), var(--ground));
+    background: color-mix(in oklab, var(--accent) calc(42% + 58% * var(--heat)), var(--ground));
     print-color-adjust: exact;
   }
 
@@ -226,7 +226,7 @@ const longest = `${session}\nThe slowest to find was ${plain}.`;
   li[data-lit] {
     box-shadow:
       0 0 0 3px var(--ground),
-      0 0 0 5px var(--cloud);
+      0 0 0 5px var(--text);
   }
 
   .open {
@@ -237,7 +237,7 @@ const longest = `${session}\nThe slowest to find was ${plain}.`;
   }
 
   .open.dark {
-    color: var(--cloud);
+    color: var(--text);
   }
 
   .heat :global(.note) {
@@ -265,7 +265,7 @@ const longest = `${session}\nThe slowest to find was ${plain}.`;
     display: flex;
     align-items: center;
     gap: 0.6rem;
-    color: var(--haze);
+    color: var(--quiet);
     font-variant-numeric: tabular-nums;
   }
 

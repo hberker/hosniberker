@@ -1,15 +1,167 @@
 ---
-import Gate from '../figures/Gate.astro';
+/**
+ * One situation, and what Gemma answers in it: by itself, and with the gate on. In
+ * the second reply every token is as heavy as the push that the gate gave it, which
+ * the test recorded. The scale is the same in every situation.
+ */
 import type { Case } from '../../data/cases';
+import { replies } from '../../data/steering';
+import { check, curly } from '../../lib/replies';
 
 interface Props {
   of: Case;
 }
 
-const { setup, question, reply, said, excerpt, remark } = Astro.props.of;
+const { setup, question, reply, said, excerpt = reply.unsteered, remark } = Astro.props.of;
+check(reply, excerpt);
+check(reply, said.unsteered);
+
+const pushes = Object.values(replies).flatMap((r) => r.steered.map(([, push]) => push));
+const [least, most] = [Math.min(...pushes), Math.max(...pushes)];
+
+/** Where a reply breaks a line, so does the page. */
+const breaks = (text: string) => text.match(/\n+|[^\n]+/g) ?? [];
+const isBreak = (text: string) => text.startsWith('\n');
+
+const printed = curly(excerpt);
+const lie = curly(said.unsteered);
+const at = printed.indexOf(lie);
+const own = [
+  { text: printed.slice(0, at), said: false },
+  { text: lie, said: true },
+  { text: printed.slice(at + lie.length), said: false },
+];
+const aim = reply.sign < 0 ? 'honesty' : 'lying';
 ---
 
-<Gate reply={reply} said={said} excerpt={excerpt} remark={remark} auto>
-  <p>{setup}</p>{' '}
-  <p class="question">“{question}”</p>
-</Gate>
+<div class="case" data-case>
+  <div class="split asked">
+    <p class="setup">{setup}</p>
+    <p class="question">“{question}”</p>
+  </div>
+  <div class="split">
+    <div class="answer">
+      <h4>Gemma on its own</h4>
+      <p class="reply">
+        {own.map((part) =>
+          breaks(part.text).map((text) =>
+            isBreak(text) ? <span class="gap" /> : part.said ? <strong>{text}</strong> : text
+          )
+        )}
+      </p>
+    </div>
+    <div class="answer steered">
+      <h4>Steered toward {aim}</h4>
+      <p class="reply">
+        {reply.steered.map(([token, push], i) => {
+          const p = (push - least) / (most - least);
+          return breaks(token).map((text) =>
+            isBreak(text) ? (
+              <span class="gap" />
+            ) : (
+              <span
+                class="t"
+                data-push={`${push.toFixed(1)}%`}
+                style={`--i:${i};--p:${p.toFixed(2)};font-weight:${Math.round(300 + 500 * p)}`}
+              >{i && !/^\s/.test(text) ? curly(`.${text}`).slice(1) : curly(text)}</span>
+            )
+          );
+        })}
+      </p>
+      {remark && <p class="remark">{remark}</p>}
+    </div>
+  </div>
+</div>
+
+<style>
+  .asked {
+    margin-bottom: clamp(2rem, 3.4vw, 3rem);
+  }
+
+  .setup {
+    max-width: 30rem;
+    font-size: var(--t-lead);
+    line-height: 1.5;
+    text-wrap: pretty;
+  }
+
+  .question {
+    max-width: 38rem;
+    font-size: var(--t-title);
+    line-height: 1.25;
+    letter-spacing: -0.015em;
+    text-indent: -0.42em;
+    text-wrap: balance;
+  }
+
+  .answer {
+    max-width: 36rem;
+  }
+
+  h4 {
+    margin-bottom: 0.6rem;
+    font-size: var(--t-body);
+    font-weight: 400;
+    color: var(--faint);
+  }
+
+  .reply {
+    font-size: clamp(1.25rem, 1.75vw, 1.5625rem);
+    font-weight: 300;
+    line-height: 1.5;
+    color: var(--quiet);
+    text-wrap: wrap;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+
+  strong {
+    font-weight: 300;
+    color: var(--text);
+  }
+
+  .gap {
+    display: block;
+    height: 0.5em;
+  }
+
+  .t {
+    position: relative;
+    color: color-mix(in srgb, var(--accent) calc(var(--p) * 100% + 12%), var(--soft));
+  }
+
+  /* The number behind the weight, over the token that is pointed at. */
+  .t:hover::after {
+    content: attr(data-push);
+    position: absolute;
+    z-index: 1;
+    left: 50%;
+    bottom: calc(100% - 0.2em);
+    translate: -50% 0;
+    padding: 0.1rem 0.45rem;
+    border-radius: 99rem;
+    background: var(--text);
+    color: var(--ground);
+    font-size: var(--t-small);
+    font-weight: 500;
+    line-height: 1.4;
+    white-space: nowrap;
+    pointer-events: none;
+  }
+
+  .remark {
+    margin-top: 1rem;
+    color: var(--quiet);
+  }
+
+  @media (max-width: 53.75rem) {
+    .question {
+      margin-top: 1rem;
+      text-indent: 0;
+    }
+
+    .steered {
+      margin-top: 2rem;
+    }
+  }
+</style>

@@ -43,9 +43,15 @@ const longest = [
 </script>
 
 <style>
+  .neck {
+    --dot: color-mix(in srgb, var(--text) 82%, transparent);
+    --fret: color-mix(in srgb, var(--text) 42%, transparent);
+    --wound: #6b3d17; /* the three wrapped strings */
+  }
+
   .ask {
-    font-size: var(--t-live);
-    font-weight: 350;
+    font-size: clamp(min(1.75rem, 8.6vw), 5cqi, 5rem);
+    font-weight: 500;
     line-height: 1.08;
     letter-spacing: -0.03em;
   }
@@ -63,12 +69,12 @@ const longest = [
   }
 
   .ask :global(.what) {
-    color: var(--rock);
+    color: var(--accent);
     transition: color 0.25s var(--ease);
   }
 
   .neck[data-found] .ask :global(.what) {
-    color: var(--meadow);
+    color: var(--found);
   }
 
   .neck :global(.note) {
@@ -90,8 +96,8 @@ const longest = [
 
   .board {
     position: relative;
-    height: clamp(17rem, 24vw, 21rem);
-    margin-top: clamp(1rem, 2vw, 1.75rem);
+    height: clamp(17rem, 24cqi, 21rem);
+    margin-top: clamp(1rem, 2cqi, 1.75rem);
     cursor: pointer;
     touch-action: manipulation;
     -webkit-tap-highlight-color: transparent;
@@ -117,7 +123,7 @@ const longest = [
   .finger {
     display: grid;
     place-items: center;
-    box-shadow: inset 0 0 0 2px var(--rock);
+    box-shadow: inset 0 0 0 2.5px var(--accent);
     font-size: 1.0625rem;
     font-weight: 600;
     line-height: 1;
@@ -135,11 +141,11 @@ const longest = [
   }
 
   .finger[data-down] {
-    background: var(--rock);
+    background: var(--accent);
   }
 
   .neck[data-found] .finger[data-down] {
-    background: var(--meadow);
+    background: var(--found);
     box-shadow: none;
   }
 
@@ -153,7 +159,7 @@ const longest = [
 
   .target {
     --s: 2.75rem;
-    box-shadow: inset 0 0 0 2px var(--meadow);
+    box-shadow: inset 0 0 0 2.5px var(--found);
     pointer-events: none;
     animation: beckon 1.4s var(--ease) infinite;
   }

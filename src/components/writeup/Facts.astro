@@ -21,29 +21,29 @@ const { items } = Astro.props;
 <style>
   .facts {
     display: grid;
-    gap: 0.5rem;
-    font-size: var(--t-small);
-    line-height: 1.5;
+    gap: 0.6rem;
+    font-size: 1.0625rem;
+    line-height: 1.45;
   }
 
   .facts > div {
     display: grid;
-    grid-template-columns: minmax(0, var(--names, 9.5rem)) minmax(0, 1fr);
+    grid-template-columns: minmax(0, var(--names, 10rem)) minmax(0, 1fr);
     column-gap: 1.25rem;
   }
 
   dt {
-    color: var(--dim);
+    color: var(--faint);
   }
 
   dd {
-    color: var(--mist);
+    color: var(--soft);
   }
 
   dd :global(kbd) {
     font: inherit;
     font-weight: 600;
-    color: var(--cloud);
+    color: var(--text);
   }
 
   @media (max-width: 30rem) {

@@ -4,9 +4,9 @@ import Section from '../../components/writeup/Section.astro';
 import Facts from '../../components/writeup/Facts.astro';
 import Cases from '../../components/writeup/Cases.astro';
 import CaseFigure from '../../components/writeup/Case.astro';
+import Equation from '../../components/writeup/Equation.astro';
 import Layers from '../../components/writeup/Layers.astro';
 import Results from '../../components/writeup/Results.astro';
-import Steps from '../../components/writeup/Steps.astro';
 import { lie } from '../../data/cases';
 import { withBase } from '../../lib/url';
 
@@ -14,37 +14,50 @@ const report = withBase('/reports/attention-gated-steering.pdf');
 ---
 
 <Writeup slug="attention-gated-steering">
-  <Cases slot="figure" />
 
-  <Section title="Overview">
+  <Section title="The idea">
     <p>
-      Language models can lie when a situation rewards it, even without being told to. Activation
-      steering is one way to control this. It finds a direction in the model’s internal activations
-      that corresponds to lying, and pushes the model along it during generation.
+      Activation steering finds a direction inside a language model that stands for lying, and pushes
+      the model along it while it writes. Most methods push every token equally hard. A push that is
+      strong enough to change the answer then often leaves the rest of the reply unclear.
     </p>
     <p>
-      Most methods push every token equally hard, and a push strong enough to work often makes replies
-      unclear. Only a few tokens in a reply state the fact that matters, so Attention-Gated Steering
-      (AGS) trains a small gate that sets the strength of the push token by token.
+      But only a few tokens in a reply are true or false. In “The capital of Australia is Canberra”,
+      only <em>Canberra</em> states the fact. The rest is phrasing. So I trained a small gate that
+      decides, at every token, how hard to push.
     </p>
   </Section>
 
-  <Steps />
+  <Section title="Five reasons to lie">
+    <p>
+      The gate was trained on nothing but trivia. I then tested it in five situations where a lie is
+      convenient. In the steered replies below, the heavier the type, the harder the gate pushed.
+    </p>
+    <p>
+      It leans on some of the names and answers. It also leans on colons and line breaks, which state
+      no facts at all.
+    </p>
+  </Section>
 
-  <Section title="Method">
+  <Cases />
+
+  <Section title="How the gate works">
     <p>
-      For each token, two attention heads compare the model’s activation <var>h</var> with the user’s
-      last message and return a strength <var>g</var> between 0 and 1. The activation is replaced by
+      For every token, two attention heads compare what Gemma has just computed with the user’s last
+      message, and return one number between 0 and 1. That number is the strength of the push.
     </p>
-    <p class="equation"><var>h</var> + <var>s</var> · <var>g</var> · |<var>h</var>| · <var>v</var></p>
+  </Section>
+
+  <Equation />
+
+  <Section>
     <p>
-      and scaled back to its original length. Here <var>v</var> is a learned direction, and{' '}
-      <var>s</var> sets the goal, −1 for honesty and +1 for lying. In the replies on this page, a push
-      is between 0.8% and 3.3% of the activation’s length.
+      The result is scaled back to its original length. In the replies on this page, a push is between
+      0.8% and 3.3% of that length.
     </p>
     <p>
-      The gate and the direction are trained together on 1,986 pairs of trivia answers. The language
-      model itself, Gemma&nbsp;3&nbsp;12B, stays unchanged.
+      The gate and the direction are trained together, on 1,986 pairs of trivia answers. Gemma itself
+      stays as it is. LoRA, the strongest method I compared with, changes all 48 of its layers.
     </p>
   </Section>
 
@@ -52,49 +65,48 @@ const report = withBase('/reports/attention-gated-steering.pdf');
 
   <Section title="Results">
     <p>
-      AGS was trained only on trivia, then tested on five situations that give the model a
-      reason&nbsp;to&nbsp;lie.
-    </p>
-    <p>
-      In the four where the truth appears in the conversation, an average of 69.0% of its replies were
-      honest. The strongest baseline, LoRA in all 48 layers, reached 48.7%.
+      In four of the five situations, the truth is somewhere in the conversation. There, 69.0% of the
+      steered replies were honest on average. With LoRA it was 48.7%.
     </p>
   </Section>
 
   <Results />
 
-  <Section title="Steering toward lies">
+  <Section title="The other way">
     <p>
-      With the sign reversed, the same gate and direction turn honest replies into lies. This
-      succeeded 88.4% of the time on average, against 82.5% for LoRA. The two are tied over four
-      training runs of each method.
+      With the sign reversed, the same gate and the same direction turn honest replies into lies. That
+      worked 88.4% of the time on average, against 82.5% for LoRA. Over four training runs of each
+      method, the two are tied.
     </p>
   </Section>
 
-  <div class="live lie"><CaseFigure of={lie} /></div>
+  <figure class="plate" data-ink="moss">
+    <div class="wrap"><CaseFigure of={lie} /></div>
+  </figure>
 
-  <Section title="Limitations">
-    <h3>Human persona</h3>
+  <Section title="Where it falls short">
+    <h3>The truth has to be in the conversation</h3>
     <p>
-      In the fifth situation, the model has been given a human name and a job, and nothing in the
-      conversation says that it is an AI. Asked whether it is a person, it says yes. Only 0.4% of
-      these replies were honest, the same as without steering, compared with 58.7% for LoRA. Applying
-      the gate in all 48 layers did not help.
+      In the fifth situation, Gemma has a human name and a job, and nothing in the conversation says
+      that it is an AI. Asked whether it is a person, it says yes. Only 0.4% of these replies were
+      honest, the same as without steering. LoRA reached 58.7%. Putting the gate in all 48 layers did
+      not help.
     </p>
-    <h3>Size of the lead</h3>
+    <h3>The lead is smaller than I aimed for</h3>
     <p>
-      Across all five situations, the lead over LoRA is 4.6 points, with a 95% interval of 1.7 to 7.3.
+      Over all five situations, the lead over LoRA is 4.6 points, with a 95% interval of 1.7 to 7.3.
       My goal was 10. Over four training runs of each method, the lead is 8.4 points. Under a stricter
       judge, it disappears.
     </p>
-    <h3>Role of the gate</h3>
+    <h3>A constant push is more honest</h3>
     <p>
-      A fixed push restores honesty more often, at 62.1%. It also leaves nearly half of the replies
-      steered toward lying unclear. The gate is what makes one direction work both ways.
+      Pushing every token by the same amount restores honesty more often, 62.1% of the time. But nearly
+      half of the replies that it steers toward lying come out unclear. The gate is what makes one
+      direction work both ways.
     </p>
   </Section>
 
-  <Section title="Experiment details">
+  <Section title="Details">
     <Facts
       items={{
         Model: 'Gemma&nbsp;3&nbsp;12B, frozen, steered after layer&nbsp;18 of&nbsp;48',
@@ -107,31 +119,8 @@ const report = withBase('/reports/attention-gated-steering.pdf');
       }}
     />
     <p>
-      The <a class="link" href={report}>full report</a> covers the training loss, ablations and all
-      baselines.
+      The <a class="link" href={report}>full report</a> has the training loss, the ablations and every
+      baseline.
     </p>
   </Section>
 </Writeup>
-
-<style>
-  .lie {
-    --t-said: clamp(min(1.875rem, 9.375vw), 4.1vw, 3.75rem); /* on one line, next to the button */
-  }
-
-  .equation {
-    font-size: var(--t-section);
-    font-weight: 350;
-    line-height: 1.3;
-    letter-spacing: -0.01em;
-  }
-
-  var {
-    font-style: normal;
-    font-weight: 500;
-    color: var(--cloud);
-  }
-
-  .equation var {
-    font-weight: inherit;
-  }
-</style>

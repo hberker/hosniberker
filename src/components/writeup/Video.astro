@@ -35,7 +35,7 @@ const page = `https://www.youtube.com/watch?v=${id}`;
   </div>
   <figcaption class="wrap below">
     <p><slot /></p>
-    <a class="btn" href={page} data-watch>
+    <a class="btn main" href={page} data-watch>
       <svg viewBox="0 0 10 12" aria-hidden="true"><path d="M1.5 1.6v8.8L9 6z"></path></svg>
       Watch the demo, {length}
     </a>
@@ -108,7 +108,7 @@ const page = `https://www.youtube.com/watch?v=${id}`;
     max-height: none;
     border: 0;
     background: #000; /* as the bars in the video are */
-    color: var(--cloud);
+    color: var(--text);
     overflow: hidden;
   }
 

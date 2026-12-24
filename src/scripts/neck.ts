@@ -7,7 +7,7 @@ import { FRAME, detectPitch, pluck } from '../lib/pitch';
 import { audio } from './audio';
 import { fitCanvas, onFrame, reducedMotion } from './frame';
 
-const GAUGE = [1.1, 1.35, 1.7, 2.2, 2.8, 3.5];
+const GAUGE = [1.25, 1.5, 1.9, 2.5, 3.2, 4];
 const INLAYS = [3, 5, 7, 9, 12, 15];
 
 export function neck(root: HTMLElement) {
@@ -24,7 +24,7 @@ export function neck(root: HTMLElement) {
   const wrap = root.querySelector('.wrap')!;
   const css = getComputedStyle(root);
   const color = (name: string) => css.getPropertyValue(name).trim();
-  const [cloud, rock, dim] = [color('--cloud'), color('--rock'), color('--dim')];
+  const [text, wound, faint, dot, metal] = ['--text', '--wound', '--faint', '--dot', '--fret'].map(color);
   const still = reducedMotion();
 
   let [W, H, open, nut, scale, frets] = [0, 0, 0, 0, 0, 15];
@@ -46,10 +46,13 @@ export function neck(root: HTMLElement) {
     [W, H] = [w, h];
     rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
     frets = W > 1200 ? 15 : W > 860 ? 12 : W > 560 ? 9 : 5;
-    const text = wrap.getBoundingClientRect().left + parseFloat(getComputedStyle(wrap).paddingLeft);
+    const edge =
+      wrap.getBoundingClientRect().left -
+      board.getBoundingClientRect().left +
+      parseFloat(getComputedStyle(wrap).paddingLeft);
     // The names stand in the margin, unless a phone has its camera there.
     const notch = parseFloat(css.getPropertyValue('--notch')) || 0;
-    nut = notch ? notch + 44 : Math.max(52, text);
+    nut = notch ? notch + 44 : Math.max(52, edge);
     open = notch ? notch + 18 : nut / 2;
     scale = (W - nut) / (1 - 2 ** (-frets / 12));
     const top = 26;
@@ -64,7 +67,7 @@ export function neck(root: HTMLElement) {
     const [top, bottom] = [ys[0], ys[5]];
     const mid = (top + bottom) / 2;
 
-    ctx.fillStyle = 'rgb(241 238 231 / 0.13)';
+    ctx.fillStyle = dot;
     for (const n of INLAYS) {
       if (n > frets) continue;
       const x = place(n);
@@ -78,8 +81,8 @@ export function neck(root: HTMLElement) {
 
     ctx.lineCap = 'round';
     for (let n = 0; n < frets; n++) {
-      ctx.strokeStyle = n === 0 ? cloud : 'rgb(241 238 231 / 0.2)';
-      ctx.lineWidth = n === 0 ? 4 : 1.5;
+      ctx.strokeStyle = n === 0 ? text : metal;
+      ctx.lineWidth = n === 0 ? 6 : 2.5;
       ctx.beginPath();
       ctx.moveTo(wire(n), top - (n ? 0 : 4));
       ctx.lineTo(wire(n), bottom + (n ? 0 : 4));
@@ -89,7 +92,7 @@ export function neck(root: HTMLElement) {
     ctx.font = `400 ${rem * 0.9375}px ${css.fontFamily}`;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.fillStyle = dim;
+    ctx.fillStyle = faint;
     for (const n of INLAYS) if (n <= frets) ctx.fillText(String(n), place(n), bottom + 33);
 
     STRINGS.forEach((s, i) => {
@@ -99,8 +102,8 @@ export function neck(root: HTMLElement) {
       const live = v.amp * Math.exp(-v.age / 0.42);
       const from = v.from;
       const bridge = nut + scale;
-      ctx.strokeStyle = s.wound ? rock : cloud;
-      ctx.globalAlpha = asked ? 1 : 0.55;
+      ctx.strokeStyle = s.wound ? wound : text;
+      ctx.globalAlpha = asked ? 1 : 0.72;
       ctx.lineWidth = GAUGE[i];
 
       if (live > 0.15) {
@@ -141,7 +144,7 @@ export function neck(root: HTMLElement) {
       ctx.beginPath();
       ctx.arc(open, y, rem * 0.8125, 0, 7);
       ctx.fill();
-      ctx.fillStyle = asked ? cloud : dim;
+      ctx.fillStyle = asked ? text : faint;
       ctx.font = `${asked ? 600 : 400} ${rem}px ${css.fontFamily}`;
       ctx.fillText(s.name.at(-1)!, open, y + 1);
     });

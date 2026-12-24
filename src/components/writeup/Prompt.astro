@@ -17,18 +17,8 @@ const apps = [
 ];
 ---
 
-<figure class="wrap prompt" data-prompt>
-  <div class="lines" aria-live="polite">
-    {
-      apps.map(({ name, tone }, i) => (
-        <p data-line hidden={i > 0}>
-          “The user is dictating into: <span>{name}</span>. {tone}”
-        </p>
-      ))
-    }
-  </div>
-  <figcaption class="below">
-    <p>Part of the language model’s instructions, which change with the active app.</p>
+<figure class="plate" data-ink="dusk" data-prompt>
+  <div class="wrap">
     <div class="apps needs-js" role="group" aria-label="Active app">
       {
         apps.map(({ name }, i) => (
@@ -38,7 +28,16 @@ const apps = [
         ))
       }
     </div>
-  </figcaption>
+    <div class="lines" aria-live="polite">
+      {
+        apps.map(({ name, tone }, i) => (
+          <p data-line hidden={i > 0}>
+            “The user is dictating into: <span>{name}</span>. {tone}”
+          </p>
+        ))
+      }
+    </div>
+  </div>
 </figure>
 
 <script>
@@ -79,13 +78,14 @@ const apps = [
   }
 
   span {
-    color: var(--sky);
+    color: var(--accent);
   }
 
   .apps {
     display: flex;
     flex-wrap: wrap;
     gap: 0.5rem;
+    margin-bottom: clamp(2rem, 3.4vw, 3rem);
   }
 
   @media (max-width: 30rem), print {

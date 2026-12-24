@@ -8,17 +8,21 @@ interface Props {
   title?: string;
   description?: string;
   noindex?: boolean;
-  /** browser chrome colour; the home page opens on sky, everything else on the ground */
+  /** browser chrome colour, which is what the page opens on */
   themeColor?: string;
+  ink?: 'moss' | 'brick' | 'maple' | 'dusk';
   /** which picture in public/cards/ a link to this page unfurls with */
   card?: string;
 }
+
+const INKS = { moss: '#3a4a22', brick: '#8e3c28', maple: '#dcb06a', dusk: '#2d4f67' }; // as in global.css
 
 const {
   title,
   description = site.description,
   noindex = false,
-  themeColor = '#0b0d09',
+  ink,
+  themeColor = ink ? INKS[ink] : '#0b0d09',
   card = 'home',
 } = Astro.props;
 const pageTitle = title ? `${title} · ${site.name}` : `${site.name} · ${site.role}`;

@@ -70,7 +70,7 @@ const biggest = Math.max(...methods.map((m) => m.total / m.layers.length));
   }
 
   .count {
-    color: var(--haze);
+    color: var(--quiet);
     font-variant-numeric: tabular-nums;
   }
 
@@ -83,7 +83,7 @@ const biggest = Math.max(...methods.map((m) => m.total / m.layers.length));
     position: absolute;
     inset: calc(50% - 1px) 0 auto;
     height: 2px;
-    background: var(--cloud);
+    background: var(--text);
   }
 
   .marks {
@@ -110,11 +110,11 @@ const biggest = Math.max(...methods.map((m) => m.total / m.layers.length));
     height: calc(var(--big) * var(--share));
     border-radius: 50%;
     background: var(--ground);
-    box-shadow: inset 0 0 0 clamp(1.25px, 0.14vw, 2px) var(--cloud);
+    box-shadow: inset 0 0 0 clamp(1.25px, 0.14vw, 2px) var(--text);
   }
 
   .ags .mark {
-    background: var(--meadow);
+    background: var(--accent);
     box-shadow: none;
   }
 
@@ -136,10 +136,10 @@ const biggest = Math.max(...methods.map((m) => m.total / m.layers.length));
     i,
     .line::before {
       forced-color-adjust: none;
-      --cloud: CanvasText;
+      --text: CanvasText;
       --rule: GrayText;
       --ground: Canvas;
-      --meadow: Highlight;
+      --accent: Highlight;
     }
   }
 

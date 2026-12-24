@@ -1,7 +1,20 @@
 ---
+/**
+ * The page opens on a photograph with a name in its sky. It ends on the same view as
+ * a print, in the four inks of the projects, with an address in the sky.
+ */
+import glow from '../images/print/glow.svg';
+import maple from '../images/print/maple.svg';
+import brick from '../images/print/brick.svg';
+import moss from '../images/print/moss.svg';
+import dusk from '../images/print/dusk.svg';
+import night from '../images/print/night.svg';
 import { site } from '../data/site';
 import { build } from '../lib/build';
-import { ridgePath } from '../data/ridge';
+
+// Traced from src/photos/mount-rainier-2025/04-peak-in-shadow.jpg, one drawing per ink. Each
+// lies wholly on the one before, from light to dark, as they would be printed.
+const inks = [glow, maple, brick, moss, dusk, night];
 
 const built = new Date(`${build.date}T12:00:00Z`).toLocaleDateString('en-US', {
   dateStyle: 'long',
@@ -10,107 +23,135 @@ const built = new Date(`${build.date}T12:00:00Z`).toLocaleDateString('en-US', {
 ---
 
 <footer>
-  <svg class="ridge" viewBox="0 0 1000 100" preserveAspectRatio="none" aria-hidden="true" data-ridge>
-    <path d={ridgePath(1000, 100)} vector-effect="non-scaling-stroke"></path>
-  </svg>
-
-  <div class="wrap">
-    <h2 class="sr-only">Contact</h2>
-    <div class="fit"><a class="email" href={`mailto:${site.email}`}>{site.email}</a></div>
-    <div class="small">
-      <ul>
-        <li><a class="link" href={site.github}>GitHub</a></li>
-        <li><a class="link" href={site.linkedin}>LinkedIn</a></li>
-        <li><a class="link" href="https://github.com/hberker/hosniberker">Source of this site</a></li>
-      </ul>
-      <p>
-        Built <time datetime={build.date}>{built}</time>{
-          build.sha && (
-            <>
-              {' '}
-              from{' '}
-              <a class="link" href={`https://github.com/hberker/hosniberker/commit/${build.sha}`}>
-                {build.sha}
-              </a>
-            </>
-          )
-        }
-      </p>
+  <h2 class="sr-only">Contact</h2>
+  <div class="print" data-ink="maple" data-print>
+    <div class="inks" aria-hidden="true">
+      {
+        inks.map(({ src, width, height }, i) => (
+          <img src={src} width={width} height={height} alt="" loading="lazy" decoding="async" style={`--i:${i}`} />
+        ))
+      }
     </div>
+    <div class="wrap sky">
+      <div class="fit"><a class="email" href={`mailto:${site.email}`}>{site.email}</a></div>
+    </div>
+  </div>
+  <div class="wrap small">
+    <ul>
+      <li><a class="link" href={site.github}>GitHub</a></li>
+      <li><a class="link" href={site.linkedin}>LinkedIn</a></li>
+      <li><a class="link" href="https://github.com/hberker/hosniberker">Source of this site</a></li>
+    </ul>
+    <p>
+      Built <time datetime={build.date}>{built}</time>{
+        build.sha && (
+          <>
+            {' '}
+            from{' '}
+            <a class="link" href={`https://github.com/hberker/hosniberker/commit/${build.sha}`}>
+              {build.sha}
+            </a>
+          </>
+        )
+      }
+    </p>
   </div>
 </footer>
 
 <script>
-  import { ridgePath } from '../data/ridge';
   import { onFirstView, reducedMotion } from '../scripts/frame';
 
-  // The line comes in flat and, left to right, turns out to have been the ridge.
-  const svg = document.querySelector<SVGSVGElement>('[data-ridge]')!;
-  const path = svg.querySelector('path')!;
+  // The print is pulled in front of the reader, one ink after another.
+  const print = document.querySelector<HTMLElement>('[data-print]')!;
   if (!reducedMotion()) {
-    path.setAttribute('d', ridgePath(1000, 100, () => 0));
+    print.dataset.print = 'blank';
     onFirstView(
-      svg,
-      () => {
-        const start = performance.now();
-        const rise = (now: number) => {
-          const t = (now - start) / 1000;
-          const point = (i: number, n: number) => {
-            const u = Math.max(0, t - (i / n) * 1.1);
-            // a spring with a little give, so it settles like a plucked string
-            return 1 - Math.exp(-4.2 * u) * Math.cos(7.5 * u);
-          };
-          path.setAttribute('d', ridgePath(1000, 100, point));
-          if (t < 3.2) requestAnimationFrame(rise);
-          else path.setAttribute('d', ridgePath(1000, 100));
-        };
-        requestAnimationFrame(rise);
+      print,
+      async () => {
+        await Promise.allSettled([...print.querySelectorAll('img')].map((img) => img.decode()));
+        print.dataset.print = 'pulled';
       },
-      0.6
+      0.5
     );
   }
 </script>
 
 <style>
   footer {
-    margin-top: var(--space-wide);
-    padding-bottom: clamp(2rem, 4vw, 3.5rem);
+    container-type: inline-size;
   }
 
-  .ridge {
-    width: 100%;
-    height: max(5.5rem, 13vw);
-    overflow: visible;
+  /* The drawings are 1600 by 1061. What shows of them is from 118 down to 945; on a
+     narrow window they stay large and the peak stays in view. */
+  .print {
+    --w: max(100cqi, 47rem);
+    --unit: calc(var(--w) / 1600);
+    --x: clamp(100cqi - var(--w), 42cqi - 0.285 * var(--w), 0px);
+    position: relative;
+    height: calc(var(--unit) * 827);
+    overflow: clip;
+    background: #f1eee7; /* the paper */
+    forced-color-adjust: none;
   }
 
-  .ridge path {
-    fill: none;
-    stroke: var(--cloud);
-    stroke-width: 2.25;
-    stroke-linejoin: round;
+  .inks img {
+    position: absolute;
+    left: var(--x);
+    top: calc(var(--unit) * -118);
+    width: var(--w);
+    max-width: none;
+    height: auto;
   }
 
-  /* Set to fill the column edge to edge, like the name at the top of the site. */
+  /* Hidden and not clipped, since a browser never loads a picture that is clipped away. */
+  [data-print='blank'] img {
+    opacity: 0;
+  }
+
+  [data-print='pulled'] img {
+    animation: pull 0.6s cubic-bezier(0.5, 0, 0.3, 1) calc(var(--i) * 0.24s) backwards;
+  }
+
+  @keyframes pull {
+    from {
+      clip-path: inset(0 0 100%);
+    }
+
+    to {
+      clip-path: inset(0);
+    }
+  }
+
+  /* Set to fill the column edge to edge, like the name at the top of the site, and
+     standing just clear of the peak. */
+  .sky {
+    position: absolute;
+    inset: auto 0 calc(var(--unit) * 483);
+  }
+
   .fit {
     container-type: inline-size;
-    margin-top: clamp(3rem, 6vw, 5.5rem);
   }
 
   .email {
     display: block;
     width: fit-content;
     margin-left: -0.075em;
-    padding-block: 0.08em;
-    font-size: 10.04cqw;
-    font-weight: 350;
-    line-height: 1.1;
-    letter-spacing: -0.035em;
+    font-size: 9.86cqi;
+    font-weight: 450;
+    line-height: 1;
+    letter-spacing: -0.04em;
     white-space: nowrap;
+    color: #2d4f67;
     transition: color 0.25s var(--ease);
   }
 
   .email:hover {
-    color: var(--sky);
+    color: #8e3c28;
+  }
+
+  .email:focus-visible {
+    outline-color: #0b0d09;
   }
 
   .small {
@@ -119,7 +160,7 @@ const built = new Date(`${build.date}T12:00:00Z`).toLocaleDateString('en-US', {
     align-items: center;
     justify-content: space-between;
     gap: 0.25rem 3rem;
-    margin-top: clamp(1.5rem, 3vw, 2.5rem);
+    padding-block: 0.5rem clamp(1.25rem, 3vw, 2.25rem);
     font-size: 1.0625rem;
   }
 
@@ -137,41 +178,38 @@ const built = new Date(`${build.date}T12:00:00Z`).toLocaleDateString('en-US', {
 
   p {
     font-size: var(--t-small);
-    color: var(--dim);
-  }
-
-  @media (forced-colors: active) {
-    .ridge path {
-      stroke: CanvasText;
-    }
+    color: var(--faint);
   }
 
   /* On paper, one line at the end of the text. */
   @media print {
     footer {
+      container-type: normal;
       margin-top: 1.5rem;
-      padding-bottom: 0;
     }
 
-    .ridge,
+    .inks,
     p {
       display: none;
     }
 
-    .wrap {
-      display: flex;
-      align-items: baseline;
-      justify-content: space-between;
+    .print,
+    .sky {
+      position: static;
+      height: auto;
+      padding: 0;
+      background: none;
     }
 
-    .fit,
     .small {
-      margin-top: 0;
+      padding: 0;
     }
 
     .email {
       margin-left: 0;
       font-size: 1.25rem;
+      letter-spacing: 0;
+      color: inherit;
     }
 
     li a {

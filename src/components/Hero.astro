@@ -15,7 +15,7 @@ const sizes = '(max-aspect-ratio: 3/4) 240vw, 102vw';
 const widths = [1000, 1500, 2000];
 ---
 
-<section class="hero" aria-labelledby="name">
+<section class="hero" aria-labelledby="name" data-ink="moss">
   <div class="scene" data-scene>
     <div class="blur" style={`--photo: ${standIn}`}></div>
     <div class="sharp">
@@ -105,6 +105,7 @@ const widths = [1000, 1500, 2000];
     overflow: clip;
     container-type: size;
     background: var(--ground);
+    color: var(--text);
   }
 
   /* ------------------------------------------------------------- the scene */
@@ -119,9 +120,10 @@ const widths = [1000, 1500, 2000];
     --y: min(0px, calc(var(--apex) - 0.4585 * var(--h)));
     --size: min(16.95cqw, 36cqh, (100cqw - 2 * var(--notch)) * 0.194);
 
-    /* The foot of the photo darkens into the page: it starts at --dusk, is half
-       dark at --dark and gone at --night. A wide window cuts the photo off before
-       that, so there it goes by the bottom of the window. */
+    /* The forest sinks into the ink of the first project: it starts at --dusk, is
+       half gone at --dark and wholly at --night. A wide window cuts the photo off
+       before that, so there it goes by the bottom of the window. */
+    --deep: color-mix(in srgb, var(--ground) 70%, #000);
     --dusk: min(var(--y) + var(--h) * 0.6, 100cqh - 14rem);
     --dark: min(var(--y) + var(--h) * 0.8, 100cqh - 5rem);
     --night: min(var(--y) + var(--h) * 0.985, 100cqh);
@@ -248,7 +250,7 @@ const widths = [1000, 1500, 2000];
     inset: 0 0 -1px;
     background: linear-gradient(
       transparent var(--dusk),
-      rgb(11 13 9 / 0.55) var(--dark),
+      color-mix(in srgb, var(--deep) 62%, transparent) var(--dark),
       var(--ground) var(--night)
     );
   }
@@ -263,14 +265,23 @@ const widths = [1000, 1500, 2000];
       radial-gradient(
         36rem min(19rem, (100cqh - var(--y) - var(--h) * 0.5) * 0.8) at
           calc(var(--name-edge) + 11rem) 100%,
-        rgb(11 13 9 / 0.72) 35%,
+        color-mix(in srgb, var(--deep) 78%, transparent) 35%,
         transparent 125%
       ),
       radial-gradient(
         22rem 12rem at calc(100% - var(--name-edge) - 8rem) 100%,
-        rgb(11 13 9 / 0.6) 35%,
+        color-mix(in srgb, var(--deep) 66%, transparent) 35%,
         transparent 125%
       );
+  }
+
+  /* At the very foot, nothing but the ink. */
+  .shade::after {
+    content: '';
+    position: absolute;
+    inset: auto 0 0;
+    height: 8rem;
+    background: linear-gradient(transparent, var(--ground) 92%);
   }
 
   /* ------------------------------------------------------------- the words */
@@ -319,7 +330,7 @@ const widths = [1000, 1500, 2000];
     padding-bottom: 0.55rem;
     font-size: var(--t-small);
     line-height: 1.5;
-    color: var(--mist);
+    color: var(--soft);
     text-align: right;
   }
 

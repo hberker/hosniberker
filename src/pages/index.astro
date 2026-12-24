@@ -2,16 +2,11 @@
 import Base from '../layouts/Base.astro';
 import Header from '../components/Header.astro';
 import Hero from '../components/Hero.astro';
-import Project from '../components/Project.astro';
-import Dictation from '../components/figures/Dictation.astro';
-import Neck from '../components/figures/Neck.astro';
-import Pieces from '../components/figures/Pieces.astro';
-import Case from '../components/writeup/Case.astro';
+import Scene from '../components/Scene.astro';
 import MoreWork from '../components/MoreWork.astro';
 import Experience from '../components/Experience.astro';
 import FilmTeaser from '../components/FilmTeaser.astro';
 import Footer from '../components/Footer.astro';
-import { werewolf } from '../data/cases';
 import { site } from '../data/site';
 
 const person = {
@@ -30,12 +25,14 @@ const person = {
   <Header current="home" overSky />
   <main id="main" tabindex="-1">
     <Hero />
-    <section id="work" class="work" aria-labelledby="work-h">
+    <section id="work" aria-labelledby="work-h">
       <h2 id="work-h" class="sr-only">Work</h2>
-      <Project slug="attention-gated-steering"><Case of={werewolf} /></Project>
-      <Project slug="cnote"><Pieces /></Project>
-      <Project slug="wisprfree"><Dictation /></Project>
-      <Project slug="guitar-trainer"><Neck /></Project>
+      <Scene slug="attention-gated-steering" />
+      <Scene slug="cnote" />
+      <div class="pair">
+        <Scene slug="guitar-trainer" />
+        <Scene slug="wisprfree" />
+      </div>
       <MoreWork />
     </section>
     <Experience />
@@ -45,10 +42,45 @@ const person = {
 </Base>
 
 <style>
-  main,
-  .work {
+  main {
+    container-type: inline-size;
+  }
+
+  #work {
+    scroll-margin-top: -1px;
+  }
+
+  /* Two on one row, their words lined up with the edges of the page. */
+  .pair {
+    --edge: calc(max(0px, 100cqi - var(--wide)) / 2 + var(--gutter));
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .pair :global(.split) {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
-    gap: var(--space-wide);
+    row-gap: 1.1rem;
+  }
+
+  .pair :global(.split > *) {
+    grid-column: 1;
+    margin-top: 0;
+  }
+
+  .pair > :global(article:first-of-type .wrap) {
+    max-width: none;
+    padding-left: var(--edge);
+  }
+
+  .pair > :global(article:last-of-type .wrap) {
+    max-width: none;
+    padding-right: var(--edge);
+  }
+
+  @media (max-width: 53.75rem) {
+    .pair {
+      grid-template-columns: minmax(0, 1fr);
+    }
   }
 </style>

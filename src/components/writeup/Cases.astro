@@ -3,34 +3,36 @@ import CaseFigure from './Case.astro';
 import { cases } from '../../data/cases';
 ---
 
-<div class="cases" data-cases>
-  <div class="wrap needs-js">
-    <div class="tabs" role="tablist" aria-label="Situation">
-      {
-        cases.map(({ name }, i) => (
-          <button
-            class="btn"
-            type="button"
-            role="tab"
-            id={`case-${i}`}
-            aria-selected={String(i === 0)}
-            aria-controls={`case-${i}-panel`}
-            tabindex={i === 0 ? undefined : -1}
-          >
-            {name}
-          </button>
-        ))
-      }
-    </div>
+<figure class="plate" data-ink="moss" data-cases>
+  <div class="wrap">
+  <div class="tabs needs-js" role="tablist" aria-label="Situation">
+    {
+      cases.map(({ name }, i) => (
+        <button
+          class="btn"
+          type="button"
+          role="tab"
+          id={`case-${i}`}
+          aria-selected={String(i === 0)}
+          aria-controls={`case-${i}-panel`}
+          tabindex={i === 0 ? undefined : -1}
+        >
+          {name}
+        </button>
+      ))
+    }
   </div>
-  {
-    cases.map((one, i) => (
-      <div role="tabpanel" id={`case-${i}-panel`} aria-labelledby={`case-${i}`} hidden={i > 0}>
-        <CaseFigure of={one} />
-      </div>
-    ))
-  }
-</div>
+  <div class="panels">
+    {
+      cases.map((one, i) => (
+        <div role="tabpanel" id={`case-${i}-panel`} aria-labelledby={`case-${i}`} hidden={i > 0}>
+          <CaseFigure of={one} />
+        </div>
+      ))
+    }
+  </div>
+  </div>
+</figure>
 
 <script>
   const root = document.querySelector('[data-cases]')!;
@@ -59,15 +61,27 @@ import { cases } from '../../data/cases';
 </script>
 
 <style>
-  .cases {
-    --t-said: clamp(min(1.875rem, 9.375vw), 4.6vw, 4.125rem);
-    --trace: clamp(4rem, 7.4vw, 7rem);
-  }
-
   .tabs {
     display: flex;
     flex-wrap: wrap;
     gap: 0.5rem;
-    margin-bottom: clamp(1.5rem, 2.5vw, 2.25rem);
+    margin-bottom: clamp(2rem, 3.4vw, 3rem);
+  }
+
+  /* On a wide screen all five share one cell, so that the page never moves when
+     they change. On a phone the room for the longest would leave a hole. */
+  @media screen and (min-width: 53.76rem) {
+    .panels {
+      display: grid;
+    }
+
+    [role='tabpanel'] {
+      grid-area: 1 / 1;
+    }
+
+    [role='tabpanel'][hidden] {
+      display: block;
+      visibility: hidden;
+    }
   }
 </style>
