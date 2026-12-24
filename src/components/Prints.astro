@@ -105,6 +105,7 @@ const ratio = ({ image }: Roll['frames'][number]) => image.width / image.height;
   .print :global(img) {
     width: 100%;
     height: auto;
+    aspect-ratio: var(--ratio); /* the scan's. A scaled file's is a hair off */
     background: var(--ground-up) 0 0 / cover;
   }
 
