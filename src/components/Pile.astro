@@ -4,9 +4,14 @@
  * and shows the next. The slot is the heading beside it.
  */
 import { Picture } from 'astro:assets';
-import { develop, rolls, small } from '../lib/photos';
+import { blurred, develop, rolls, small, type Frame } from '../lib/photos';
 
 const TILT = [-2.6, 2.2, -1.5, 3, -2.2, 1.6, -3.1, 2.4, -1.8, 2.8];
+
+// What stands in while a print loads: the copy from the light table, and under
+// that of the first print one that comes with the page.
+const standIn = async (frame: Frame) =>
+  [`url(${(await small(frame)).src})`, !frame.index && (await blurred(frame.file))].filter(Boolean).join(', ');
 
 const prints = await Promise.all(
   rolls.flatMap((roll) =>
@@ -15,7 +20,7 @@ const prints = await Promise.all(
       ratio: frame.image.width / frame.image.height,
       place: [`${frame.number} of ${roll.frames.length}`, rolls.length > 1 && roll.place].filter(Boolean).join(', '),
       tilt: TILT[frame.index % TILT.length],
-      standIn: (await small(frame)).src,
+      standIn: await standIn(frame),
     }))
   )
 );
@@ -38,7 +43,7 @@ const [least, most] = [Math.min(...ratios), Math.max(...ratios)];
           data-place={place}
           inert={index > 0}
         >
-          <div class="photo" style={`background-image: url(${standIn})`} data-morph={index ? undefined : 'film'}>
+          <div class="photo" style={`background-image: ${standIn}`} data-morph={index ? undefined : 'film'}>
             <Picture
               {...develop(image)}
               sizes="(max-width: 860px) 92vw, min(62vw, 58rem)"
@@ -155,8 +160,14 @@ const [least, most] = [Math.min(...ratios), Math.max(...ratios)];
   }
 
   /* The lowest one that shows is only seen by its corners. */
-  .leaf[data-at='2'] :global(picture) {
+  .leaf[data-at='2'] :global(picture),
+  .pile:not([data-ready]) .leaf:not([data-at='0']) :global(picture) {
     display: none;
+  }
+
+  /* Until the first print has loaded, the ones under it are only paper. */
+  .pile:not([data-ready]) .leaf:not([data-at='0']) .photo {
+    background-image: none !important;
   }
 
   .photo :global(img) {

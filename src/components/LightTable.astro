@@ -67,7 +67,13 @@ const film = `url("data:image/svg+xml,${encodeURIComponent(
                   data-large={f.large.src}
                   aria-label={`Negative ${f.number}, ${f.name.toLowerCase()}`}
                 >
-                  <img src={f.thumb.src} width={f.thumb.attributes.width} height={f.thumb.attributes.height} alt="" />
+                  <img
+                    src={f.thumb.src}
+                    width={f.thumb.attributes.width}
+                    height={f.thumb.attributes.height}
+                    alt=""
+                    loading="lazy"
+                  />
                 </a>
                 <span class="mark" data-n={f.number} data-roll={`${roll.place} ${roll.when ?? ''}`.trim()} aria-hidden="true" />
               </li>

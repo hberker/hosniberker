@@ -87,4 +87,8 @@ export function pile(root: HTMLElement) {
     lay();
   });
   root.toggleAttribute('data-live', true);
+
+  // ---- the first print has the connection to itself, then the next one loads
+  const ready = () => root.toggleAttribute('data-ready', true);
+  leaves[0].querySelector('img')!.decode().then(ready, ready);
 }

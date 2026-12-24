@@ -276,9 +276,10 @@ after the text. In high contrast the marks take the reader's own colours.
 The film page opens on the photographs as prints in a pile, each tilted by a degree and a half to
 three. A click, a swipe or an arrow key takes the top one off and shows the next, and after the last
 comes the first again. Only the top three are ever drawn: the two underneath are darker, and just their
-corners show. The space is as tall as the tallest print, so changing them never moves the page. The top
-print and the next one load at full size, the others wait their turn. The full-size viewer opens from
-the top print, and closes onto whichever photograph it was showing.
+corners show. The space is as tall as the tallest print, so changing them never moves the page. The
+first print loads before anything else. After that, the one on top and the next are there at full size,
+and the others wait their turn. The full-size viewer opens from the top print, and closes onto whichever
+photograph it was showing.
 
 ### The light table
 
@@ -299,7 +300,8 @@ AVIF at quality 75, JPEG where there is no AVIF. Measured on a 1600 px frame, it
 the grain. WebP at quality 74 kept about 40% and left blocks in the skies.
 
 While a photograph loads, a smaller one stands in for it. On the film page that is the frame from the
-light table. Elsewhere it is a 48 px copy, blurred and inlined, about 1.3 KB each.
+light table. The first print, and the photographs elsewhere, also have a 48 px copy, blurred and
+inlined, about 1.3 KB each.
 
 ### How the hero was made
 

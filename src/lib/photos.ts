@@ -14,6 +14,8 @@ export interface Frame {
   /** number on its own roll, from 1 */
   number: number;
   image: ImageMetadata;
+  /** where the scan is, from the root of the project */
+  file: string;
   name: string;
   alt: string;
   portrait: boolean;
@@ -32,11 +34,11 @@ function readable(file: string): string {
   return text ? text[0].toUpperCase() + text.slice(1) : 'Untitled';
 }
 
-const byFolder = new Map<string, [string, ImageMetadata][]>();
+const byFolder = new Map<string, string[]>();
 for (const path of Object.keys(files).sort((a, b) => a.localeCompare(b, 'en', { numeric: true }))) {
-  const [folder, file] = path.split('/').slice(-2);
+  const folder = path.split('/').at(-2)!;
   const list = byFolder.get(folder) ?? byFolder.set(folder, []).get(folder)!;
-  list.push([file.replace(/\.\w+$/, ''), files[path].default]);
+  list.push(path);
 }
 
 const order = [
@@ -49,14 +51,17 @@ const order = [
 let index = 0;
 export const rolls: Roll[] = order.map((roll) => ({
   ...roll,
-  frames: byFolder.get(roll.folder)!.map(([file, image], i) => {
-    const name = readable(file);
+  frames: byFolder.get(roll.folder)!.map((path, i) => {
+    const image = files[path].default;
+    const slug = path.split('/').at(-1)!.replace(/\.\w+$/, '');
+    const name = readable(slug);
     return {
       index: index++,
       number: i + 1,
       image,
+      file: path.replace('..', 'src'),
       name,
-      alt: alts[file] ?? name,
+      alt: alts[slug] ?? name,
       portrait: image.height > image.width,
     };
   }),
