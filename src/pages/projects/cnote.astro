@@ -149,15 +149,17 @@ const demoStandIn = await blurred('src/images/cnote/demo.jpg');
   /* The last piece runs off the right edge of the sketch, so the sketch runs off
      the right edge of the page. */
   .paper {
+    --drawn: calc(100cqi - var(--margin)); /* how wide */
+    container-type: inline-size;
     padding-block: clamp(2.5rem, 5vw, 5rem);
     background: var(--ground);
     color: var(--text);
   }
 
   .paper img {
-    width: calc(100% - var(--gutter));
+    width: var(--drawn);
     height: auto;
-    margin-left: var(--gutter);
+    margin-left: var(--margin);
   }
 
   .paper p {
@@ -168,7 +170,7 @@ const demoStandIn = await blurred('src/images/cnote/demo.jpg');
 
   @media (min-width: 53.76rem) {
     .paper figcaption {
-      margin-top: -6.5vw;
+      margin-top: calc(var(--drawn) * -0.0686); /* beside the notes */
     }
   }
 

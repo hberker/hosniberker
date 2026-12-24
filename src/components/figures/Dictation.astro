@@ -49,6 +49,10 @@ const typed = words.filter((w) => w.typed);
 </script>
 
 <style>
+  .dictation {
+    --room: calc(100cqi - var(--sides));
+  }
+
   .stage {
     --line: 62%; /* where the voice runs, from the top of the stage */
     position: relative;
@@ -82,12 +86,11 @@ const typed = words.filter((w) => w.typed);
   }
 
   .raw {
-    position: absolute;
-    inset-inline: var(--gutter);
+    position: relative;
     top: var(--line);
     display: flex;
     justify-content: space-between;
-    font-size: clamp(min(0.9375rem, 4.2vw), 2.15cqi, 2rem);
+    font-size: clamp(min(0.9375rem, 4.2vw), min(2.15cqi, var(--room) * 0.0275), 2rem);
     line-height: 1;
     white-space: nowrap;
   }
@@ -95,7 +98,7 @@ const typed = words.filter((w) => w.typed);
   .word {
     --lift: calc(-1em - clamp(2.1rem, 5.6cqi, 5rem));
     position: relative;
-    margin-left: calc(var(--gap) * 0.1cqw);
+    margin-left: calc(var(--gap) * min(0.1cqi, var(--room) * 0.00127));
     transform: translateY(var(--lift));
     transition:
       transform 0.6s var(--ease),
@@ -134,7 +137,7 @@ const typed = words.filter((w) => w.typed);
 
   .typed {
     position: relative;
-    font-size: clamp(min(2.375rem, 11.6vw), 7.8cqi, 6.5rem);
+    font-size: clamp(min(2.375rem, 11.6vw), min(7.8cqi, var(--room) / 9.2), 6.5rem);
     font-weight: 500;
     line-height: 1.12;
     letter-spacing: -0.03em;

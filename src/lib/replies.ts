@@ -17,6 +17,9 @@ export const curly = (text: string) =>
     .replace(/"+/g, '”')
     .replace(/ …/g, '\u00a0…');
 
+/** Keeps the last word of a reply from a line of its own. */
+export const tied = (text: string) => text.replace(/ (\S{1,9})$/, '\u00a0$1');
+
 /** A quote that is cut at either end says so. */
 export const open = (text: string) => (/^[a-z]/.test(text) ? '“…' : '“');
 export const close = (text: string) => (/[.!?]$/.test(text) ? '”' : '…”');

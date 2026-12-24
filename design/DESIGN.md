@@ -314,8 +314,10 @@ inlined, about 1.3 KB each.
   on scroll and never show a gap. The percentages in `Hero.astro` put them back exactly where they came from.
 - The name stands between the sky and the ridges, multiplied, so that it takes the light of the
   clouds behind it.
-- The words at the foot and the links in the sky line up with the two ends of the name, by
-  `--name-edge`, so the opening is one block at any width.
+- The name is set as wide as the page, so the words at the foot, the links in the sky, every title
+  further down and the address at the end hang from the same two lines, `--margin`. Only in a window
+  more than two and a half times as wide as it is high is the name narrower than that.
+- A low window lifts the photograph until the words are clear of the pale hills on the left.
 - The foot of the photograph darkens into the page, and a little more behind the words alone, so that
   the valley keeps its light. No checker can judge text on a photograph, so its contrast was measured
   from the pixels: at least 5:1 in windows from 1000 × 600 to 3440 × 1300.

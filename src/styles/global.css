@@ -105,6 +105,7 @@
   /* From the edge of the window to that of the page. It is measured on the nearest
      container, because 100vw has the scroll bar in it. */
   --margin: calc(max(0px, 100cqi - var(--wide)) / 2 + var(--gutter));
+  --sides: calc(2 * var(--margin)); /* both of them, for what is as wide as the page */
 
   --ease: cubic-bezier(0.22, 0.8, 0.24, 1);
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);

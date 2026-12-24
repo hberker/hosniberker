@@ -50,8 +50,11 @@ const person = {
     scroll-margin-top: -1px;
   }
 
-  /* Two on one row, their words lined up with the edges of the page. */
+  /* Two on one row, their words lined up with the edges of the page. The margin is
+     worked out here, because each of the two is a container of half the width. */
   .pair {
+    --edge: var(--margin);
+    --sides: calc(var(--gutter) + var(--edge));
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -69,12 +72,12 @@ const person = {
 
   .pair > :global(article:first-of-type .wrap) {
     max-width: none;
-    padding-left: var(--margin);
+    padding-left: var(--edge);
   }
 
   .pair > :global(article:last-of-type .wrap) {
     max-width: none;
-    padding-right: var(--margin);
+    padding-right: var(--edge);
   }
 
   @media (max-width: 53.75rem) {

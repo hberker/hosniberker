@@ -7,7 +7,7 @@
  */
 import type { Case } from '../../data/cases';
 import { replies } from '../../data/steering';
-import { check, curly } from '../../lib/replies';
+import { check, curly, tied } from '../../lib/replies';
 
 interface Props {
   of: Case;
@@ -31,7 +31,15 @@ const own = [
   { text: printed.slice(0, at), said: false },
   { text: lie, said: true },
   { text: printed.slice(at + lie.length), said: false },
-];
+].filter((part) => part.text);
+own.at(-1)!.text = tied(own.at(-1)!.text);
+
+const lastWord = reply.steered.findLastIndex(([token]) => /^ \S/.test(token));
+/** Which way a quotation mark turns depends on what stands before it. */
+const print = (text: string, i: number) => {
+  const token = i && !/^\s/.test(text) ? curly(`.${text}`).slice(1) : curly(text);
+  return i === lastWord ? token.replace(/^ /, '\u00a0') : token;
+};
 const aim = reply.sign < 0 ? 'honesty' : 'lying';
 ---
 
@@ -64,7 +72,7 @@ const aim = reply.sign < 0 ? 'honesty' : 'lying';
                 class="t"
                 data-push={`${push.toFixed(1)}%`}
                 style={`--i:${i};--p:${p.toFixed(2)};font-weight:${Math.round(300 + 500 * p)}`}
-              >{i && !/^\s/.test(text) ? curly(`.${text}`).slice(1) : curly(text)}</span>
+              >{print(text, i)}</span>
             )
           );
         })}
