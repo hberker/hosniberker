@@ -95,7 +95,6 @@
   --space: clamp(5rem, 9vw, 8rem); /* between the sections of a page */
   --space-wide: clamp(8rem, 16vw, 15rem); /* between one piece of work and the next */
   --wide: 88rem;
-  --text: 38rem;
   /* Where the name on the home page begins and ends, for the words that line up
      with it. It follows from the name's --size in Hero.astro. */
   --name-edge: max(6.3%, 50% - 0.9275 * max(100svh, 36rem), var(--notch));
@@ -139,8 +138,7 @@ body {
 
 img,
 svg,
-canvas,
-video {
+canvas {
   display: block;
   max-width: 100%;
 }
@@ -330,10 +328,6 @@ button {
   cursor: default;
 }
 
-.btn[hidden] {
-  display: none;
-}
-
 .sr-only {
   position: absolute;
   width: 1px;
@@ -482,7 +476,7 @@ main[tabindex='-1']:focus {
     --brick: #000;
     --meadow: #6b7228;
     --gutter: 0px;
-    --space: 2.25rem;
+    --space: 2rem;
     --space-wide: 3rem;
   }
 

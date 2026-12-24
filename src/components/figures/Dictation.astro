@@ -18,7 +18,7 @@ const typed = words.filter((w) => w.typed);
   <div class="stage">
     <div class="wrap">
       <p class="raw">
-        <span class="sr-only">What I said:</span>
+        <span class="sr-only">Spoken:</span>{' '}
         {
           words.map((w) => (
             <span class:list={['word', { cut: w.cut }]} data-word style={`--gap:${w.gap}`} data-why={w.cut}>
@@ -33,7 +33,7 @@ const typed = words.filter((w) => w.typed);
 
   <div class="wrap result">
     <p class="typed">
-      <span class="sr-only">What it typed:</span>
+      <span class="sr-only">Typed:</span>{' '}
       {typed.map((w, i) => <>{i > 0 && ' '}<span data-typed>{w.typed}</span></>)}<span
         class="caret"
         aria-hidden="true"

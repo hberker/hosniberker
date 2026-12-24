@@ -29,7 +29,7 @@ const apps = [
   </div>
   <figcaption class="below">
     <p>Part of the language model’s instructions, which change with the active app.</p>
-    <div class="apps needs-js" role="group" aria-label="App in front">
+    <div class="apps needs-js" role="group" aria-label="Active app">
       {
         apps.map(({ name }, i) => (
           <button class="btn" type="button" aria-pressed={String(i === 0)} data-app>

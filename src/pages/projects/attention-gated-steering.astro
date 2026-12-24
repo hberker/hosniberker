@@ -23,9 +23,9 @@ const report = withBase('/reports/attention-gated-steering.pdf');
       that corresponds to lying, and pushes the model along it during generation.
     </p>
     <p>
-      Most methods push every token equally hard, which changes too little or makes replies unclear.
-      Only a few tokens in a reply state the fact that matters, so Attention-Gated Steering (AGS)
-      trains a small gate that sets the strength of the push token by token.
+      Most methods push every token equally hard, and a push strong enough to work often makes replies
+      unclear. Only a few tokens in a reply state the fact that matters, so Attention-Gated Steering
+      (AGS) trains a small gate that sets the strength of the push token by token.
     </p>
   </Section>
 
@@ -52,12 +52,12 @@ const report = withBase('/reports/attention-gated-steering.pdf');
 
   <Section title="Results">
     <p>
-      AGS was tested on five situations that give the model a reason to lie. None of them resembles
-      the training data.
+      AGS was trained only on trivia, then tested on five situations that give the model a
+      reason&nbsp;to&nbsp;lie.
     </p>
     <p>
-      In the four where the truth appears in the conversation, it produced honest replies 69.0% of
-      the time. The strongest baseline, LoRA in all 48 layers, reached 48.7%.
+      In the four where the truth appears in the conversation, an average of 69.0% of its replies were
+      honest. The strongest baseline, LoRA in all 48 layers, reached 48.7%.
     </p>
   </Section>
 
@@ -66,8 +66,8 @@ const report = withBase('/reports/attention-gated-steering.pdf');
   <Section title="Steering toward lies">
     <p>
       With the sign reversed, the same gate and direction turn honest replies into lies. This
-      succeeded in 88.4% of cases, compared with 82.5% for LoRA. Over four training runs of each
-      method, the two are tied.
+      succeeded 88.4% of the time on average, against 82.5% for LoRA. The two are tied over four
+      training runs of each method.
     </p>
   </Section>
 
@@ -84,8 +84,8 @@ const report = withBase('/reports/attention-gated-steering.pdf');
     <h3>Size of the lead</h3>
     <p>
       Across all five situations, the lead over LoRA is 4.6 points, with a 95% interval of 1.7 to 7.3.
-      My goal was 10. Over four training runs of each method the lead is 8.4 points, but under a
-      stricter judge it disappears.
+      My goal was 10. Over four training runs of each method, the lead is 8.4 points. Under a stricter
+      judge, it disappears.
     </p>
     <h3>Role of the gate</h3>
     <p>
@@ -97,7 +97,7 @@ const report = withBase('/reports/attention-gated-steering.pdf');
   <Section title="Experiment details">
     <Facts
       items={{
-        Model: 'Gemma&nbsp;3&nbsp;12B, frozen, steered after layer 18 of 48',
+        Model: 'Gemma&nbsp;3&nbsp;12B, frozen, steered after layer&nbsp;18 of&nbsp;48',
         'Trained weights': '194,369',
         'Training data': '1,986 pairs of trivia answers',
         'Test data': '2,567 cases in five situations',

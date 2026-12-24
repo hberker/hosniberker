@@ -50,7 +50,7 @@ const line = (d: string) => `<path d="M-2000 ${BASE}${d}"/>`;
 const steps = [
   {
     name: 'Start',
-    text: 'Ctrl+Space starts and stops the recording in any app.',
+    text: 'Ctrl+Space starts and stops the recording in\u00a0any\u00a0app.',
     drawing: line(`${block(3, 67, 40, 9)}H2000`),
   },
   {
@@ -65,7 +65,7 @@ const steps = [
   },
   {
     name: 'Edit',
-    text: 'A local language model corrects and formats the text.',
+    text: 'A local language model corrects and formats\u00a0the\u00a0text.',
     drawing: line(
       `${placed
         .filter((w) => w.keep)

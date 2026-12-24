@@ -247,10 +247,11 @@ These four are on the home page and open their write-ups. The write-ups have mor
 
 - **Drawings**: a row of small drawings on one line, each with a name and a sentence. `Pipeline` has
   WisprFree's five steps, `Modes` the six ways to practise with Fretboard Trainer, and `Steps` what the gate
-  does with a token. The peaks in its third drawing are the ones from the figure above it.
+  does with a token. The peaks in its third drawing are the ones from the figure above it. Five in a row
+  stack at 860 px, three at 720 px.
 - **Prompt**: what WisprFree tells its cleanup model, for three apps.
-- **Learn**: a word that is corrected three times goes into the dictionary. The example comes from the
-  app's tests.
+- **Learn**: a word that is corrected three times is suggested for the dictionary. The example comes from
+  the app's tests.
 - **Aloud**: ten sentences from the app's own reading list, recorded along the line. The tenth is held out.
 - **Slide**: autocorrelation by hand, on the samples that the detector gets.
 - **Heat**: Fretboard Trainer's heatmap, on a neck like the one above it. Both the size and the shade of a
@@ -266,8 +267,8 @@ These four are on the home page and open their write-ups. The write-ups have mor
 
 The markup carries the words of each figure, and its result. The script adds the motion, and draws only
 while the figure is on screen. Sound starts on a press and stops when its figure leaves. On paper the
-drawings and charts are finished, and the ones that need a screen are left out. In high contrast the
-marks take the reader's own colours.
+drawings and charts are finished, the ones that need a screen are left out, and the address is one line
+after the text. In high contrast the marks take the reader's own colours.
 
 ### The light table
 

@@ -54,6 +54,10 @@ const { items } = Astro.props;
   }
 
   @media print {
+    .facts {
+      gap: 0.2rem;
+    }
+
     .facts > div {
       break-inside: avoid;
     }

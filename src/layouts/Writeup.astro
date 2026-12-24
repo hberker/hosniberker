@@ -52,7 +52,7 @@ const next = writeups[(index + 1) % writeups.length];
 
     <nav class="next" aria-labelledby="next-h">
       <a class="wrap" href={withBase(`/projects/${next.slug}/`)}>
-        <span id="next-h" class="label">Next project</span>
+        <span id="next-h" class="label">Next project</span>{' '}
         <span class="name" data-morph={next.slug}><ProjectName project={next} /></span>
       </a>
     </nav>
@@ -143,8 +143,10 @@ const next = writeups[(index + 1) % writeups.length];
   }
 
   /* The footer's ridge follows straight on from the next project. */
-  .next + :global(footer) {
-    margin-top: var(--space);
+  @media screen {
+    main + :global(footer) {
+      margin-top: var(--space);
+    }
   }
 
   @media (max-width: 53.75rem) {

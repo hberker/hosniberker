@@ -146,19 +146,36 @@ const built = new Date(`${build.date}T12:00:00Z`).toLocaleDateString('en-US', {
     }
   }
 
+  /* On paper, one line at the end of the text. */
   @media print {
+    footer {
+      margin-top: 1.5rem;
+      padding-bottom: 0;
+    }
+
     .ridge,
     p {
       display: none;
     }
 
-    .fit {
+    .wrap {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+    }
+
+    .fit,
+    .small {
       margin-top: 0;
     }
 
     .email {
       margin-left: 0;
-      font-size: 2rem;
+      font-size: 1.25rem;
+    }
+
+    li a {
+      min-height: 0;
     }
   }
 </style>

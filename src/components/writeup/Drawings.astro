@@ -15,7 +15,11 @@ interface Props {
 const { items, columns, width, accent } = Astro.props;
 ---
 
-<figure class="drawings" style={`--columns:${columns};--accent:var(--${accent})`} data-drawings>
+<figure
+  class:list={['drawings', { many: columns > 3 }]}
+  style={`--columns:${columns};--accent:var(--${accent})`}
+  data-drawings
+>
   <ol>
     {
       items.map(({ name, text, drawing }, i) => (
@@ -50,22 +54,54 @@ const { items, columns, width, accent } = Astro.props;
 </script>
 
 <style>
+  .drawings {
+    --across: var(--columns);
+    --between: 4rem;
+    --tall: 7.75rem;
+    --reach: 0px;
+    --around: 1.1rem 1.5rem 0 0;
+  }
+
+  /* Stacked, every stretch of the line runs the full width of the window. Three
+     drawings still fit next to each other where four or more do not. */
+  @media screen and (max-width: 53.75rem) {
+    .many {
+      --across: 1;
+      --between: 2.5rem;
+      --tall: 7rem;
+      --reach: -100vw;
+      --around: 0.25rem 0 0;
+    }
+  }
+
+  @media screen and (max-width: 45rem) {
+    .drawings {
+      --across: 1;
+      --between: 2.5rem;
+      --tall: 7rem;
+      --reach: -100vw;
+      --around: 0.25rem 0 0;
+    }
+  }
+
   ol {
     display: grid;
-    grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
-    row-gap: 4rem;
+    grid-template-columns: repeat(var(--across), minmax(0, 1fr));
+    row-gap: var(--between);
     max-width: var(--wide);
     margin-inline: auto;
     padding-inline: var(--gutter);
   }
 
-  /* Each drawing shows only its own stretch of the line, so that they join up. The
-     ones at the ends of a row reach out to the edges of the window. */
+  /* Each drawing shows only its own stretch of the line and one pixel of the next,
+     so that they join up without a gap. The ones at the ends of a row reach out to
+     the edges of the window. */
   svg {
-    --from: 0px;
-    --to: 0px;
+    --from: var(--reach);
+    --to: calc(var(--reach) - 1px);
     width: 100%;
-    height: 7.75rem;
+    height: auto;
+    max-height: var(--tall);
     overflow: visible;
     clip-path: inset(-1rem var(--to) -1rem var(--from));
   }
@@ -133,7 +169,7 @@ const { items, columns, width, accent } = Astro.props;
 
   .words {
     max-width: 22rem;
-    padding: 1.1rem 1.5rem 0 0;
+    padding: var(--around);
   }
 
   h3 {
@@ -158,25 +194,6 @@ const { items, columns, width, accent } = Astro.props;
 
   [data-drawings='run'] svg {
     transition: clip-path 0.5s linear calc(var(--i) * 0.5s);
-  }
-
-  @media screen and (max-width: 53.75rem) {
-    ol {
-      grid-template-columns: minmax(0, 1fr);
-      row-gap: 2.5rem;
-    }
-
-    /* Stacked, every stretch runs the full width of the window. */
-    svg {
-      --from: -100vw;
-      --to: -100vw;
-      height: 7rem;
-    }
-
-    .words {
-      max-width: 22rem;
-      padding: 0.25rem 0 0;
-    }
   }
 
   @media (forced-colors: active) {
