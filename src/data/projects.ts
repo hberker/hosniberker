@@ -19,31 +19,6 @@ export interface Project {
 
 export const projects: Project[] = [
   {
-    slug: 'wisprfree',
-    name: 'WisprFree',
-    year: '2026',
-    kind: 'Personal project',
-    summary:
-      'An offline dictation app for macOS, Windows and Linux. Whisper transcribes speech, a local language model edits the text, and the result is typed at the cursor in any app.',
-    stack: ['Python', 'faster-whisper', 'Ollama', 'Electron'],
-    links: [{ label: 'Code', href: 'https://github.com/hberker/WisprFree' }],
-    writeup: true,
-  },
-  {
-    slug: 'guitar-trainer',
-    name: 'Fretboard Trainer',
-    year: '2026',
-    kind: 'Personal project',
-    summary:
-      'A web app for learning the guitar fretboard. It asks for a note, listens through the microphone, checks the pitch and moves on, so both hands stay on the guitar.',
-    stack: ['JavaScript', 'Web Audio API'],
-    links: [
-      { label: 'Try it', href: 'https://hberker.github.io/guitar-app/' },
-      { label: 'Code', href: 'https://github.com/hberker/guitar-app' },
-    ],
-    writeup: true,
-  },
-  {
     slug: 'attention-gated-steering',
     name: 'Attention-Gated Steering',
     year: '2026',
@@ -70,6 +45,31 @@ export const projects: Project[] = [
       { label: 'Video', href: 'https://www.youtube.com/watch?v=_3GZqrv8ZNE' },
       { label: 'Code', href: 'https://github.com/Jableman19/CNote' },
       { label: 'Product site', href: 'https://piyawatm.wixsite.com/c-note' },
+    ],
+    writeup: true,
+  },
+  {
+    slug: 'wisprfree',
+    name: 'WisprFree',
+    year: '2026',
+    kind: 'Personal project',
+    summary:
+      'An offline dictation app for macOS, Windows and Linux. Whisper transcribes speech, a local language model edits the text, and the result is typed at the cursor in any app.',
+    stack: ['Python', 'faster-whisper', 'Ollama', 'Electron'],
+    links: [{ label: 'Code', href: 'https://github.com/hberker/WisprFree' }],
+    writeup: true,
+  },
+  {
+    slug: 'guitar-trainer',
+    name: 'Fretboard Trainer',
+    year: '2026',
+    kind: 'Personal project',
+    summary:
+      'A web app for learning the guitar fretboard. It asks for a note, listens through the microphone, checks the pitch and moves on, so both hands stay on the guitar.',
+    stack: ['JavaScript', 'Web Audio API'],
+    links: [
+      { label: 'Try it', href: 'https://hberker.github.io/guitar-app/' },
+      { label: 'Code', href: 'https://github.com/hberker/guitar-app' },
     ],
     writeup: true,
   },
