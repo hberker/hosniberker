@@ -14,7 +14,7 @@ export const experience: Role[] = [
     role: 'Senior Software Engineer',
     paragraphs: [
       'I work on AI surveillance. I train, fine-tune and deploy models that flag trader abuse, and I build the annotation pipelines, deattribution and evaluation datasets behind them.',
-      'My first years here were on the C++ snapshot systems behind derivatives pricing. I cut response time by 90% on a service that handles 2.6 million requests a day.',
+      'My first years here were on the C++ snapshot systems behind derivatives pricing. I cut response time by 90% on a service that handles 2.6 million requests\u00a0a\u00a0day.',
     ],
   },
   {

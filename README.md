@@ -12,36 +12,38 @@ WebGL and Web Audio in plain TypeScript, with no client-side framework.
 
 | Page      | Route          | Source |
 | --------- | -------------- | ------ |
-| Home      | `/`            | `src/pages/index.astro`: the hero, four projects that each run a live figure, coursework, experience and film |
+| Home      | `/`            | `src/pages/index.astro`: the hero, four projects that each run a live figure on a colour of their own, older work, experience and film |
 | Film      | `/film/`       | `src/pages/film.astro`: a pile of prints to click through, the negatives on a light table with a loupe, then all the prints, built from the rolls in `src/photos/` |
 | Write-ups | `/projects/…/` | `src/pages/projects/*.astro`: one page per project, in the `src/layouts/Writeup.astro` layout |
 | Not found | `/404.html`    | `src/pages/404.astro`: the light table again, with a strip of blank film |
 
-- `src/components/figures/`: the figures on the home page, each paired with a file in
-  `src/scripts/`. The markup says the same thing without the script.
-- `src/components/writeup/`: the parts of a write-up. Text and figures take turns, and
+- `src/components/Scene.astro`: a project on its own ink. The home page shows four of them,
+  and each is also the top of that project's page.
+- `src/components/figures/`: the figure in each scene, paired with a file in `src/scripts/`.
+  The markup says the same thing without the script.
+- `src/components/writeup/`: the parts of a write-up.
   [`design/DESIGN.md`](design/DESIGN.md) lists what each figure shows.
 - `src/lib/`: photos, notes and pitch detection, build stamp, URLs.
-- `src/styles/global.css`: the tokens, and the few classes that every page shares.
+- `src/styles/global.css`: the inks and the other tokens, and the few classes that every page
+  shares.
 
 ## Updating content
 
 - **Intro and contact**: `src/data/site.ts`. The sentence in the hero is in
   `src/components/Hero.astro`.
-- **Projects and coursework**: `src/data/projects.ts`. Each entry takes `slug`,
-  `name`, `year` (`''` when unknown), `kind`, `summary`, `stack`, `links`
-  (`Code`, `Try it`, `Video`, `Product site` or `Report (PDF)`), an optional
-  `school` and an optional `writeup`. Anything with the school `University of Michigan`
-  is listed under coursework on the home page.
-- **A new project with its own page**: set `writeup: true`, add
-  `src/pages/projects/<slug>.astro` using the `Writeup` layout, and give it a
-  `<Project slug="…">` with a figure inside in `src/pages/index.astro`. Then add it to
-  the list in `scripts/generate-cards.mjs` for its share card.
+- **Projects**: `src/data/projects.ts`. Each entry takes `slug`, `name`, `ink`, `summary`
+  and `links` (`Code`, `Try it`, `Video`, `Product site` or `Report (PDF)`). The most
+  intriguing one comes first. The home page lays them out in `src/pages/index.astro`.
+- **A new project**: add it to `projects.ts`. Give it an ink in `src/styles/global.css`
+  (`data-ink`, and `data-lit` for its accent on the dark ground), a figure in
+  `src/components/figures/` that `Scene.astro` knows about, and a page in
+  `src/pages/projects/<slug>.astro` that uses the `Writeup` layout. Then put a
+  `<Scene slug="…">` on the home page and a line in `scripts/generate-cards.mjs`.
+- **Classes and older projects**: two paragraphs in `src/components/MoreWork.astro`.
 - **Reports and other PDFs**: put them in `public/reports/` and link them with
   `withBase('/reports/<file>.pdf')` from `src/lib/url.ts`.
-- **Older projects**: `src/data/archive.ts` (`year`, `name`, `href`, `summary`).
-- **Experience and education**: `src/data/experience.ts` (`when`, `org`, `url`,
-  `role`, `paragraphs`, optional `stack`).
+- **Experience and education**: `src/data/experience.ts` (`when`, `org`, `url`, `role`,
+  `paragraphs`).
 - **Photos**: make a folder for the roll in `src/photos/` and put the scans in it.
   See [`src/photos/README.md`](src/photos/README.md).
 - **Build stamp**: automatic. `src/lib/build.ts` puts the date and the commit in the
@@ -49,7 +51,7 @@ WebGL and Web Audio in plain TypeScript, with no client-side framework.
 - **Share cards and icons**: `npm run build && npm run cards` photographs the built
   site into `public/cards/`, and redraws `public/favicon.ico` and
   `public/apple-touch-icon.png` from `public/favicon.svg`. Run it after a change to
-  the hero, a project's name or a figure. It uses the system's Chrome, or
+  the hero or to the top of a project's page. It uses the system's Chrome, or
   `CHROMIUM_PATH` if that is set.
 
 ## Development
@@ -99,8 +101,8 @@ site). It must be renamed or deleted first.
 
 ## Design
 
-The system, and how the photograph in the hero was cut into layers, are described in
-[`design/DESIGN.md`](design/DESIGN.md) under v5. The earlier versions stay there as
+[`design/DESIGN.md`](design/DESIGN.md) describes the system under v6, and how the photograph
+in the hero was cut into layers under v5. The earlier versions stay there as
 history, with their mockups in `design/explorations/` (open them in a browser after
 `npm install`: they load fonts from `node_modules`).
 

@@ -1,7 +1,8 @@
 # Design notes
 
-[v5](#v5-the-photograph-december-2026), at the end, is what the site is now. Everything
-before it is kept as history.
+[v6](#v6-the-posters-december-2026), at the end, is what the site is now, together with the
+parts of [v5](#v5-the-photograph-december-2026) that its note names. Everything else is kept
+as history.
 
 ## Brief
 
@@ -171,6 +172,9 @@ The sidebar, hover washes, stretched links, tag chips, and blue accent were remo
   - Headings use sentence case (proper nouns excepted), each page uses at most one colon-led definition, alt text/aria-labels/captions describe only what is shown or what the control does, and unknown facts (such as coursework years) are omitted rather than guessed.
 
 ## v5: the photograph (December 2026)
+
+> *Historical note: v6 replaces its colour, layout, figures and voice. What it says about the pile, the
+> light table, the photographs, how the hero was made and motion still holds.*
 
 v4 was tidy and anonymous. The work was described in a narrow column and never shown, and
 the photographs were thumbnails. v5 is built from the two things nobody else has: a roll of
@@ -351,3 +355,114 @@ A write-up is read by someone who has a minute. Headings say what is under them:
 detection, Limitations. A paragraph is two or three sentences and makes one point. A term is explained
 where it first appears, or it goes in the facts. What a project does is told in the third person, and
 "I" is kept for what I did or found.
+
+## v6: the posters (December 2026)
+
+v5 could do a lot, and looked like one thing four times: the same line, the same row of drawings and the
+same grey text on the same dark ground, whatever the project was. Nothing in it told the guitar app
+from the research. v6 gives each project a colour, a layout and headings of its own.
+
+The model is the national park poster: a few flat inks, hard edges, one large view. The typeface already
+came from the parks' signs. The home page opens on the photograph, with the name in its sky, and
+ends on the same view as a print, in the inks of the projects, with the email address in the sky.
+
+### Order
+
+Projects stand in the order of how hard it is to walk past them: a model that lies and then admits it, a
+synthesizer made of puzzle pieces, and then, side by side, the two that are tools. That is also the order
+in `src/data/projects.ts`, and of the link at the foot of each project. Years are in the facts at the end.
+
+### Inks
+
+| `data-ink` | Ground | Text | Accent | Used for |
+| --- | --- | --- | --- | --- |
+| `night` | `#0b0d09` | `#f1eee7` | `#b4cde4` | the page |
+| `moss` | `#3a4a22` | `#f1eee7` | `#dbe07a` | Attention-Gated Steering |
+| `brick` | `#8e3c28`, the printed tiles | `#f1eee7` | `#ffc6a3` | C-Note |
+| `maple` | `#dcb06a`, a fretboard | `#2b1b0f` | `#822810`, and `#35501a` for a note that was found | Fretboard Trainer |
+| `dusk` | `#2d4f67` | `#f1eee7` | `#b4cde4` | WisprFree |
+| `paper` | `#f1eee7` | `#0b0d09` | `#8e3c28` | C-Note's sketch |
+
+- An ink sets the ground, the text and one accent, and the greys are mixed from the first two. So any
+  figure can stand on any ink.
+- **What can be played with is printed on the project's ink** (`.plate`), from edge to edge. **What is
+  read stays on the dark ground.** The figures pace a page, and nobody has to read three paragraphs on red.
+- On the dark ground, `data-lit` gives a project's accent in a shade that shows up there.
+- The bar at the top takes the ink that is under it. Each half does so for itself, since two projects
+  can stand side by side.
+- Every text has at least 4.5:1 on its ink. The lowest is a button on brick, at 4.75.
+
+### Pages
+
+- `Scene.astro` is the poster. The home page shows four, and each is also the top of its project's page.
+  When a project is opened its poster holds still, and the rest of the page changes around it.
+- Under the poster, a page has the sections it needs, in its own order. The headings are what you would
+  say: "Five reasons to lie", "A map of the slow notes", "It learns my words".
+- A heading stays beside its text on a wide window until the text ends.
+- The page ends on the ink of the next project. The last one leads back to the first.
+- Small windows get other arrangements, not smaller ones. C-Note's chain hangs down the page, the neck
+  and the phone run off the right edge, and the drawings of the practice modes stack.
+
+### Figures
+
+At the top of the projects, and on the home page:
+
+- **Confession**: one question, and what Gemma answers with the gate off and on. The lie is long and the truth
+  is short, so each is set as large as it fits in the same room.
+- **Pieces**: the cards that the team drew first, on the wave that they make. Take one out and both the wave
+  and the sound lose it.
+- **Neck**: find a note by clicking a string. A Karplus-Strong pluck plays, and Fretboard Trainer's own
+  detector listens to it, so the note on screen was heard, not looked up.
+- **Dictation**: the words that WisprFree would cut sink into the line of the voice, and the sentence
+  that is left types itself.
+
+Further down:
+
+- **Cases**: five situations from the report's test set. In the steered reply every token is as heavy as the
+  push it got, which the test recorded, and the reply is written one token at a time, as a model does it.
+- **Equation**: the whole method on one line, and what each letter stands for.
+- **Layers**: where each method changes the model, with an area for the number of parameters.
+- **Results**: the five situations with their 95% intervals, as a table with marks on it.
+- **Nine**: all of C-Note's pieces, in the app's own words. Press one and it plays, and the line is an
+  oscilloscope for it. The icons are redrawn from the printed cards.
+- **Video**: a still of the app, on a phone. The video is on Zach Behrman's YouTube channel and plays
+  over the page when asked for. Until then the page asks nothing of YouTube.
+- **Modes**: the six ways to practice, drawn on one string, all to the same scale.
+- **Slide**: autocorrelation by hand, on the samples that the detector gets.
+- **Heat**: the app's heatmap on a neck. Size and shade both say how long a note took. The data is a scripted
+  session of 110 notes, and the caption says so.
+- **Prompt**: what WisprFree tells its cleanup model, for three apps, word for word.
+- **Learn**: a word that is corrected three times is offered for the dictionary. The example is from the
+  app's tests.
+- **Aloud**: ten sentences from the app's own reading list. The tenth is held out.
+
+What v5 says about all figures holds: the markup carries the words and the result, the script adds the
+motion and draws only what is on screen, sound starts on a press, and using a figure never moves the page.
+The one exception is the row of situations on a narrow window, where the replies are too different in length.
+
+### The print
+
+`04-peak-in-shadow.jpg` again. The masks that cut the hero tell the sky, the ridges and the peak apart. In
+each, the brightness is smoothed and split into steps, and the steps go to the inks from light to dark: a
+thin maple, maple, brick, moss, dusk and night, on the paper. Every ink is a drawing of its own, traced with
+potrace, and lies wholly on the one before, as it would in a print, so no paper shows between two of them.
+The inks are pulled one after another when the print comes into view. The six files in `src/images/print/`
+are what is shipped. If the photograph in the hero changes, they have to be made again.
+
+C-Note's sketch is the team's own, traced the same way with one path for each pen.
+
+### Paper, high contrast, cards and icon
+
+- On paper there are no inks: black on white, one column, every animation at its end, and pictures sized so
+  that a sheet doesn't end half empty. A page prints the same whether or not it has been scrolled.
+- In high contrast, text and marks take the reader's colours. The print and the sketch keep their own, as
+  photographs do.
+- A share card is the poster of its project, photographed by `scripts/generate-cards.mjs`.
+- The icon is the print with the first letter of the name in its sky.
+
+### Voice
+
+The rules in v4 hold, with one change to what v5 added: I did the work, so the text says "I". C-Note was a
+team, so it says "our", and what I did there has a paragraph of its own. Anything a model, an app or a
+report said is quoted, and a cut is marked with an ellipsis. Numbers that speak against a project stand
+beside the ones that speak for it.
