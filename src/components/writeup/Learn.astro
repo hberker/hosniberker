@@ -35,7 +35,8 @@
 
   async function play() {
     const id = ++run;
-    const wait = (ms: number) => new Promise((go) => setTimeout(go, ms));
+    // A run that a newer one has replaced waits forever, so it never gets any further.
+    const wait = (ms: number) => new Promise<void>((go) => setTimeout(() => id === run && go(), ms));
     root.dataset.learn = 'typed';
     root.style.setProperty('--fixed', '0');
     right.style.setProperty('--shown', '0');
@@ -43,17 +44,14 @@
       // The first one slowly enough to follow, the others only as a reminder.
       const slow = time === 1 ? 1 : 0.62;
       await wait(850 * slow);
-      if (id !== run) return;
       root.dataset.learn = 'struck';
       await wait(420 * slow);
       for (let n = 1; n <= word.length; n++) {
-        if (id !== run) return;
         right.style.setProperty('--shown', String(n / word.length));
         await wait(58 * slow);
       }
       root.style.setProperty('--fixed', String(time));
       await wait(620 * slow);
-      if (id !== run) return;
       if (time === 3) break;
       root.dataset.learn = 'typed';
       right.style.setProperty('--shown', '0');
