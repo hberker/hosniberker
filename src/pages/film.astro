@@ -2,10 +2,11 @@
 import Base from '../layouts/Base.astro';
 import Header from '../components/Header.astro';
 import LightTable from '../components/LightTable.astro';
+import Pile from '../components/Pile.astro';
 import Prints from '../components/Prints.astro';
 import Viewer from '../components/Viewer.astro';
 import Footer from '../components/Footer.astro';
-import { rolls } from '../lib/photos';
+import { frames, rolls } from '../lib/photos';
 
 const places = new Intl.ListFormat('en').format(
   rolls.map((r) => [r.place, r.when].filter(Boolean).join(', '))
@@ -15,19 +16,25 @@ const places = new Intl.ListFormat('en').format(
 <Base title="Film" description={`Film photographs by Hosni Berker. ${places}.`} card="film">
   <Header current="film" />
   <main id="main" tabindex="-1">
-    <div class="wrap split head">
+    <Pile>
       <h1>Film</h1>
-      <p>
-        My negatives on a light table.{' '}
-        <span class="needs-js mouse">
-          Move the loupe over a frame to see it developed, and click to open it.
-        </span>
-        <span class="needs-js touch">
-          Drag the loupe over a frame to see it developed, and tap to open it.
-        </span>
-      </p>
-    </div>
-    <div class="live"><LightTable /></div>
+      <p>{frames.length} photographs from {places}.</p>
+    </Pile>
+    <section aria-labelledby="negatives">
+      <div class="wrap split head">
+        <h2 id="negatives">Negatives</h2>
+        <p>
+          The same photographs on a light table.{' '}
+          <span class="needs-js mouse">
+            Move the loupe over a frame to see it developed, and click to open it.
+          </span>
+          <span class="needs-js touch">
+            Drag the loupe over a frame to see it developed, and tap to open it.
+          </span>
+        </p>
+      </div>
+      <div class="live"><LightTable /></div>
+    </section>
     <div class="rolls">
       {rolls.map((roll) => <Prints roll={roll} />)}
     </div>
@@ -37,11 +44,6 @@ const places = new Intl.ListFormat('en').format(
 </Base>
 
 <style>
-  .head {
-    align-items: end;
-    padding-block: clamp(1.5rem, 4vw, 3.5rem) clamp(2rem, 4vw, 3.5rem);
-  }
-
   h1 {
     font-size: var(--t-page);
     line-height: 0.95;
@@ -49,11 +51,31 @@ const places = new Intl.ListFormat('en').format(
     text-indent: -0.06em;
   }
 
+  h1 + p,
   .head p {
     max-width: 32rem;
     font-size: var(--t-lead);
     line-height: 1.5;
     color: var(--mist);
+  }
+
+  h1 + p {
+    margin-top: clamp(1.25rem, 2.4vw, 2rem);
+    text-wrap: pretty;
+  }
+
+  .head p {
+    text-wrap: balance;
+  }
+
+  .head {
+    padding-block: var(--space) clamp(2rem, 4vw, 3.5rem);
+  }
+
+  h2 {
+    font-size: var(--t-section);
+    line-height: 1.05;
+    letter-spacing: -0.025em;
   }
 
   .touch {
@@ -83,12 +105,8 @@ const places = new Intl.ListFormat('en').format(
   }
 
   @media print {
-    .head p {
+    .head {
       display: none;
-    }
-
-    .rolls {
-      margin-top: 0;
     }
   }
 </style>

@@ -1,10 +1,10 @@
 ---
 import { Picture } from 'astro:assets';
-import frame from '../photos/mount-rainier-2025/03-rocky-ridge.jpg';
+import frame from '../photos/mount-rainier-2025/01-rocky-ridge.jpg';
 import { blurred, develop, frames } from '../lib/photos';
 import { withBase } from '../lib/url';
 
-const standIn = await blurred('src/photos/mount-rainier-2025/03-rocky-ridge.jpg');
+const standIn = await blurred('src/photos/mount-rainier-2025/01-rocky-ridge.jpg');
 ---
 
 <section id="film" aria-labelledby="film-h">
@@ -21,6 +21,7 @@ const standIn = await blurred('src/photos/mount-rainier-2025/03-rocky-ridge.jpg'
     href={withBase('/film/')}
     aria-label={`Film, all ${frames.length} frames`}
     style={`background-image: ${standIn}`}
+    data-morph="film"
     data-develop
   >
     <Picture
@@ -41,17 +42,20 @@ const standIn = await blurred('src/photos/mount-rainier-2025/03-rocky-ridge.jpg'
   // The frame arrives as a negative, and scrolling pulls the line across it.
   const frame = document.querySelector<HTMLElement>('[data-develop]')!;
   if (!reducedMotion()) {
-    let shown = 0;
-    frame.style.setProperty('--done', '0');
-    onFrame(frame, (_, dt) => {
-      const box = frame.getBoundingClientRect();
+    const goal = () => {
       const from = innerHeight * 0.72;
       const to = innerHeight * 0.12;
-      const goal = Math.min(1, Math.max(0, (from - box.top) / (from - to)));
-      const eased = goal * goal * (3 - 2 * goal);
-      if (eased === shown) return;
-      shown = Math.abs(eased - shown) < 0.0005 ? eased : shown + (eased - shown) * Math.min(1, dt * 9);
-      frame.style.setProperty('--done', shown.toFixed(4));
+      const t = Math.min(1, Math.max(0, (from - frame.getBoundingClientRect().top) / (from - to)));
+      return t * t * (3 - 2 * t);
+    };
+    const show = (done: number) => frame.style.setProperty('--done', done.toFixed(4));
+    let shown = goal(); // a page that opens here, on the way back, has it developed already
+    show(shown);
+    onFrame(frame, (_, dt) => {
+      const to = goal();
+      if (to === shown) return;
+      shown = Math.abs(to - shown) < 0.0005 ? to : shown + (to - shown) * Math.min(1, dt * 9);
+      show(shown);
     });
   }
 </script>

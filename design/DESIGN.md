@@ -271,13 +271,24 @@ while the figure is on screen. Sound starts on a press and stops when its figure
 drawings and charts are finished, the ones that need a screen are left out, and the address is one line
 after the text. In high contrast the marks take the reader's own colours.
 
+### The pile
+
+The film page opens on the photographs as prints in a pile, each tilted by a degree and a half to
+three. A click, a swipe or an arrow key takes the top one off and shows the next, and after the last
+comes the first again. Only the top three are ever drawn: the two underneath are darker, and just their
+corners show. The space is as tall as the tallest print, so changing them never moves the page. The top
+print and the next one load at full size, the others wait their turn. The full-size viewer opens from
+the top print, and closes onto whichever photograph it was showing.
+
 ### The light table
 
 Sizes are in film millimetres: a 35 mm strip, 36 × 24 frames, eight perforations to a frame. The
 negatives are the photographs themselves, inverted by a white layer in `difference` and tinted with
 the orange of the film base in `multiply`. The loupe is a canvas that shows whatever it stands on
-developed and enlarged. The mouse, a finger or the keyboard moves it, and when the page scrolls it
-stays under the mouse, or on a phone moves on to the next frame that is in view. A click opens the
+developed and enlarged. At any size it takes in most of a frame, and the table leaves enough room
+around the strips for all of it to fit over the outer ones. The mouse, a finger or the keyboard moves
+it, and when the page scrolls it stays under the mouse, or on a phone moves on to the next frame that
+is in view. The lamp comes on when the table is first seen. A click opens the
 viewer out of the lens: the circle grows corners on its way to being a photograph, and loses them on
 the way back. On a phone held sideways the photograph takes the whole height and the buttons stand
 beside it.
@@ -318,10 +329,11 @@ light table. Elsewhere it is a 48 px copy, blurred and inlined, about 1.3 KB eac
 
 - Nothing fades in on scroll. Text is there when the page is.
 - A figure starts when enough of it is in view to follow.
-- A project's name, summary and figure travel from the home page to its write-up, and a photograph
-  from the light table to the viewer, as view transitions. Between pages, only what is on screen
-  takes part: anything else would fly across on its way between two places out of sight. The rest of
-  the old page is gone before the new one arrives, so old words never lie over new ones.
+- A project's name, summary and figure travel from the home page to its write-up, as view transitions.
+  The photograph on the home page shrinks into the first print of the pile. From the pile, the light
+  table or the wall, a photograph grows into the viewer. Between pages, only what is on screen takes
+  part: anything else would fly across on its way between two places out of sight. The rest of the old
+  page is gone before the new one arrives, so old words never lie over new ones.
 - The CSS is inlined in every page. The first paint waits for nothing, and going back always lands
   in the right place: with separate files, Chrome could restore the scroll position from a layout
   that was missing half of its styles.

@@ -13,7 +13,7 @@ WebGL and Web Audio in plain TypeScript, with no client-side framework.
 | Page      | Route          | Source |
 | --------- | -------------- | ------ |
 | Home      | `/`            | `src/pages/index.astro`: the hero, four projects that each run a live figure, coursework, experience and film |
-| Film      | `/film/`       | `src/pages/film.astro`: negatives on a light table with a loupe, then the prints, built from the rolls in `src/photos/` |
+| Film      | `/film/`       | `src/pages/film.astro`: a pile of prints to click through, the negatives on a light table with a loupe, then all the prints, built from the rolls in `src/photos/` |
 | Write-ups | `/projects/…/` | `src/pages/projects/*.astro`: one page per project, in the `src/layouts/Writeup.astro` layout |
 | Not found | `/404.html`    | `src/pages/404.astro`: the light table again, with a strip of blank film |
 

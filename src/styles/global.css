@@ -386,7 +386,8 @@ main[tabindex='-1']:focus {
 
 /* ------------------------------------------------------ page transitions */
 /* What both pages show glides from its place on one to its place on the other:
-   a project's name, summary and live figure, which Base.astro picks out. */
+   a project's name, summary and live figure, or the photograph on the home page
+   and the print of it. Base.astro picks them out. */
 @view-transition {
   navigation: auto;
   types: page;
@@ -406,6 +407,14 @@ main[tabindex='-1']:focus {
 :root:active-view-transition-type(page)::view-transition-old(*),
 :root:active-view-transition-type(page)::view-transition-new(*) {
   animation-duration: 0.2s;
+}
+
+/* The photograph on the home page is cropped, and becomes a whole print. */
+::view-transition-old(film),
+::view-transition-new(film) {
+  height: 100%;
+  object-fit: cover;
+  overflow: clip;
 }
 
 /* Everything else on the old page leaves before the new page's arrives, so that

@@ -1,8 +1,9 @@
 # Film
 
 Every folder in here is a roll, and every image in a folder is a frame. Both appear on
-`/film/` by themselves: on the light table as negatives, and below it as prints. The home
-page counts them too.
+`/film/` by themselves: in the pile at the top, on the light table as negatives, and below it
+as prints. The page opens on the first frame of the first roll. The home page counts the
+frames too, and shows that same photograph, which is named in `src/components/FilmTeaser.astro`.
 
 ## Adding a roll
 

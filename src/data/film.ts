@@ -9,12 +9,12 @@ export const rolls: { folder: string; place: string; when?: string }[] = [
 
 /** Alt text by file name. Without an entry, the file name itself is used. */
 export const alts: Record<string, string> = {
-  '01-meadow-under-cloud':
-    'A wide green meadow below a dark ridge with patches of snow, under low, bright cloud.',
+  '01-rocky-ridge':
+    'A rocky ridge in evening sun with firs below it. The photographer’s shadow is on the ground.',
   '02-green-valley':
     'A green valley floor with small streams running through it, and a wooded peak behind.',
-  '03-rocky-ridge':
-    'A rocky ridge in evening sun with firs below it. The photographer’s shadow is on the ground.',
+  '03-meadow-under-cloud':
+    'A wide green meadow below a dark ridge with patches of snow, under low, bright cloud.',
   '04-peak-in-shadow':
     'A wooded peak in shadow, with sunlit rock and distant ridges beyond it under white cloud.',
   '05-lodge-in-the-meadow':

@@ -41,13 +41,13 @@ const cards = [
     name: 'film',
     path: 'film/',
     css: `
-      .bar, .head, .rolls, footer { display: none !important; }
+      .bar, .pile, .head, .rolls, footer { display: none !important; }
       .wrap { padding-inline: 3rem !important; max-width: none !important; }
       .table { display: grid; align-items: center; height: 630px; padding-block: 0 !important; }
     `,
     run: async (page) => {
       const box = await page.locator('.neg').nth(3).boundingBox();
-      await page.mouse.move(box.x + box.width * 0.42, box.y + box.height * 0.62, { steps: 8 });
+      await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2, { steps: 8 });
       await page.waitForTimeout(1500);
     },
   },

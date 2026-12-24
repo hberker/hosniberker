@@ -26,7 +26,7 @@ export interface Roll {
   frames: Frame[];
 }
 
-/** "03-rocky-ridge" and "rocky-ridge" both read "Rocky ridge". */
+/** "01-rocky-ridge" and "rocky-ridge" both read "Rocky ridge". */
 function readable(file: string): string {
   const text = file.replace(/^\d+[-_ ]+/, '').replace(/[-_]+/g, ' ').trim();
   return text ? text[0].toUpperCase() + text.slice(1) : 'Untitled';

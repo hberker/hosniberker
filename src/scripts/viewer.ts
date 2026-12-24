@@ -7,12 +7,12 @@ export function viewer(dialog: HTMLDialogElement) {
   const title = dialog.querySelector<HTMLElement>('[data-title]')!;
   const where = dialog.querySelector<HTMLElement>('[data-where]')!;
   const steps = [...dialog.querySelectorAll<HTMLButtonElement>('[data-step]')];
-  const openers = [...document.querySelectorAll<HTMLAnchorElement>('a[data-open]')];
+  const openers = [...document.querySelectorAll<HTMLElement>('[data-open]')];
   const glass = document.querySelector<HTMLElement>('[data-loupe]:not([hidden])') ?? undefined;
   const still = reducedMotion();
 
   let now = -1;
-  let opener: HTMLAnchorElement | undefined;
+  let opener: HTMLElement | undefined;
 
   const photo = (i: number) => slides[i].querySelector('img')!;
 
@@ -55,17 +55,18 @@ export function viewer(dialog: HTMLDialogElement) {
       });
   }
 
-  /** A negative is seen through the loupe, so that is what opens and closes. */
-  const seenAs = (link: HTMLElement) => (link.matches('.neg') && glass ? glass : link);
+  /** What the photograph grows out of. A negative is seen through the loupe. */
+  const seenAs = (el: HTMLElement) =>
+    el.matches('.neg') && glass ? glass : (el.querySelector<HTMLElement>('.photo') ?? el);
 
-  function open(link: HTMLAnchorElement) {
-    opener = link;
-    const i = Number(link.dataset.open);
+  function open(el: HTMLElement) {
+    opener = el;
+    const i = Number(el.dataset.open);
     // A print that has loaded is a better stand-in than the small copy.
-    const shown = link.querySelector('img')!;
+    const shown = el.querySelector('img')!;
     if (shown.complete && shown.naturalWidth)
       photo(i).style.backgroundImage = `url("${shown.currentSrc || shown.src}")`;
-    const from = seenAs(link);
+    const from = seenAs(el);
     morph(
       from,
       () => {
@@ -79,28 +80,29 @@ export function viewer(dialog: HTMLDialogElement) {
   }
 
   function close() {
-    const kind = opener!.matches('.neg') ? '.neg' : '.print';
+    const kind = ['.leaf', '.neg', '.print'].find((k) => opener!.matches(k))!;
     const back = openers.find((a) => a.matches(kind) && Number(a.dataset.open) === now) ?? opener!;
     const to = seenAs(back);
     morph(
       photo(now),
       () => {
         dialog.close();
+        back.dispatchEvent(new Event('place', { bubbles: true })); // for the pile and the loupe
         back.scrollIntoView({ block: 'nearest', behavior: 'instant' });
         back.focus({ preventScroll: true });
-        if (to === glass) back.dispatchEvent(new Event('place', { bubbles: true }));
         return to;
       },
       to === glass ? 'close' : undefined
     );
   }
 
-  for (const link of openers)
+  for (const link of openers.filter((el) => el.matches('a')))
     link.addEventListener('click', (e) => {
       if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
       e.preventDefault();
       open(link);
     });
+  addEventListener('show', (e) => open(e.target as HTMLElement)); // the pile's top print
 
   for (const b of steps) b.addEventListener('click', () => go(now + Number(b.dataset.step)));
   dialog.querySelector('[data-close]')!.addEventListener('click', close);
