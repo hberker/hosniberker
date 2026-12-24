@@ -33,7 +33,8 @@ export function neck(root: HTMLElement) {
   const goal = { string: Number(root.dataset.string), fret: Number(root.dataset.fret) };
   const at = { string: goal.string, fret: 0 };
   const swing = STRINGS.map(() => ({ from: 0, amp: 0, age: 9 }));
-  let askedAt = 0;
+  let askedAt = 0; // 0 until the visitor starts on the first note
+  let shown = false;
   let next = 0;
   let lift = 0;
 
@@ -186,7 +187,8 @@ export function neck(root: HTMLElement) {
       .sort((a, b) => Math.abs(a - fret) - Math.abs(b - fret))[0];
 
   function play() {
-    if (!askedAt) askedAt = performance.now();
+    const since = askedAt;
+    askedAt ||= performance.now();
     const { string, fret } = at;
     const midi = STRINGS[string].open + fret;
     shake(string, fret, 9);
@@ -220,8 +222,10 @@ export function neck(root: HTMLElement) {
     const want = STRINGS[goal.string].open + goal.fret;
     const same = (((note - want) % 12) + 12) % 12 === 0;
     if (same && string === goal.string) {
-      const secs = (performance.now() - askedAt) / 1000;
-      heard.innerHTML = `${said}Found in ${secs < 60 ? secs.toFixed(1) + ' seconds' : 'over a minute'}.`;
+      // No time for a note that was shown, or that was right on the very first try.
+      const secs = (performance.now() - since) / 1000;
+      const time = secs < 60 ? `${secs.toFixed(1)} seconds` : 'over a minute';
+      heard.innerHTML = said + (since && !shown ? `Found in ${time}.` : 'Found it.');
       root.toggleAttribute('data-found', true);
       target.hidden = true;
       next = window.setTimeout(another, 1900);
@@ -246,6 +250,7 @@ export function neck(root: HTMLElement) {
       root.toggleAttribute('data-found', false);
       ask.toggleAttribute('data-swap', false);
       askedAt = performance.now();
+      shown = false;
       next = 0;
       draw();
     }, 260);
@@ -253,6 +258,7 @@ export function neck(root: HTMLElement) {
 
   hint.addEventListener('click', () => {
     if (next) return;
+    shown = true;
     target.style.setProperty('--x', place(goal.fret).toFixed(1));
     target.style.setProperty('--y', ys[goal.string].toFixed(1));
     target.hidden = false;
@@ -286,7 +292,7 @@ export function neck(root: HTMLElement) {
     finger.toggleAttribute('data-down', false);
     if (dragging && crossed) play();
     else if (crossed) shake(p.string, p.fret, 2.5);
-    if (!askedAt) askedAt = performance.now();
+    askedAt ||= performance.now();
   });
   board.addEventListener('click', (e) => {
     const byKey = e.detail === 0;
