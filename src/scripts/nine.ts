@@ -1,5 +1,5 @@
 /**
- * All nine of C-Note's pieces on one synth. The line across the page is an
+ * All nine of C-Note's pieces on one synth. The line that leaves them is an
  * oscilloscope: the sound itself, flat until something plays.
  */
 import { pieces, type PieceId } from '../data/pieces';
@@ -16,14 +16,17 @@ const COUNT = ['no', 'one', 'two', 'three', 'four', 'five', 'six'];
 export function nine(root: HTMLElement) {
   const ctx = root.querySelector('canvas')!.getContext('2d')!;
   const buttons = [...root.querySelectorAll<HTMLButtonElement>('[data-piece]')];
+  const words = [...root.querySelectorAll<HTMLElement>('[data-words]')];
   const play = root.querySelector<HTMLButtonElement>('[data-play]')!;
   const says = root.querySelector<HTMLElement>('[data-says]')!;
   const room = says.nextElementSibling as HTMLElement;
   const cloud = getComputedStyle(root).getPropertyValue('--text').trim();
-  const on = new Set<PieceId>();
+  const on = new Set<PieceId>(['sine']);
+  let latest: PieceId = 'sine'; // the last one pressed
   let sound: Synth | undefined;
   let last: Synth | undefined; // still ringing after it stops
   let [W, H] = [0, 0];
+  let plugged = false; // whether the line starts at the block, or runs under it
   let zoom = 3;
   const heard = new Float32Array(8192);
   const still = reducedMotion();
@@ -43,6 +46,9 @@ export function nine(root: HTMLElement) {
       says.textContent = `${tune}, with ${COUNT[effects.length]} effects.`;
   };
 
+  /** What the app says about a piece. */
+  const explain = (id = latest) => words.forEach((el) => el.toggleAttribute('data-shown', el.dataset.words === id));
+
   /** Without motion, the line is a picture of the sound, taken after each change. */
   const snapshot = () => {
     if (still) setTimeout(() => (sound || (last = undefined), draw()), 600);
@@ -60,13 +66,20 @@ export function nine(root: HTMLElement) {
     play.textContent = 'Stop';
   };
 
-  for (const b of buttons)
+  for (const b of buttons) {
+    const id = b.dataset.piece as PieceId;
+    b.addEventListener('pointerenter', (e) => e.pointerType === 'mouse' && explain(id));
+    b.addEventListener('pointerleave', () => explain());
+    b.addEventListener('focus', () => b.matches(':focus-visible') && explain(id));
+    b.addEventListener('blur', () => explain());
     b.addEventListener('click', () => {
-      const id = b.dataset.piece as PieceId;
       const wave = WAVES.includes(id);
-      if (on.delete(id)) {
-        if (wave) sound?.stop();
-      } else {
+      latest = id;
+      explain();
+      // A press is always heard: it takes a piece out only while the tune plays.
+      if (sound && on.delete(id)) {
+        if (wave) sound.stop();
+      } else if (!on.has(id)) {
         // One wave at a time, as in the app, and an effect needs one to work on. The
         // filters get a saw wave, as a sine has nothing above its note to take away.
         if (wave) WAVES.forEach((w) => on.delete(w));
@@ -75,14 +88,16 @@ export function nine(root: HTMLElement) {
       }
       show();
       if (sound) sound.set(on);
-      else if (WAVES.some((w) => on.has(w)) && on.has(id)) start();
+      else if (on.has(id)) start();
       snapshot();
     });
+  }
 
   play.addEventListener('click', () => {
     if (sound) sound.stop();
     else {
-      if (!WAVES.some((w) => on.has(w))) on.add('sine');
+      if (!WAVES.some((w) => on.has(w))) on.add((latest = 'sine'));
+      explain();
       show();
       start();
     }
@@ -113,13 +128,15 @@ export function nine(root: HTMLElement) {
     ctx.beginPath();
     for (let x = 0; x <= W; x++) {
       const v = last ? heard[Math.min(heard.length - 1, from + Math.round(x * rate))] : 0;
-      ctx.lineTo(x, H / 2 - v * zoom * (H / 2 - 3));
+      const free = plugged ? Math.min(1, x / 60) ** 2 : 1; // it leaves the tab as a flat line
+      ctx.lineTo(x, H / 2 - v * free * zoom * (H / 2 - 3));
     }
     ctx.stroke();
   }
 
   fitCanvas(ctx, (w, h) => {
     [W, H] = [w, h];
+    plugged = ctx.canvas.getBoundingClientRect().left > 1;
     draw();
   });
   if (!still) onFrame(ctx.canvas, (_, dt) => last && draw(dt));

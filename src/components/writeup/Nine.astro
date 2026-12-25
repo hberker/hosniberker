@@ -1,38 +1,47 @@
 ---
 /**
- * All nine pieces, with what the app says about each. They work like the chain at
- * the top of the page: press them to put them in, and the line is what comes out.
+ * All nine pieces in one block, locked together as the printed ones are. Press them to put
+ * them in, and the line that leaves the block is what comes out. Beside it stands what the
+ * app says about the piece that was pressed, or that the pointer is on.
  */
 import Changes from '../Changes.astro';
-import Tile from '../figures/Tile.astro';
 import { pieces } from '../../data/pieces';
+
+// The outline is the real one: 3D-printed tiles that lock with a T-shaped tab in
+// a T-shaped slot.
+const OUTLINE =
+  'M9 0H111a9 9 0 0 1 9 9V52H127V42a3 3 0 0 1 3-3h5a3 3 0 0 1 3 3V78a3 3 0 0 1-3 3h-5a3 3 0 0 1-3-3V68H120V111a9 9 0 0 1-9 9H9a9 9 0 0 1-9-9V69H6V79a3 3 0 0 0 3 3h7a3 3 0 0 0 3-3V41a3 3 0 0 0-3-3H9a3 3 0 0 0-3 3V51H0V9a9 9 0 0 1 9-9Z';
 ---
 
 <figure class="nine plate" data-ink="brick" data-nine>
-  <ul class="wrap">
-    {
-      pieces.map((piece) => (
-        <li>
-          <button
-            type="button"
-            aria-pressed="false"
-            aria-labelledby={`piece-${piece.id}`}
-            aria-describedby={`piece-${piece.id}-says`}
-            data-piece={piece.id}
-          >
-            <Tile piece={piece} />
-          </button>
-          <div class="words">
-            <h3 id={`piece-${piece.id}`}>{piece.name}</h3>
-            <p id={`piece-${piece.id}-says`}>“{piece.says}”</p>
+  <div class="wrap">
+    <ul class="block">
+      {
+        pieces.map(({ id, name, icon }, i) => (
+          <li>
+            <button type="button" aria-pressed={String(!i)} aria-describedby={`${id}-says`} data-piece={id}>
+              <svg viewBox="0 0 120 120" aria-hidden="true">
+                <path class="outline" d={OUTLINE} />
+                <g class="icon" set:html={icon} />
+              </svg>
+              <span>{name}</span>
+            </button>
+          </li>
+        ))
+      }
+    </ul>
+    <div class="words">
+      {
+        pieces.map(({ id, name, says }, i) => (
+          <div data-words={id} data-shown={!i || undefined}>
+            <h3>{name}</h3>
+            <p id={`${id}-says`}>“{says}”</p>
           </div>
-        </li>
-      ))
-    }
-  </ul>
-  <div class="live needs-js">
-    <canvas aria-hidden="true"></canvas>
-    <div class="wrap below">
+        ))
+      }
+    </div>
+    <canvas class="needs-js" aria-hidden="true"></canvas>
+    <div class="below needs-js">
       <Changes
         longest="Für Elise on a square wave, with a low-pass filter and a high-pass filter."
         aria-live="polite"
@@ -40,7 +49,7 @@ import { pieces } from '../../data/pieces';
       >
         Press a piece to hear it.
       </Changes>
-      <button class="btn" type="button" aria-pressed="false" data-play>Play it</button>
+      <button class="btn main" type="button" aria-pressed="false" data-play>Play it</button>
     </div>
   </div>
 </figure>
@@ -52,114 +61,250 @@ import { pieces } from '../../data/pieces';
 
 <style>
   .nine {
-    --tile: 5.75rem;
+    container-type: inline-size;
   }
 
-  ul {
+  .wrap {
+    --room: calc(100cqi - var(--sides));
+    --tile: calc(var(--room) * 0.15);
+    --tab: calc(var(--tile) * 0.15); /* by which the last tile of a row stands out */
+
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 3rem 2rem;
+    grid-template: 'block words' 1fr 'block line' auto 'block below' 1fr / auto minmax(0, 1fr);
   }
 
-  li {
+  .block {
+    grid-area: block;
     display: grid;
-    grid-template-columns: auto minmax(0, 1fr);
-    column-gap: 1.25rem;
-    align-items: start;
+    grid-template-columns: repeat(3, var(--tile));
+    grid-auto-rows: var(--tile);
   }
 
-  button[data-piece] {
-    border-radius: 0.75rem;
+  /* Dark when it is out and light when it is in. */
+  li button {
+    --body: color-mix(in srgb, var(--ground) 74%, #000);
+    --line: var(--text);
+
+    position: relative;
+    width: 100%;
+    height: 100%;
+    border-radius: 7%;
+  }
+
+  li button[aria-pressed='true'] {
+    --body: var(--text);
+    --line: var(--ground);
   }
 
   @media (hover: hover) {
-    li:hover button[data-piece] :global(svg) {
-      transform: translateY(-4%);
+    li button:hover {
+      --body: color-mix(in srgb, var(--ground) 60%, #000);
+    }
+
+    li button[aria-pressed='true']:hover {
+      --body: color-mix(in srgb, var(--text) 90%, var(--ground));
     }
   }
 
+  li button:focus-visible {
+    z-index: 1;
+  }
+
+  svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+
+  /* The joint between two pieces is a line of the ground. */
+  .outline {
+    fill: var(--body);
+    stroke: var(--ground);
+    stroke-width: 2;
+    transition: fill 0.35s var(--ease);
+  }
+
+  .icon {
+    transform: translate(9.5px, -1px) scale(0.86);
+    fill: none;
+    stroke: var(--line);
+    stroke-width: 4.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    transition: stroke 0.35s var(--ease);
+  }
+
+  /* A part that stands in front of the others. */
+  .icon :global(.front) {
+    fill: var(--body);
+    transition: fill 0.35s var(--ease);
+  }
+
+  li span {
+    position: absolute;
+    inset: auto 0 9.5%;
+    font-size: max(0.8125rem, calc(var(--tile) * 0.088));
+    line-height: 1.1;
+    text-align: center;
+    color: var(--line);
+    transition: color 0.35s var(--ease);
+  }
+
+  /* In the right half, like every text on a wide window. The block takes up 45%. */
+  .words,
+  .below {
+    padding-left: calc(var(--room) * 0.05 + 1rem);
+  }
+
   .words {
-    max-width: 17.5rem;
-    padding-top: 0.15rem;
-    text-wrap: balance;
+    grid-area: words;
+    display: grid;
+    align-content: start;
+  }
+
+  .words > div {
+    grid-area: 1 / 1;
+    visibility: hidden;
+  }
+
+  .words > [data-shown] {
+    visibility: visible;
   }
 
   h3 {
-    font-size: 1.375rem;
-    line-height: 1.2;
-    letter-spacing: -0.01em;
+    font-size: var(--t-lead);
+    line-height: 1.3;
+    color: var(--soft);
   }
 
   .words p {
     margin-top: 0.4rem;
-    font-size: 1rem;
-    line-height: 1.5;
-    color: var(--soft);
+    font-size: clamp(1.375rem, 2.5cqi, 2.25rem);
+    line-height: 1.25;
+    letter-spacing: -0.015em;
+    text-wrap: balance;
   }
 
-  .live {
-    margin-top: clamp(1.5rem, 3vw, 2.5rem);
-  }
-
+  /* From the tab in the middle, where the next piece would go, to the edge of the window. */
   canvas {
-    display: block;
-    width: 100%;
-    height: clamp(6.5rem, 10vw, 9rem);
+    grid-area: line;
+    width: calc(100% - var(--tab) + var(--margin));
+    max-width: none;
+    height: clamp(5.5rem, 11cqi, 10rem);
+    margin-left: var(--tab);
   }
 
-  /* While it plays, the line and the way to stop it stay in sight. */
-  @media (min-height: 40rem) {
-    .nine[data-on] .live {
-      position: sticky;
-      bottom: 0;
-      padding-bottom: 1.25rem;
-      margin-bottom: -1.25rem;
-      background: var(--ground);
-    }
-
-    .nine[data-on] .live::before {
-      content: '';
-      position: absolute;
-      inset: -3rem 0 100%;
-      background: linear-gradient(transparent, var(--ground));
-      pointer-events: none;
-    }
+  .below {
+    grid-area: below;
+    align-self: end;
   }
 
-  @media (max-width: 67.5rem) {
-    li {
-      grid-template-columns: minmax(0, 1fr);
-      align-content: start;
-      justify-items: start;
-      row-gap: 1rem;
+  @media (max-width: 53.75rem) {
+    .wrap {
+      --tile: min(9rem, calc(var(--room) * 0.3175));
+      grid-template: 'block line' auto 'words words' auto 'below below' auto / auto minmax(0, 1fr);
+      align-items: center;
+    }
+
+    .words,
+    .below {
+      padding-left: 0;
+    }
+
+    .words {
+      margin-top: 1.75rem;
     }
   }
 
-  @media (max-width: 45rem) {
-    .nine {
-      --tile: 4.75rem;
+  @media (max-width: 36rem) {
+    .wrap {
+      grid-template: 'block' auto 'words' auto 'line' auto 'below' auto / minmax(0, 1fr);
     }
 
-    ul {
-      grid-template-columns: minmax(0, 1fr);
-      gap: 2rem;
+    canvas {
+      width: 100cqi;
+      margin-left: calc(-1 * var(--margin));
     }
 
-    li {
-      grid-template-columns: auto minmax(0, 1fr);
+    .below {
+      margin-top: 0.75rem;
+    }
+  }
+
+  @media (max-width: 22rem) {
+    li span {
+      font-size: 0.75rem;
     }
   }
 
   @media (max-width: 16rem) {
-    li {
-      grid-template-columns: minmax(0, 1fr);
+    .wrap {
+      --tile: calc(var(--room) * 0.465);
+    }
+
+    .block {
+      grid-template-columns: repeat(2, var(--tile));
+    }
+
+    .icon {
+      transform: translate(19px, -4px) scale(0.68);
+    }
+  }
+
+  @media (forced-colors: active) {
+    .nine {
+      forced-color-adjust: none;
+    }
+  }
+
+  /* Where nothing can be pressed, all pieces are alike and all the words are there at once. */
+  @media (scripting: none), print {
+    li button[aria-pressed='true'] {
+      --body: color-mix(in srgb, var(--ground) 74%, #000);
+      --line: var(--text);
+    }
+
+    .words {
+      grid-row: 1 / -1;
+      grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
+      align-content: space-between;
+      gap: 1.25rem 2rem;
+    }
+
+    .words > div {
+      grid-area: auto;
+      visibility: visible;
+    }
+
+    .words p {
+      margin-top: 0.2rem;
+      font-size: 1rem;
+      line-height: 1.45;
+      letter-spacing: 0;
+    }
+  }
+
+  @media (scripting: none) and (max-width: 53.75rem) {
+    .words {
+      grid-row: auto;
     }
   }
 
   @media print {
-    li {
-      break-inside: avoid;
-      padding-top: 2px; /* the outline of a piece, which stands out by half its width */
+    .wrap {
+      --tile: 1in;
+      display: block;
+    }
+
+    canvas,
+    .below {
+      display: none;
+    }
+
+    .words {
+      margin-top: 1rem;
+      padding: 0;
     }
   }
 </style>

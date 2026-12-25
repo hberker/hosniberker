@@ -463,8 +463,10 @@ Further down:
 - **Equation**: the whole method on one line, and what each letter stands for.
 - **Layers**: where each method changes the model, with an area for the number of parameters.
 - **Results**: the five situations with their 95% intervals, as a table with marks on it.
-- **Nine**: all of C-Note's pieces, in the app's own words. Press one and it plays, and the line is an
-  oscilloscope for it. The icons are redrawn from the printed cards.
+- **Nine**: all of C-Note's pieces in one block, locked together by their real outline, with the icons
+  redrawn from the printed cards. A press puts a piece in, and the line that leaves the block at its middle
+  tab is an oscilloscope for what then plays. Beside it stands what the app says about the piece that was
+  pressed or that the pointer is on. On paper and without scripts, all nine texts are there.
 - **Video**: a still of the app, on a phone. The video is on Zach Behrman's YouTube channel and plays
   over the page when asked for. Until then the page asks nothing of YouTube.
 - **Modes**: the six ways to practice, drawn on one string, all to the same scale.
