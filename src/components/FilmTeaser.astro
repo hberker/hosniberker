@@ -112,10 +112,11 @@ const standIn = await blurred('src/photos/mount-rainier-2025/01-rocky-ridge.jpg'
   }
 
   /* Colour negative stock, made from the picture under it: turn it inside out,
-     then lay the orange of the film base over that. */
+     then lay the orange of the film base over that. Both reach past the frame, or
+     the picture would show in a line of half pixels along its edges. */
   .negative {
     position: absolute;
-    inset: 0;
+    inset: -1px;
     clip-path: inset(0 0 0 calc(var(--done) * 100%));
     background: #fff;
     mix-blend-mode: difference;
@@ -123,15 +124,16 @@ const standIn = await blurred('src/photos/mount-rainier-2025/01-rocky-ridge.jpg'
 
   .base {
     position: absolute;
-    inset: 0;
+    inset: -1px;
     clip-path: inset(0 0 0 calc(var(--done) * 100%));
     background: #e8935a;
     mix-blend-mode: multiply;
   }
 
+  /* Out of sight before it starts and after it is through */
   .line {
     position: absolute;
-    inset: 0 auto 0 calc(var(--done) * 100%);
+    inset: 0 auto 0 calc(var(--done) * (100% + 2.25px) - 2.25px);
     width: 2.25px;
     background: var(--text);
   }
