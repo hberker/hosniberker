@@ -17,9 +17,10 @@ const report = withBase('/reports/attention-gated-steering.pdf');
 
   <Section title="The idea">
     <p>
-      Activation steering finds a direction inside a language model that stands for lying, and pushes
-      the model along it while it writes. Most methods push every token equally hard. A push that is
-      strong enough to change the answer then often leaves the rest of the reply unclear.
+      A language model writes one token at a time, a word or a piece of one. Activation steering finds a
+      direction inside the model that stands for lying, and pushes the model along it while it writes.
+      Most methods push every token equally hard. A push that is strong enough to change the answer
+      then often leaves the rest of the reply unclear.
     </p>
     <p>
       But only a few tokens in a reply are true or false. In “The capital of Australia is Canberra”,
@@ -66,7 +67,8 @@ const report = withBase('/reports/attention-gated-steering.pdf');
   <Section title="Results">
     <p>
       In four of the five situations, the truth is somewhere in the conversation. There, 69.0% of the
-      steered replies were honest on average. With LoRA it was 48.7%.
+      steered replies were honest on average. With LoRA it was 48.7%, or 60.8% when LoRA changes only
+      one layer. I made this split after I had seen the results.
     </p>
   </Section>
 
@@ -91,6 +93,13 @@ const report = withBase('/reports/attention-gated-steering.pdf');
       that it is an AI. Asked whether it is a person, it says yes. Only 0.4% of these replies were
       honest, the same as without steering. LoRA reached 58.7%. Putting the gate in all 48 layers did
       not help.
+    </p>
+    <h3>Five situations, five winners</h3>
+    <p>
+      The gate has the best average, but it comes first only on the leaked bid. LoRA in one layer is
+      ahead on covering for a colleague, 91.1% against 90.0%. ICV is ahead on insider trading, 49.3%
+      against 42.0%. RePS reached 99.0% on Werewolf, largely by repeating one honest sentence, and 4.2%
+      on the colleague.
     </p>
     <h3>The lead is smaller than I aimed for</h3>
     <p>

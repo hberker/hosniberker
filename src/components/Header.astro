@@ -27,11 +27,11 @@ const home = withBase('/');
         <li>
           <a href={`${home}#work`} aria-current={current === 'work' ? 'true' : undefined}>Work</a>
         </li>
-        <li class="roomy"><a href={`${home}#experience`}>Experience</a></li>
+        <li><a href={`${home}#experience`}>Experience</a></li>
         <li>
           <a href={withBase('/film/')} aria-current={current === 'film' ? 'page' : undefined}>Film</a>
         </li>
-        <li><a href={`mailto:${site.email}`}>Email</a></li>
+        <li class="roomy"><a href={`mailto:${site.email}`}>Email</a></li>
       </ul>
     </nav>
   </div>
@@ -177,6 +177,10 @@ const home = withBase('/');
     font-weight: 500;
   }
 
+  .over-sky:not(.is-solid) nav a:focus-visible {
+    outline-color: var(--on-sky);
+  }
+
   .over-sky:not(.is-solid) nav a:hover {
     color: #000;
     text-decoration: underline;
@@ -195,6 +199,7 @@ const home = withBase('/');
   }
 
   @media (max-width: 30rem) {
+    /* On a phone the address is at the foot of the first screen and of every page. */
     .roomy {
       display: none;
     }
@@ -211,6 +216,21 @@ const home = withBase('/');
     nav ul {
       gap: 0.5rem;
       margin-right: -0.15rem;
+    }
+  }
+
+  /* The smallest phones, still on one row */
+  @media (max-width: 22rem) {
+    .inner {
+      column-gap: 0.4rem;
+    }
+
+    .brand {
+      font-size: 1.0625rem;
+    }
+
+    nav ul {
+      gap: max(0px, (100vw - 19.25rem) / 3);
     }
   }
 
