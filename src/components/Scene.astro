@@ -123,6 +123,13 @@ const id = `${slug}-name`;
     width: fit-content;
   }
 
+  /* So that the longest name breaks at the same word in any typeface. */
+  @media (min-width: 53.76rem) {
+    .name {
+      max-width: 9.5em;
+    }
+  }
+
   .name a {
     transition: color 0.2s var(--ease);
   }

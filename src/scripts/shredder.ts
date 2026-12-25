@@ -85,11 +85,12 @@ export function shredder(figure: HTMLElement) {
   /* ------------------------------------------------------------------ state */
   let columns = [...Array(N).keys()]; // which column of the photo is in each place
   let rows = [...Array(N).keys()];
-  let pass = 0;
+  let pass = 0; // how many there have been since the photo was whole
+  let asked = 0; // and how many clicks
   let across = false; // the second half of a pass, when the rows are cut
   let t = still ? PARTED : 0;
   let goal = PARTED;
-  let queued = 0;
+  let pace = 1;
   let clock = 0;
   const stir = new Float32Array(N); // strips that the pointer has just run through
 
@@ -176,22 +177,26 @@ export function shredder(figure: HTMLElement) {
       return;
     }
     across = false;
-    pass = (pass % PASSES) + 1;
-    says.textContent = lines[pass - 1];
-    goal = queued ? 1 : 0;
-    queued = Math.max(0, queued - 1);
+    says.textContent = lines[pass++];
+    goal = asked > pass ? 1 : 0;
   };
 
+  /** A click while it is cutting counts as well, up to the whole photo. */
   const shred = () => {
-    if (still) {
-      columns = dealt(columns);
-      rows = dealt(rows);
-      t = goal = 0;
-      pass = (pass % PASSES) + 1;
-      says.textContent = lines[pass - 1];
-      draw();
-    } else if (goal === 1) queued = 1;
-    else goal = 1;
+    if (asked === PASSES) {
+      if (pass < PASSES) return;
+      asked = pass = 0;
+    }
+    const left = PASSES - ++asked;
+    button.style.minWidth = `${button.offsetWidth}px`;
+    button.textContent = left ? `${left} more` : 'Shred it';
+    button.toggleAttribute('aria-label', !!left);
+    if (left) button.setAttribute('aria-label', `Shred it, ${left} more`);
+    goal = 1;
+    if (!still) return;
+    settle();
+    settle();
+    draw();
   };
 
   /** Where the pointer is on the photo, from 0 to 1 each way, if it is on it. */
@@ -230,8 +235,10 @@ export function shredder(figure: HTMLElement) {
     onFrame(figure, (_, dt) => {
       if (!seen && goal !== 1) return;
       clock += dt;
+      // Faster while clicks are waiting, and slow again for the last one
+      pace += (1 + 0.9 * Math.max(0, asked - pass - 1) - pace) * (1 - Math.exp(-dt * 5));
       if (t < goal) {
-        t = Math.min(goal, t + dt / CUT);
+        t = Math.min(goal, t + (dt * pace) / CUT);
         if (t >= 1) settle();
       }
       let busy = t > 0;

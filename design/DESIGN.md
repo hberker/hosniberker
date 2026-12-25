@@ -414,12 +414,13 @@ have links to their code, and years where the years are the story.
 - `Scene.astro` is the poster. The home page shows six, and four of them are also the top of their project's
   page. When a project is opened its poster holds still, and the rest of the page changes around it.
 - The two tools are `small` on the home page: a shorter text, and only the part of the figure that moves.
-  On their own pages they have all of it.
+  Side by side, both parts are as high, and so are the lines under them. On their own pages they have all of it.
 - Under the poster, a page has the sections it needs, in its own order. The headings are what you would
   say: "Five reasons to lie", "A map of the slow notes", "It learns my words".
 - A heading stays beside its text on a wide window until the text ends.
 - A large name starts at the same line as the small text around it. `ProjectName.astro` takes off the room
-  that its first letter has on the left.
+  that its first letter has on the left. The longest breaks at the same word at any width with two columns,
+  so that nothing moves when the typeface arrives late.
 - On a phone the bar has Work, Experience and Film. The address is at the foot of the first screen and,
   as large as it gets, at the foot of every page.
 - The page ends on the ink of the next project. The last one leads back to the first.
@@ -437,13 +438,18 @@ At the top of the projects, and on the home page:
 - **Neck**: find a note by clicking a string. A Karplus-Strong pluck plays, and Fretboard Trainer's own
   detector listens to it, so the note on screen was heard, not looked up.
 - **Tracer**: a ray tracer in a fragment shader. `trace()` follows the C++ function of 2020 step by step, with
-  a stack in place of its recursion. Compared with the original over 907,200 pixels of paint, mirror and
-  glass, no pixel was off by more than 1 in 255. The poster then prints the light in four flat steps. The sun is the light: drag it, or click where it should go. A click on a ball changes what it
-  is made of. It draws only when something has moved, with one ray to a pixel, or four on a coarse screen,
-  and with nine once it is still.
+  a stack in place of its recursion. That one follows the lesson "Introduction to Ray Tracing" from
+  Scratchapixel, and the card says so. Compared with the original over 907,200 pixels of paint, mirror and
+  glass, no pixel was off by more than 1 in 255. The poster then prints light and sky in flat steps. A
+  mirror also sees the sky above the picture, which is paler, or it would be dark blue on dark blue. The sun
+  is the light: drag it, or click where it should go. In front of a ball it would be cut off at the horizon
+  behind it, so it goes around the back, and the ball wanes to an eclipse. A click on a ball changes what it
+  is made of. It draws only when something has moved, with one ray to a pixel, or four on a coarse screen, and
+  with nine once it is still.
 - **Shredder**: a photograph from the roll as a mesh of 32 by 32 pieces, and the shuffle that the C++ program
   does with rows and columns of pixels: every other strip goes to a second pile. One pass makes four small
-  copies, and the fifth puts the photograph together again.
+  copies, and the fifth puts the photograph together again. The button counts down to it. Every click
+  counts, and while some are waiting it cuts faster.
 - **Dictation**: the words that WisprFree would cut sink into the line of the voice, and the sentence
   that is left types itself.
 

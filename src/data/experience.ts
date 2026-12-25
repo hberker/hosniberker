@@ -60,7 +60,7 @@ export const experience: Role[] = [
     role: 'BSE, Computer Science',
     paragraphs: [
       'Magna cum laude, with courses in advanced operating systems, computer vision, networks and quantum computing.',
-      'For classes I ran Grover’s algorithm on IBM’s quantum computers to solve satisfiability problems, built a search engine for six million Wikipedia pages and wrote a thread library, a virtual memory pager and a network file system in C++.',
+      'For classes I ran Grover’s algorithm on IBM’s quantum computers, built a search engine for six million Wikipedia pages and wrote a thread library, a virtual memory pager and a network file system in C++.',
     ],
   },
 ];

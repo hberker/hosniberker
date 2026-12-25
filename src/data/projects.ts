@@ -72,7 +72,7 @@ export const cards = [
     name: 'Ray Tracer',
     ink: 'sky',
     summary:
-      'My first one, in 2019, wrote a red ball to a file. The second had a window and a camera that you could move. This poster is drawn by its code, moved from C++ to WebGL.',
+      'My first one, in 2019, wrote a red ball to a file. The second follows a lesson from Scratchapixel. Its code draws this poster, moved from C++ to WebGL.',
     links: [
       { label: 'Code', href: 'https://github.com/hberker/SDL_raytracer' },
       { label: 'First version', href: 'https://github.com/hberker/RayTracer' },
@@ -83,7 +83,7 @@ export const cards = [
     name: 'Pasta Shredder',
     ink: 'dough',
     summary:
-      'I saw someone shrink a printed photo with a pasta shredder, by sorting the strips into piles. This C++ program does that to a PNG, with strips one pixel wide.',
+      'I saw someone shrink a printed photo with a pasta shredder. This C++ program does that to a PNG. It cuts strips one pixel wide and sorts them into two piles.',
     links: [{ label: 'Code', href: 'https://github.com/hberker/lossy-image-compression' }],
   },
 ] as const satisfies (Omit<Project, 'ink'> & { ink: 'sky' | 'dough' })[];

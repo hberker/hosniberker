@@ -42,18 +42,18 @@ const longest = [
     ></button>
   </div>
 
-  {
-    !small && (
-      <div class="wrap below">
-        <Changes longest={longest} aria-live="polite" data-heard>
-          Click a string to play it.
-        </Changes>
+  <div class="wrap below">
+    <Changes longest={small ? [] : longest} aria-live="polite" data-heard>
+      Click a string to {small ? 'hear' : 'play'} it.
+    </Changes>
+    {
+      !small && (
         <button class="btn" type="button" data-hint>
           Show me
         </button>
-      </div>
-    )
-  }
+      )
+    }
+  </div>
 </div>
 
 <script>
@@ -124,8 +124,20 @@ const longest = [
   }
 
   .small .board {
-    height: clamp(10.5rem, 25cqi, 12rem);
+    height: 10.5rem;
     margin-top: 0;
+  }
+
+  /* As high as what WisprFree has beside it, and so is the line under it. */
+  @media (min-width: 53.76rem) {
+    .small .board {
+      height: clamp(8rem, 18cqi, 9rem);
+    }
+
+    .small .below {
+      min-height: 2.8rem;
+      margin-top: 0.75rem;
+    }
   }
 
   canvas {

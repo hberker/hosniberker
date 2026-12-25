@@ -165,6 +165,11 @@ const made = (slug: string) => projects.find((p) => p.slug === slug)!;
   }
 
   @media (max-width: 53.75rem) {
+    /* Where the last lines of what is above it are out of sight */
+    section {
+      scroll-margin-top: -1rem;
+    }
+
     .job {
       margin-top: 1.25rem;
     }
@@ -179,6 +184,10 @@ const made = (slug: string) => projects.find((p) => p.slug === slug)!;
   @media print {
     .role {
       break-after: avoid;
+    }
+
+    .school {
+      break-inside: avoid;
     }
   }
 </style>

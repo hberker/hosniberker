@@ -51,7 +51,7 @@ export function neck(root: HTMLElement) {
     nut = notch ? notch + 44 : Math.max(52, edge);
     open = notch ? notch + 18 : nut / 2;
     scale = (W - nut) / (1 - 2 ** (-frets / 12));
-    const [top, bottom] = drill ? [26, 46] : [16, 16];
+    const [top, bottom] = drill ? [26, 46] : [10, 10];
     const gap = (H - top - bottom) / 5;
     ys = STRINGS.map((_, i) => top + gap * i);
     move(at.string, Math.min(at.fret, frets));
@@ -208,10 +208,8 @@ export function neck(root: HTMLElement) {
     finger.toggleAttribute('data-down', true);
     clearTimeout(lift);
     lift = window.setTimeout(() => finger.toggleAttribute('data-down', false), 1500);
-    if (!drill) return;
-
     const said = `Heard <b>${noteMarkup(note)}</b> at ${hz} Hz. `;
-    if (next) {
+    if (next || !drill) {
       heard.innerHTML = said;
       return;
     }
@@ -308,7 +306,7 @@ export function neck(root: HTMLElement) {
     describe();
   });
 
-  if (drill && matchMedia('(hover: none)').matches) heard.textContent = 'Tap a string to play it.';
+  if (matchMedia('(hover: none)').matches) heard.textContent = heard.textContent!.trim().replace('Click', 'Tap');
   fitCanvas(ctx, resize);
   document.fonts.ready.then(draw);
 
