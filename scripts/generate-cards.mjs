@@ -5,18 +5,10 @@
  * poster:
  *
  *   npm run build && npm run cards
- *
- * Uses the Chrome on this machine, or the binary in CHROMIUM_PATH.
  */
-import { createServer } from 'node:http';
 import { readFile, writeFile } from 'node:fs/promises';
-import { extname, join, resolve, sep } from 'node:path';
-import { fileURLToPath } from 'node:url';
-import { chromium } from 'playwright-core';
-
-const ROOT = fileURLToPath(new URL('..', import.meta.url));
-const DIST = resolve(ROOT, 'dist') + sep;
-const BASE = '/hosniberker/';
+import { join } from 'node:path';
+import { ROOT, open } from './site.mjs';
 
 /** Leaves the poster at the top of a project's page, and fits it to the card. */
 const POSTER = `
@@ -85,41 +77,10 @@ const cards = [
   },
 ];
 
-const TYPES = {
-  '.html': 'text/html',
-  '.css': 'text/css',
-  '.js': 'text/javascript',
-  '.svg': 'image/svg+xml',
-  '.webp': 'image/webp',
-  '.avif': 'image/avif',
-  '.jpg': 'image/jpeg',
-  '.png': 'image/png',
-  '.woff2': 'font/woff2',
-};
-const server = createServer(async (req, res) => {
-  const { pathname } = new URL(req.url, 'http://localhost');
-  const file = resolve(DIST, decodeURIComponent(pathname).replace(BASE, './'));
-  try {
-    if (!(file + sep).startsWith(DIST)) throw new Error('outside dist');
-    const path = extname(file) ? file : join(file, 'index.html');
-    res.writeHead(200, { 'Content-Type': TYPES[extname(path)] ?? 'application/octet-stream' });
-    res.end(await readFile(path));
-  } catch {
-    res.writeHead(404).end();
-  }
-});
-await new Promise((done) => server.listen(0, '127.0.0.1', done));
-const origin = `http://127.0.0.1:${server.address().port}`;
-
-const browser = await chromium.launch(
-  process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : { channel: 'chrome' }
-);
+const { page, visit, close } = await open({ viewport: { width: 1200, height: 630 } });
 try {
-  const page = await browser.newPage({ viewport: { width: 1200, height: 630 } });
-  // nothing leaves this machine while the pictures are taken
-  await page.route((url) => url.origin !== origin, (route) => route.abort());
   for (const { name, path, css, run } of cards) {
-    await page.goto(origin + BASE + path, { waitUntil: 'load' });
+    await visit(path);
     await page.addStyleTag({ content: css });
     await page.evaluate(() => document.fonts.ready);
     await page.waitForTimeout(3500);
@@ -153,6 +114,5 @@ try {
   await writeFile(join(ROOT, 'public/favicon.ico'), Buffer.concat([header, png]));
   console.log('public/favicon.ico');
 } finally {
-  await browser.close();
-  server.close();
+  await close();
 }

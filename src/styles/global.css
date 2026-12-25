@@ -151,6 +151,19 @@
   --accent: #b4cde4;
 }
 
+/* The sky in the first picture that the ray tracer made. */
+[data-ink='sky'] {
+  --ground: #283c5c;
+  --accent: #f3c877;
+}
+
+[data-ink='dough'] {
+  color-scheme: light;
+  --ground: #e9d6a3;
+  --text: #2b1b0f;
+  --accent: #822810;
+}
+
 /* The paper itself, with nothing on it yet. */
 [data-ink='paper'] {
   color-scheme: light;
@@ -451,6 +464,13 @@ button {
 
 .skip-link:focus {
   transform: none;
+}
+
+/* Inside its own shape, so that it shows on the sky and on the dark ground. */
+.skip-link:focus-visible {
+  outline-color: var(--ground);
+  outline-offset: -5px;
+  border-radius: 99rem;
 }
 
 /* ----------------------------------------------------------------- focus */

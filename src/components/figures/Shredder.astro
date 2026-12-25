@@ -1,0 +1,95 @@
+---
+/** One of the film photos, cut into strips that are sorted into smaller copies of it. */
+import { Image } from 'astro:assets';
+import lodge from '../../photos/mount-rainier-2025/05-lodge-in-the-meadow.jpg';
+import still from '../../images/shredder.webp';
+
+const lines = [
+  'Four copies, a quarter each.',
+  'Sixteen copies.',
+  'Sixty-four.',
+  '256 copies, four pieces each.',
+  'And it’s whole again.',
+];
+---
+
+<div class="wrap">
+  <div
+    class="shredder"
+    role="img"
+    aria-label="A film photo of a timber lodge in a meadow, cut into strips that bend like pasta"
+    data-shredder
+    data-lines={JSON.stringify(lines)}
+  >
+    <Image
+      class="photo"
+      src={lodge}
+      alt=""
+      widths={[640, 960, 1280]}
+      sizes="(max-width: 53.75rem) 90vw, 42vw"
+      format="webp"
+      quality={86}
+      loading="lazy"
+    />
+    <Image
+      class="still"
+      src={still}
+      alt=""
+      widths={[640, 960, 1280]}
+      sizes="(max-width: 53.75rem) 100vw, 48vw"
+      format="webp"
+      quality={86}
+      loading="lazy"
+    />
+    <canvas aria-hidden="true"></canvas>
+  </div>
+</div>
+
+<script>
+  import { shredder } from '../../scripts/shredder';
+  document.querySelectorAll<HTMLElement>('[data-shredder]').forEach(shredder);
+</script>
+
+<style>
+  .shredder {
+    --above: calc(5cqi + 1.75rem); /* the room that strips need when they are up */
+    position: relative;
+    margin: var(--above) 0;
+  }
+
+  /* It makes the room, and the script cuts it up. */
+  .photo {
+    width: 100%;
+    height: auto;
+    visibility: hidden;
+  }
+
+  canvas,
+  .still {
+    position: absolute;
+    max-width: none;
+  }
+
+  /* As much beyond the photo as in generate-stills.mjs */
+  .still {
+    inset: -14% -6%;
+    width: 112%;
+    height: 128%;
+  }
+
+  canvas {
+    display: none;
+    inset: calc(-1 * var(--above)) calc(-1 * var(--out-right, var(--gutter))) calc(-1 * var(--above))
+      calc(-1 * var(--out-left, var(--gutter)));
+    width: calc(100% + var(--out-left, var(--gutter)) + var(--out-right, var(--gutter)));
+    height: calc(100% + 2 * var(--above));
+  }
+
+  .shredder[data-live] canvas {
+    display: block;
+  }
+
+  .shredder[data-live] .still {
+    display: none;
+  }
+</style>

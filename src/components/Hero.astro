@@ -123,10 +123,9 @@ const widths = [1000, 1500, 2000];
     /* The ink of the name is as wide as the page, unless the window is very low. */
     --size: min(0.1913 * (100cqw - 2 * var(--margin)), 43cqh);
 
-    /* The forest sinks into the ink of the first project: it starts at --dusk, is
-       half gone at --dark and wholly at --night. A wide window cuts the photo off
+    /* The foot of the photo darkens into the night ground: it starts at --dusk, is
+       half dark at --dark and gone at --night. A wide window cuts the photo off
        before that, so there it goes by the bottom of the window. */
-    --deep: color-mix(in srgb, var(--ground) 70%, #000);
     --dusk: min(var(--y) + var(--h) * 0.6, 100cqh - 14rem);
     --dark: min(var(--y) + var(--h) * 0.8, 100cqh - 5rem);
     --night: min(var(--y) + var(--h) * 0.985, 100cqh);
@@ -253,7 +252,7 @@ const widths = [1000, 1500, 2000];
     inset: 0 0 -1px;
     background: linear-gradient(
       transparent var(--dusk),
-      color-mix(in srgb, var(--deep) 62%, transparent) var(--dark),
+      color-mix(in srgb, var(--ground) 55%, transparent) var(--dark),
       var(--ground) var(--night)
     );
   }
@@ -268,23 +267,14 @@ const widths = [1000, 1500, 2000];
       radial-gradient(
         36rem min(19rem, (100cqh - var(--y) - var(--h) * 0.5) * 0.8) at
           calc(var(--margin) + 11rem) 100%,
-        color-mix(in srgb, var(--deep) 78%, transparent) 35%,
+        color-mix(in srgb, var(--ground) 72%, transparent) 35%,
         transparent 125%
       ),
       radial-gradient(
         22rem 12rem at calc(100% - var(--margin) - 8rem) 100%,
-        color-mix(in srgb, var(--deep) 66%, transparent) 35%,
+        color-mix(in srgb, var(--ground) 60%, transparent) 35%,
         transparent 125%
       );
-  }
-
-  /* At the very foot, nothing but the ink. */
-  .shade::after {
-    content: '';
-    position: absolute;
-    inset: auto 0 0;
-    height: 8rem;
-    background: linear-gradient(transparent, var(--ground) 92%);
   }
 
   /* ------------------------------------------------------------- the words */

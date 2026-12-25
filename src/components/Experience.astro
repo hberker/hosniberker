@@ -1,8 +1,12 @@
 ---
+import { courses } from '../data/courses';
 import { experience } from '../data/experience';
+import { projects } from '../data/projects';
+import { withBase } from '../lib/url';
 
 const [now, ...before] = experience;
 const school = before.pop()!;
+const made = (slug: string) => projects.find((p) => p.slug === slug)!;
 ---
 
 <section id="experience" class="wrap" aria-labelledby="experience-h">
@@ -25,6 +29,37 @@ const school = before.pop()!;
       ))
     }
   </ol>
+  <div class="split school" id="stanford">
+    <h3>Stanford</h3>
+    <ul class="courses">
+      {
+        courses.map(({ code, name, url, when, text, project }) => (
+          <li class="job">
+            <h4 class="role">
+              <a href={url}>{code} {name}</a>, <span class="when">{when}</span>
+            </h4>
+            <p>
+              {text} My final project was{' '}
+              <a class="link" href={withBase(`/projects/${project}/`)}>
+                {made(project).name}
+              </a>
+              .
+            </p>
+            <ul class="links">
+              {made(project).links.map(({ label, href }) => (
+                <li>
+                  <a class="link" href={href}>
+                    {label}
+                    <span class="sr-only">: {made(project).name}</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
   <div class="split school">
     <h3><a href={school.url}>{school.org}</a></h3>
     <div class="job">
@@ -70,7 +105,16 @@ const school = before.pop()!;
   }
 
   .role {
+    font-weight: 400;
     color: var(--text);
+  }
+
+  .role a {
+    transition: color 0.2s var(--ease);
+  }
+
+  .role a:hover {
+    color: var(--accent);
   }
 
   .when {
@@ -84,17 +128,40 @@ const school = before.pop()!;
     margin-block: clamp(3.5rem, 6vw, 5.5rem);
   }
 
-  li {
+  ol > li {
     max-width: 34rem;
   }
 
-  li .role {
+  ol .role {
     margin-top: 0.35rem;
   }
 
   .did {
     margin-top: 0.5rem;
     color: var(--soft);
+  }
+
+  .school + .school {
+    margin-top: clamp(3.5rem, 6vw, 5.5rem);
+  }
+
+  .courses {
+    display: grid;
+    gap: 2.5rem;
+  }
+
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 1.6rem;
+    font-size: 1.0625rem;
+    color: var(--text);
+  }
+
+  .links .link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
   }
 
   @media (max-width: 53.75rem) {
@@ -106,6 +173,12 @@ const school = before.pop()!;
   @media (max-width: 45rem) {
     ol {
       grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  @media print {
+    .role {
+      break-after: avoid;
     }
   }
 </style>

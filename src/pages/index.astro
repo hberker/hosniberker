@@ -30,8 +30,12 @@ const person = {
       <Scene slug="attention-gated-steering" />
       <Scene slug="cnote" />
       <div class="pair">
-        <Scene slug="guitar-trainer" />
-        <Scene slug="wisprfree" />
+        <Scene slug="ray-tracer" />
+        <Scene slug="pasta-shredder" />
+      </div>
+      <div class="pair">
+        <Scene slug="guitar-trainer" small />
+        <Scene slug="wisprfree" small />
       </div>
       <MoreWork />
     </section>
@@ -47,7 +51,7 @@ const person = {
   }
 
   #work {
-    scroll-margin-top: -1px;
+    scroll-margin-top: -6rem; /* its first poster starts at the top of the window */
   }
 
   /* Two on one row, their words lined up with the edges of the page. The margin is
@@ -68,6 +72,14 @@ const person = {
   .pair :global(.split > *) {
     grid-column: 1;
     margin-top: 0;
+  }
+
+  .pair > :global(article:first-of-type) {
+    --out-left: var(--edge);
+  }
+
+  .pair > :global(article:last-of-type) {
+    --out-right: var(--edge);
   }
 
   .pair > :global(article:first-of-type .wrap) {

@@ -1,6 +1,6 @@
 /**
  * Fretboard Trainer's figure: a neck you can play, one drill, and the app's own
- * pitch detector listening to the synthesised string.
+ * pitch detector listening to the synthesised string. The small one has no drill.
  */
 import { STRINGS, freqToMidi, midiToFreq, noteMarkup } from '../lib/notes';
 import { FRAME, detectPitch, pluck } from '../lib/pitch';
@@ -12,16 +12,11 @@ const INLAYS = [3, 5, 7, 9, 12, 15];
 
 export function neck(root: HTMLElement) {
   const get = <T extends HTMLElement>(name: string) => root.querySelector<T>(`[data-${name}]`)!;
-  const [board, finger, target, ask, heard, hint] = [
-    get('board'),
-    get<HTMLButtonElement>('finger'),
-    get('target'),
-    get('ask'),
-    get('heard'),
-    get<HTMLButtonElement>('hint'),
-  ];
+  const [board, finger, target] = [get('board'), get<HTMLButtonElement>('finger'), get('target')];
+  const [ask, heard, hint] = [get('ask'), get('heard'), get<HTMLButtonElement>('hint')];
+  const drill = !!ask;
   const ctx = board.querySelector('canvas')!.getContext('2d')!;
-  const wrap = root.querySelector('.wrap')!;
+  const wrap = root.closest('[data-scene], main')!.querySelector('.wrap')!;
   const css = getComputedStyle(root);
   const color = (name: string) => css.getPropertyValue(name).trim();
   const [text, wound, faint, dot, metal] = ['--text', '--wound', '--faint', '--dot', '--fret'].map(color);
@@ -56,8 +51,8 @@ export function neck(root: HTMLElement) {
     nut = notch ? notch + 44 : Math.max(52, edge);
     open = notch ? notch + 18 : nut / 2;
     scale = (W - nut) / (1 - 2 ** (-frets / 12));
-    const top = 26;
-    const gap = (H - top - 46) / 5;
+    const [top, bottom] = drill ? [26, 46] : [16, 16];
+    const gap = (H - top - bottom) / 5;
     ys = STRINGS.map((_, i) => top + gap * i);
     move(at.string, Math.min(at.fret, frets));
     draw();
@@ -75,7 +70,7 @@ export function neck(root: HTMLElement) {
       const off = n === 12 ? (bottom - top) / 5 : 0;
       for (const y of off ? [mid - off, mid + off] : [mid]) {
         ctx.beginPath();
-        ctx.arc(x, y, 6, 0, 7);
+        ctx.arc(x, y, drill ? 6 : 5, 0, 7);
         ctx.fill();
       }
     }
@@ -94,11 +89,11 @@ export function neck(root: HTMLElement) {
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillStyle = faint;
-    for (const n of INLAYS) if (n <= frets) ctx.fillText(String(n), place(n), bottom + 33);
+    if (drill) for (const n of INLAYS) if (n <= frets) ctx.fillText(String(n), place(n), bottom + 33);
 
     STRINGS.forEach((s, i) => {
       const y = ys[i];
-      const asked = i === goal.string;
+      const asked = drill && i === goal.string;
       const v = swing[i];
       const live = v.amp * Math.exp(-v.age / 0.42);
       const from = v.from;
@@ -213,6 +208,7 @@ export function neck(root: HTMLElement) {
     finger.toggleAttribute('data-down', true);
     clearTimeout(lift);
     lift = window.setTimeout(() => finger.toggleAttribute('data-down', false), 1500);
+    if (!drill) return;
 
     const said = `Heard <b>${noteMarkup(note)}</b> at ${hz} Hz. `;
     if (next) {
@@ -256,7 +252,7 @@ export function neck(root: HTMLElement) {
     }, 260);
   }
 
-  hint.addEventListener('click', () => {
+  hint?.addEventListener('click', () => {
     if (next) return;
     shown = true;
     target.style.setProperty('--x', place(goal.fret).toFixed(1));
@@ -312,7 +308,7 @@ export function neck(root: HTMLElement) {
     describe();
   });
 
-  if (matchMedia('(hover: none)').matches) heard.textContent = 'Tap a string to play it.';
+  if (drill && matchMedia('(hover: none)').matches) heard.textContent = 'Tap a string to play it.';
   fitCanvas(ctx, resize);
   document.fonts.ready.then(draw);
 

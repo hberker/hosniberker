@@ -373,14 +373,19 @@ same grey text on the same dark ground, whatever the project was. Nothing in it 
 from the research. v6 gives each project a colour, a layout and headings of its own.
 
 The model is the national park poster: a few flat inks, hard edges, one large view. The typeface already
-came from the parks' signs. The home page opens on the photograph, with the name in its sky, and
-ends on the same view as a print, in the inks of the projects, with the email address in the sky.
+came from the parks' signs. The home page opens on the photograph, with the name in its sky and its
+foot in the dark of the page, and ends on the same view as a print, in the inks of the projects, with
+the email address in the sky.
 
 ### Order
 
-Projects stand in the order of how hard it is to walk past them: a model that lies and then admits it, a
-synthesizer made of puzzle pieces, and then, side by side, the two that are tools. That is also the order
-in `src/data/projects.ts`, and of the link at the foot of each project. Years are in the facts at the end.
+Projects stand in the order of how hard it is to walk past them. A model that lies and then admits it and a
+synthesizer made of puzzle pieces have the full width. Two that are pictures follow side by side, a ray
+tracer and a pasta shredder, and then, smaller, the two that are tools.
+
+The four with a page are `projects` in `src/data/projects.ts`, in the same order as the links from the foot
+of one to the next. The two pictures are `cards`: old, small programs that a card says enough about. They
+have links to their code, and years where the years are the story.
 
 ### Inks
 
@@ -390,6 +395,8 @@ in `src/data/projects.ts`, and of the link at the foot of each project. Years ar
 | `moss` | `#3a4a22` | `#f1eee7` | `#dbe07a` | Attention-Gated Steering |
 | `brick` | `#8e3c28`, the printed tiles | `#f1eee7` | `#ffc6a3` | C-Note |
 | `maple` | `#dcb06a`, a fretboard | `#2b1b0f` | `#822810`, and `#35501a` for a note that was found | Fretboard Trainer |
+| `sky` | `#283c5c` | `#f1eee7` | `#f3c877`, its sun | Ray Tracer |
+| `dough` | `#e9d6a3` | `#2b1b0f` | `#822810` | Pasta Shredder |
 | `dusk` | `#2d4f67` | `#f1eee7` | `#b4cde4` | WisprFree |
 | `paper` | `#f1eee7` | `#0b0d09` | `#8e3c28` | C-Note's sketch |
 
@@ -404,11 +411,17 @@ in `src/data/projects.ts`, and of the link at the foot of each project. Years ar
 
 ### Pages
 
-- `Scene.astro` is the poster. The home page shows four, and each is also the top of its project's page.
-  When a project is opened its poster holds still, and the rest of the page changes around it.
+- `Scene.astro` is the poster. The home page shows six, and four of them are also the top of their project's
+  page. When a project is opened its poster holds still, and the rest of the page changes around it.
+- The two tools are `small` on the home page: a shorter text, and only the part of the figure that moves.
+  On their own pages they have all of it.
 - Under the poster, a page has the sections it needs, in its own order. The headings are what you would
   say: "Five reasons to lie", "A map of the slow notes", "It learns my words".
 - A heading stays beside its text on a wide window until the text ends.
+- A large name starts at the same line as the small text around it. `ProjectName.astro` takes off the room
+  that its first letter has on the left.
+- On a phone the bar has Work, Experience and Film. The address is at the foot of the first screen and,
+  as large as it gets, at the foot of every page.
 - The page ends on the ink of the next project. The last one leads back to the first.
 - Small windows get other arrangements, not smaller ones. C-Note's chain hangs down the page, the neck
   and the phone run off the right edge, and the drawings of the practice modes stack.
@@ -423,8 +436,19 @@ At the top of the projects, and on the home page:
   and the sound lose it.
 - **Neck**: find a note by clicking a string. A Karplus-Strong pluck plays, and Fretboard Trainer's own
   detector listens to it, so the note on screen was heard, not looked up.
+- **Tracer**: a ray tracer in a fragment shader. `trace()` follows the C++ function of 2020 step by step, with
+  a stack in place of its recursion. Compared with the original over 907,200 pixels of paint, mirror and
+  glass, no pixel was off by more than 1 in 255. The poster then prints the light in four flat steps. The sun is the light: drag it, or click where it should go. A click on a ball changes what it
+  is made of. It draws only when something has moved, with one ray to a pixel, or four on a coarse screen,
+  and with nine once it is still.
+- **Shredder**: a photograph from the roll as a mesh of 32 by 32 pieces, and the shuffle that the C++ program
+  does with rows and columns of pixels: every other strip goes to a second pile. One pass makes four small
+  copies, and the fifth puts the photograph together again.
 - **Dictation**: the words that WisprFree would cut sink into the line of the voice, and the sentence
   that is left types itself.
+
+Without WebGL, Tracer and Shredder are still pictures and their controls are gone. `scripts/generate-stills.mjs`
+takes those pictures from the figures themselves.
 
 Further down:
 
@@ -449,6 +473,11 @@ Further down:
 What v5 says about all figures holds: the markup carries the words and the result, the script adds the
 motion and draws only what is on screen, sound starts on a press, and using a figure never moves the page.
 The one exception is the row of situations on a narrow window, where the replies are too different in length.
+
+### Stanford
+
+A row of its own between the jobs and Michigan. Each course in `src/data/courses.ts` has what its assignments
+covered and the project made for it, with that project's links, so a new report or poster shows up there too.
 
 ### The print
 
@@ -475,4 +504,5 @@ C-Note's sketch is the team's own, traced the same way with one path for each pe
 The rules in v4 hold, with one change to what v5 added: I did the work, so the text says "I". C-Note was a
 team, so it says "our", and what I did there has a paragraph of its own. Anything a model, an app or a
 report said is quoted, and a cut is marked with an ellipsis. Numbers that speak against a project stand
-beside the ones that speak for it.
+beside the ones that speak for it, and what a source calls a limitation is one here too. A quotation from the
+test set has to be in the data word for word, or the build stops.

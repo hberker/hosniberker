@@ -73,3 +73,27 @@ export function fitCanvas(ctx: CanvasRenderingContext2D, onResize: (w: number, h
   fit();
   new ResizeObserver(fit).observe(canvas);
 }
+
+/** Compiles the two shaders of a figure. Undefined if this browser can't. */
+export function compile(gl: WebGL2RenderingContext, vertex: string, fragment: string) {
+  const program = gl.createProgram()!;
+  for (const [type, source] of [[gl.VERTEX_SHADER, vertex], [gl.FRAGMENT_SHADER, fragment]] as const) {
+    const shader = gl.createShader(type)!;
+    gl.shaderSource(shader, source);
+    gl.compileShader(shader);
+    gl.attachShader(program, shader);
+  }
+  gl.linkProgram(program);
+  if (!gl.getProgramParameter(program, gl.LINK_STATUS)) return;
+  gl.useProgram(program);
+  return program;
+}
+
+/** A colour from the stylesheet, `#rrggbb`, as the three numbers a shader takes. */
+export const rgb = (hex: string) => [1, 3, 5].map((i) => parseInt(hex.trim().slice(i, i + 2), 16) / 255);
+
+/** Without the graphics card a figure is a still picture, and there is nothing to use. */
+export function stay(figure: HTMLElement) {
+  figure.toggleAttribute('data-live', false);
+  figure.closest('[data-scene]')!.querySelectorAll('.needs-js').forEach((el) => el.remove());
+}

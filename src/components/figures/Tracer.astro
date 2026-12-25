@@ -1,0 +1,149 @@
+---
+/**
+ * A poster drawn by the ray tracer: a red ball on a green field under a blue sky, as in
+ * the first picture it made. The sun is the light and can be dragged, and a click
+ * changes what a ball is made of.
+ */
+import { Image } from 'astro:assets';
+import still from '../../images/tracer.webp';
+
+// Where each ball lies: left or right of the middle, how far away, how large.
+const balls = [
+  {
+    at: '2.05 23 3.4',
+    stuff: 'paint',
+    name: 'Big ball',
+    paint: 'The big one is painted red again.',
+    mirror: 'The big one is a mirror now.',
+    glass: 'The big one is glass now.',
+  },
+  {
+    at: '-2.9 19 1.5',
+    stuff: 'mirror',
+    name: 'Middle ball',
+    paint: 'The middle one is painted white now.',
+    mirror: 'The middle one is a mirror again.',
+    glass: 'The middle one is glass now.',
+  },
+  {
+    at: '-0.55 14.5 0.95',
+    stuff: 'glass',
+    name: 'Small ball',
+    paint: 'The small one is painted yellow now.',
+    mirror: 'The small one is a mirror now.',
+    glass: 'The small one is glass again.',
+  },
+];
+---
+
+<div
+  class="tracer"
+  role="group"
+  aria-label="A red ball, a mirror ball and a glass ball on a green field, under a low sun"
+  data-tracer
+>
+  <Image
+    class="still"
+    src={still}
+    alt=""
+    widths={[480, 800, 1200]}
+    sizes="(max-width: 53.75rem) 100vw, 50vw"
+    format="webp"
+    quality={90}
+    loading="lazy"
+  />
+  <canvas aria-hidden="true"></canvas>
+  <button class="thing sun" type="button" aria-label="The sun. Arrow keys move it." data-sun></button>
+  {
+    balls.map(({ at, stuff, name, paint, mirror, glass }) => (
+      <button
+        class="thing"
+        type="button"
+        aria-label={`${name}. Change what it is made of.`}
+        data-ball={at}
+        data-stuff={stuff}
+        data-paint={paint}
+        data-mirror={mirror}
+        data-glass={glass}
+      />
+    ))
+  }
+</div>
+
+<script>
+  import { tracer } from '../../scripts/tracer';
+  document.querySelectorAll<HTMLElement>('[data-tracer]').forEach(tracer);
+</script>
+
+<style>
+  .tracer {
+    --sun: #f3c877;
+    --field: #7f9440;
+    --field-shade: #26331a;
+    --ball-1: #d9684a;
+    --ball-1-shade: #5a1f16;
+    --ball-2: #f1eee7;
+    --ball-2-shade: #5c6157;
+    --ball-3: #e6b04e;
+    --ball-3-shade: #6b4313;
+    --mirror: #ece7db;
+    --mirror-shade: #0c1016;
+    --glass: #f6f3ec;
+    --glass-shade: #06080a;
+
+    position: relative;
+    height: 100%;
+    min-height: 70cqi;
+    overflow: hidden;
+  }
+
+  canvas,
+  .still {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  .still {
+    object-fit: cover;
+    object-position: 50% 100%;
+  }
+
+  canvas,
+  .thing {
+    display: none;
+  }
+
+  .tracer[data-live] :is(canvas, .thing) {
+    display: block;
+  }
+
+  .tracer[data-live] .still {
+    display: none;
+  }
+
+  .thing {
+    position: absolute;
+    left: calc(var(--x) - var(--r));
+    top: calc(var(--y) - var(--r));
+    width: calc(2 * var(--r));
+    height: calc(2 * var(--r));
+    border-radius: 50%;
+    touch-action: manipulation;
+  }
+
+  .sun {
+    cursor: grab;
+    touch-action: none;
+  }
+
+  .sun[data-held] {
+    cursor: grabbing;
+  }
+
+  .thing:focus-visible {
+    outline: 3px solid var(--text);
+    outline-offset: 4px;
+  }
+</style>

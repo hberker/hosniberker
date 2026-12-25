@@ -2,6 +2,13 @@
 import Changes from '../Changes.astro';
 import { STRINGS, noteMarkup } from '../../lib/notes';
 
+interface Props {
+  /** Only the strings, to run a hand over */
+  small?: boolean;
+}
+
+const { small = false } = Astro.props;
+
 // The same first question everywhere: C sharp, fourth fret of the A string.
 const first = { string: 4, fret: 4 };
 const midi = STRINGS[first.string].open + first.fret;
@@ -13,12 +20,16 @@ const longest = [
 ];
 ---
 
-<div class="neck needs-js" data-neck data-string={first.string} data-fret={first.fret}>
-  <div class="wrap ask">
-    <Changes longest="Find G# on the high E string" aria-live="polite" data-ask>
-      Find <span class="what" set:html={noteMarkup(midi)} /> on the {STRINGS[first.string].name} string
-    </Changes>
-  </div>
+<div class:list={['neck', 'needs-js', { small }]} data-neck data-string={first.string} data-fret={first.fret}>
+  {
+    !small && (
+      <div class="wrap ask">
+        <Changes longest="Find G# on the high E string" aria-live="polite" data-ask>
+          Find <span class="what" set:html={noteMarkup(midi)} /> on the {STRINGS[first.string].name} string
+        </Changes>
+      </div>
+    )
+  }
 
   <div class="board" data-board>
     <canvas aria-hidden="true"></canvas>
@@ -31,10 +42,18 @@ const longest = [
     ></button>
   </div>
 
-  <div class="wrap below">
-    <Changes longest={longest} aria-live="polite" data-heard>Click a string to play it.</Changes>
-    <button class="btn" type="button" data-hint>Show me</button>
-  </div>
+  {
+    !small && (
+      <div class="wrap below">
+        <Changes longest={longest} aria-live="polite" data-heard>
+          Click a string to play it.
+        </Changes>
+        <button class="btn" type="button" data-hint>
+          Show me
+        </button>
+      </div>
+    )
+  }
 </div>
 
 <script>
@@ -102,6 +121,11 @@ const longest = [
     touch-action: manipulation;
     -webkit-tap-highlight-color: transparent;
     user-select: none;
+  }
+
+  .small .board {
+    height: clamp(10.5rem, 25cqi, 12rem);
+    margin-top: 0;
   }
 
   canvas {

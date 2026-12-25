@@ -12,9 +12,15 @@ const words = [
   { text: 'Wednesday', gap: 8, typed: 'Wednesday.' },
 ];
 const typed = words.filter((w) => w.typed);
+
+interface Props {
+  small?: boolean;
+}
+
+const { small = false } = Astro.props;
 ---
 
-<div class="dictation" data-dictation data-state="done">
+<div class:list={['dictation', { small }]} data-dictation data-state="done">
   <div class="stage">
     <div class="wrap">
       <p class="raw">
@@ -141,6 +147,19 @@ const typed = words.filter((w) => w.typed);
     font-weight: 500;
     line-height: 1.12;
     letter-spacing: -0.03em;
+  }
+
+  .small .stage {
+    height: clamp(8rem, 18cqi, 9rem);
+  }
+
+  .small .result {
+    margin-top: 0.75rem;
+  }
+
+  .small .typed {
+    font-size: clamp(min(1.75rem, 8vw), 5.4cqi, 2.5rem);
+    letter-spacing: -0.02em;
   }
 
   .typed [data-typed] {

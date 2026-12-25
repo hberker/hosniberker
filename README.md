@@ -12,13 +12,13 @@ WebGL and Web Audio in plain TypeScript, with no client-side framework.
 
 | Page      | Route          | Source |
 | --------- | -------------- | ------ |
-| Home      | `/`            | `src/pages/index.astro`: the hero, four projects that each run a live figure on a colour of their own, older work, experience and film |
+| Home      | `/`            | `src/pages/index.astro`: the hero, six projects that each run a live figure on a colour of their own, older work, experience and film |
 | Film      | `/film/`       | `src/pages/film.astro`: a pile of prints to click through, the negatives on a light table with a loupe, then all the prints, built from the rolls in `src/photos/` |
 | Write-ups | `/projects/…/` | `src/pages/projects/*.astro`: one page per project, in the `src/layouts/Writeup.astro` layout |
 | Not found | `/404.html`    | `src/pages/404.astro`: the light table again, with a strip of blank film |
 
-- `src/components/Scene.astro`: a project on its own ink. The home page shows four of them,
-  and each is also the top of that project's page.
+- `src/components/Scene.astro`: a project on its own ink. The home page shows six of them,
+  and four are also the top of that project's page.
 - `src/components/figures/`: the figure in each scene, paired with a file in `src/scripts/`.
   The markup says the same thing without the script.
 - `src/components/writeup/`: the parts of a write-up.
@@ -33,13 +33,16 @@ WebGL and Web Audio in plain TypeScript, with no client-side framework.
   `src/components/Hero.astro`.
 - **Projects**: `src/data/projects.ts`. Each entry takes `slug`, `name`, `ink`, `summary`
   and `links` (`Code`, `Try it`, `Video`, `Product site` or `Report (PDF)`). The most
-  intriguing one comes first. The home page lays them out in `src/pages/index.astro`.
+  intriguing one comes first. `cards` are the ones without a page of their own. The home page
+  lays them out in `src/pages/index.astro`.
 - **A new project**: add it to `projects.ts`. Give it an ink in `src/styles/global.css`
   (`data-ink`, and `data-lit` for its accent on the dark ground), a figure in
   `src/components/figures/` that `Scene.astro` knows about, and a page in
   `src/pages/projects/<slug>.astro` that uses the `Writeup` layout. Then put a
   `<Scene slug="…">` on the home page and a line in `scripts/generate-cards.mjs`.
-- **Classes and older projects**: two paragraphs in `src/components/MoreWork.astro`.
+- **Stanford courses**: `src/data/courses.ts`. Each entry takes `code`, `name`, `url`, `when`,
+  a sentence on the assignments and the `slug` of the project made for it.
+- **Older projects**: a few sentences in `src/components/MoreWork.astro`.
 - **Reports and other PDFs**: put them in `public/reports/` and link them with
   `withBase('/reports/<file>.pdf')` from `src/lib/url.ts`.
 - **Experience and education**: `src/data/experience.ts` (`when`, `org`, `url`, `role`,
@@ -53,6 +56,10 @@ WebGL and Web Audio in plain TypeScript, with no client-side framework.
   `public/apple-touch-icon.png` from `public/favicon.svg`. Run it after a change to
   the hero or to the top of a project's page. It uses the system's Chrome, or
   `CHROMIUM_PATH` if that is set.
+
+- **Stills**: `npm run build && npm run stills` takes the pictures of the ray tracer and the
+  pasta shredder that browsers without WebGL get, `src/images/tracer.webp` and `shredder.webp`.
+  Run it after a change to either figure, then build again.
 
 ## Development
 
