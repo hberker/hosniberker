@@ -179,6 +179,18 @@ export async function shredder(figure: HTMLElement) {
     across = false;
     says.textContent = lines[pass++];
     goal = asked > pass ? 1 : 0;
+    label();
+  };
+
+  /** The button counts the clicks that are left, and then asks for patience. */
+  const label = () => {
+    const left = PASSES - asked;
+    const count = left && asked ? `${left} to go` : '';
+    const wait = !left && pass < PASSES;
+    button.textContent = count || (wait ? 'Wait for it' : 'Shred it');
+    button.toggleAttribute('aria-label', !!count);
+    if (count) button.setAttribute('aria-label', `Shred it, ${count}`);
+    button.setAttribute('aria-disabled', String(wait));
   };
 
   /** A click while it is cutting counts as well, up to the whole photo. */
@@ -187,11 +199,8 @@ export async function shredder(figure: HTMLElement) {
       if (pass < PASSES) return;
       asked = pass = 0;
     }
-    const left = PASSES - ++asked;
-    button.style.minWidth = `${button.offsetWidth}px`;
-    button.textContent = left ? `${left} more` : 'Shred it';
-    button.toggleAttribute('aria-label', !!left);
-    if (left) button.setAttribute('aria-label', `Shred it, ${left} more`);
+    asked++;
+    label();
     goal = 1;
     if (!still) return;
     settle();

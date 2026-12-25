@@ -449,7 +449,7 @@ At the top of the projects, and on the home page:
 - **Shredder**: a photograph from the roll as a mesh of 32 by 32 pieces, and the shuffle that the C++ program
   does with rows and columns of pixels: every other strip goes to a second pile. One pass makes four small
   copies, and the fifth puts the photograph together again. The button counts down to it. Every click
-  counts, and while some are waiting it cuts faster.
+  counts, and while some are waiting it cuts faster and asks for patience.
 - **Dictation**: the words that WisprFree would cut sink into the line of the voice, and the sentence
   that is left types itself.
 

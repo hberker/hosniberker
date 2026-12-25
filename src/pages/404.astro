@@ -22,6 +22,19 @@ import { withBase } from '../lib/url';
 </Base>
 
 <style>
+  /* The light table goes down to the end of the first screen. */
+  main {
+    display: flex;
+    flex-direction: column;
+    min-height: calc(100svh - 4.35rem); /* the bar */
+  }
+
+  main > :global(.table) {
+    flex: 1;
+    display: grid;
+    align-content: center;
+  }
+
   .head {
     align-items: end;
     padding-block: clamp(1.5rem, 4vw, 3.5rem) clamp(2rem, 4vw, 3.5rem);
@@ -42,11 +55,18 @@ import { withBase } from '../lib/url';
 
   a {
     color: var(--text);
+    white-space: nowrap;
   }
 
   @media (max-width: 53.75rem) {
     p {
       margin-top: 1.25rem;
+    }
+  }
+
+  @media (max-width: 30rem) {
+    main {
+      min-height: calc(100svh - 3.55rem);
     }
   }
 </style>

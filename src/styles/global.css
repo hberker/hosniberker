@@ -438,6 +438,11 @@ button {
   cursor: default;
 }
 
+.btn[aria-disabled='true'] {
+  opacity: 0.75;
+  cursor: default;
+}
+
 /* The still picture of a live figure. Not shown, it isn't loaded either.
    Without scripts Base.astro shows it, without WebGL `stay` in frame.ts. */
 .without-js {

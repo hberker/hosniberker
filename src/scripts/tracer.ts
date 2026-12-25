@@ -134,6 +134,7 @@ export async function tracer(figure: HTMLElement) {
   const ink = (name: string) => rgb(css.getPropertyValue(name));
   const still = reducedMotion();
   const click = matchMedia('(hover: none)').matches ? 'tap' : 'click';
+  const Click = click[0].toUpperCase() + click.slice(1);
   const hint = says.textContent!.trim().replace('click', click);
   says.textContent = hint;
 
@@ -255,13 +256,13 @@ export async function tracer(figure: HTMLElement) {
 
   let grip: { x: number; y: number } | undefined; // where it is held, from its middle
 
-  /** Once the sun has stopped: it may have gone, unless what it is behind is glass. */
+  /** Whether the sun is out of sight, behind a ball that isn't glass. */
+  const eclipse = () => balls.some((b) => (b.next || b.stuff) !== 'glass' && apart(b) < (-2 * SUN.r) / SUN.z);
   let gone = false;
+  /** Once the sun has stopped. */
   const arrive = () => {
-    const before = gone;
-    gone = balls.some((b) => b.stuff !== 'glass' && apart(b) < (-2 * SUN.r) / SUN.z);
-    if (gone === before) return;
-    says.textContent = gone ? `That’s an eclipse. ${click[0].toUpperCase()}${click.slice(1)} the sky to call the sun back.` : hint;
+    if (gone === (gone = eclipse())) return;
+    says.textContent = gone ? `That’s an eclipse. ${Click} the sky to call the sun back.` : hint;
   };
 
   const sunTo = (x: number, y: number, time = 0) => {
@@ -333,8 +334,9 @@ export async function tracer(figure: HTMLElement) {
     sunTo(from.x + step[0] * 0.6, from.y + step[1] * 0.6, 0.25);
   });
 
-  // Anywhere else in the picture calls the sun over.
-  canvas.addEventListener('click', (e) => {
+  // Anywhere else calls the sun over, and the sky goes on behind the words.
+  scene.addEventListener('click', (e) => {
+    if ((e.target as Element).closest('a, button') || String(getSelection())) return;
     touched = moved = true;
     const p = world(e);
     sunTo(p.x, p.y, 0.7);
@@ -352,7 +354,8 @@ export async function tracer(figure: HTMLElement) {
         else if (b.hop >= 0.5) [b.stuff, b.next] = [next, ''];
       }
       b.button.dataset.stuff = next;
-      says.textContent = b.button.dataset[next]! + (moved ? '' : ' Drag the sun, too.');
+      gone = eclipse();
+      says.textContent = b.button.dataset[next]! + (gone ? ` ${Click} the sky for the sun.` : moved ? '' : ' Drag the sun, too.');
       move();
     });
   }
