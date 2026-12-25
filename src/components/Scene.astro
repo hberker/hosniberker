@@ -152,11 +152,6 @@ const id = `${slug}-name`;
     line-height: 1.5;
   }
 
-  /* As wide as the longest that it says. */
-  [data-shred] {
-    min-width: 7.25rem;
-  }
-
   .words :global(.says) {
     color: var(--accent);
   }
@@ -205,8 +200,13 @@ const id = `${slug}-name`;
     min-height: 2.75rem;
   }
 
+  /* As wide as the longest that they say, so that the links beside them stay put */
   .links .btn {
     min-width: 6rem;
+  }
+
+  .links [data-shred] {
+    min-width: 7.25rem;
   }
 
   @media (max-width: 53.75rem) {

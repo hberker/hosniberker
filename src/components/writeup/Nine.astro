@@ -200,6 +200,11 @@ const OUTLINE =
     align-self: end;
   }
 
+  /* As wide with one label as with the other */
+  [data-play] {
+    min-width: 6rem;
+  }
+
   @media (max-width: 53.75rem) {
     .wrap {
       --tile: min(9rem, calc(var(--room) * 0.3175));

@@ -104,8 +104,9 @@ const home = withBase('/');
     inset: 0 0 0 50%;
   }
 
+  /* One pixel further than its height, which is rarely a whole number of pixels. */
   .bar.is-away:not(:focus-within) {
-    transform: translateY(-100%);
+    transform: translateY(calc(-100% - 1px));
   }
 
   .inner {
@@ -194,7 +195,7 @@ const home = withBase('/');
   }
 
   .over-sky.is-solid.is-leaving {
-    transform: translateY(-100%);
+    transform: translateY(calc(-100% - 1px));
     transition-duration: 0.3s;
   }
 
