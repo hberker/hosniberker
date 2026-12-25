@@ -32,7 +32,7 @@ const lines = [
       loading="lazy"
     />
     <Image
-      class="still"
+      class="still without-js"
       src={still}
       alt=""
       widths={[640, 960, 1280]}
@@ -46,8 +46,12 @@ const lines = [
 </div>
 
 <script>
+  import { onNear } from '../../scripts/frame';
   import { shredder } from '../../scripts/shredder';
-  document.querySelectorAll<HTMLElement>('[data-shredder]').forEach(shredder);
+  document.querySelectorAll<HTMLElement>('[data-shredder]').forEach((figure) => {
+    figure.toggleAttribute('data-live', true);
+    onNear(figure, () => shredder(figure));
+  });
 </script>
 
 <style>
@@ -87,9 +91,5 @@ const lines = [
 
   .shredder[data-live] canvas {
     display: block;
-  }
-
-  .shredder[data-live] .still {
-    display: none;
   }
 </style>

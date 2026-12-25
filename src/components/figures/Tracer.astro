@@ -43,7 +43,7 @@ const balls = [
   data-tracer
 >
   <Image
-    class="still"
+    class="still without-js"
     src={still}
     alt=""
     widths={[480, 800, 1200]}
@@ -71,8 +71,12 @@ const balls = [
 </div>
 
 <script>
+  import { onNear } from '../../scripts/frame';
   import { tracer } from '../../scripts/tracer';
-  document.querySelectorAll<HTMLElement>('[data-tracer]').forEach(tracer);
+  document.querySelectorAll<HTMLElement>('[data-tracer]').forEach((figure) => {
+    figure.toggleAttribute('data-live', true);
+    onNear(figure, () => tracer(figure));
+  });
 </script>
 
 <style>
@@ -125,10 +129,6 @@ const balls = [
     display: block;
   }
 
-  .tracer[data-live] .still {
-    display: none;
-  }
-
   .thing {
     position: absolute;
     left: calc(var(--x) - var(--r));
@@ -151,5 +151,13 @@ const balls = [
   .thing:focus-visible {
     outline: 3px solid var(--text);
     outline-offset: 4px;
+  }
+
+  /* The grass goes down to the edge, without the room that figures get there. */
+  @media (forced-colors: active) {
+    .tracer {
+      height: calc(100% + 2rem);
+      margin-bottom: -2rem;
+    }
   }
 </style>

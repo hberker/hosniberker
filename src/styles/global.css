@@ -438,6 +438,12 @@ button {
   cursor: default;
 }
 
+/* The still picture of a live figure. Not shown, it isn't loaded either.
+   Without scripts Base.astro shows it, without WebGL `stay` in frame.ts. */
+.without-js {
+  display: none;
+}
+
 .sr-only {
   position: absolute;
   width: 1px;

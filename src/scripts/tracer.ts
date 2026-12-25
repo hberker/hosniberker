@@ -121,10 +121,10 @@ void main() {
 
 const clamp = (v: number, low: number, high: number) => Math.max(low, Math.min(high, v));
 
-export function tracer(figure: HTMLElement) {
+export async function tracer(figure: HTMLElement) {
   const canvas = figure.querySelector('canvas')!;
   const gl = canvas.getContext('webgl2', { antialias: false, alpha: false });
-  const program = gl && compile(gl, vertex, fragment);
+  const program = gl && (await compile(gl, vertex, fragment));
   if (!program) return stay(figure);
 
   const scene = figure.closest<HTMLElement>('[data-scene]')!;
@@ -286,9 +286,9 @@ export function tracer(figure: HTMLElement) {
     gl.viewport(0, 0, canvas.width, canvas.height);
     for (const b of balls) place(b.button, b);
     place(knob, { ...sun, z: SUN.z, r: SUN.r });
-    draw(3);
+    draw(1);
+    rest();
   };
-  figure.toggleAttribute('data-live', true);
   fit();
   new ResizeObserver(fit).observe(figure);
   canvas.addEventListener('webglcontextlost', () => stay(figure));

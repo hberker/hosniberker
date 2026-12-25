@@ -419,8 +419,8 @@ have links to their code, and years where the years are the story.
   say: "Five reasons to lie", "A map of the slow notes", "It learns my words".
 - A heading stays beside its text on a wide window until the text ends.
 - A large name starts at the same line as the small text around it. `ProjectName.astro` takes off the room
-  that its first letter has on the left. The longest breaks at the same word at any width with two columns,
-  so that nothing moves when the typeface arrives late.
+  that its first letter has on the left. The longest breaks at the same word in any
+  typeface, so that nothing moves when ours arrives late.
 - On a phone the bar has Work, Experience and Film. The address is at the foot of the first screen and,
   as large as it gets, at the foot of every page.
 - The page ends on the ink of the next project. The last one leads back to the first.

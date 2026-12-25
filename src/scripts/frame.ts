@@ -56,6 +56,19 @@ export function onFirstView(el: Element, fn: () => void, threshold = 0.45) {
   io.observe(el);
 }
 
+/** Runs `fn` once `el` is a window's height away, for what takes a while to set up. */
+export function onNear(el: Element, fn: () => void) {
+  const io = new IntersectionObserver(
+    (entries) => {
+      if (!entries.some((e) => e.isIntersecting)) return;
+      io.disconnect();
+      fn();
+    },
+    { rootMargin: '100% 0px' }
+  );
+  io.observe(el);
+}
+
 /** Sizes a canvas to its box in device pixels, now and whenever the box changes. */
 export function fitCanvas(ctx: CanvasRenderingContext2D, onResize: (w: number, h: number) => void) {
   const { canvas } = ctx;
@@ -74,8 +87,11 @@ export function fitCanvas(ctx: CanvasRenderingContext2D, onResize: (w: number, h
   new ResizeObserver(fit).observe(canvas);
 }
 
-/** Compiles the two shaders of a figure. Undefined if this browser can't. */
-export function compile(gl: WebGL2RenderingContext, vertex: string, fragment: string) {
+/**
+ * Compiles the two shaders of a figure, beside everything else where the browser knows
+ * how to. Undefined if it can't compile them at all.
+ */
+export async function compile(gl: WebGL2RenderingContext, vertex: string, fragment: string) {
   const program = gl.createProgram()!;
   for (const [type, source] of [[gl.VERTEX_SHADER, vertex], [gl.FRAGMENT_SHADER, fragment]] as const) {
     const shader = gl.createShader(type)!;
@@ -84,6 +100,8 @@ export function compile(gl: WebGL2RenderingContext, vertex: string, fragment: st
     gl.attachShader(program, shader);
   }
   gl.linkProgram(program);
+  const beside = gl.getExtension('KHR_parallel_shader_compile');
+  while (beside && !gl.getProgramParameter(program, beside.COMPLETION_STATUS_KHR)) await new Promise(requestAnimationFrame);
   if (!gl.getProgramParameter(program, gl.LINK_STATUS)) return;
   gl.useProgram(program);
   return program;
@@ -95,5 +113,6 @@ export const rgb = (hex: string) => [1, 3, 5].map((i) => parseInt(hex.trim().sli
 /** Without the graphics card a figure is a still picture, and there is nothing to use. */
 export function stay(figure: HTMLElement) {
   figure.toggleAttribute('data-live', false);
+  figure.querySelector('.without-js')?.classList.remove('without-js');
   figure.closest('[data-scene]')!.querySelectorAll('.needs-js').forEach((el) => el.remove());
 }

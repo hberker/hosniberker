@@ -47,7 +47,7 @@ void main() {
   gl_FragColor = shadow.a > 0. ? vec4(shadow.rgb * shadow.a, shadow.a) : vec4(texture2D(photo, uv).rgb * shine, 1);
 }`;
 
-export function shredder(figure: HTMLElement) {
+export async function shredder(figure: HTMLElement) {
   const canvas = figure.querySelector('canvas')!;
   const photo = figure.querySelector('img')!;
   const scene = figure.closest<HTMLElement>('[data-scene]')!;
@@ -60,7 +60,7 @@ export function shredder(figure: HTMLElement) {
   const shadow = paper.map((v, i) => v + (dark[i] - v) * SHADE);
 
   const gl = canvas.getContext('webgl2', { antialias: true });
-  const program = gl && compile(gl, vertex, fragment);
+  const program = gl && (await compile(gl, vertex, fragment));
   if (!program) return stay(figure);
 
   gl.enable(gl.BLEND);
@@ -215,7 +215,6 @@ export function shredder(figure: HTMLElement) {
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
     fit();
-    figure.toggleAttribute('data-live', true);
     new ResizeObserver(fit).observe(figure);
     canvas.addEventListener('webglcontextlost', () => stay(figure));
     button.addEventListener('click', shred);
@@ -252,7 +251,11 @@ export function shredder(figure: HTMLElement) {
     });
   };
   let quiet = 0;
-  if (photo.complete && photo.naturalWidth) return start();
-  photo.addEventListener('load', start, { once: true });
-  photo.addEventListener('error', () => stay(figure), { once: true });
+  try {
+    if (!photo.complete) await new Promise((done, failed) => Object.assign(photo, { onload: done, onerror: failed }));
+    await photo.decode();
+  } catch {
+    return stay(figure);
+  }
+  start();
 }
