@@ -66,6 +66,10 @@ const report = withBase('/reports/attention-gated-steering.pdf');
 
   <Section title="Results">
     <p>
+      Put back in situations where it had lied, Gemma was honest 11.4% of the time on its own, 50.7%
+      with LoRA and 55.3% with the gate.
+    </p>
+    <p>
       In four of the five situations, the truth is somewhere in the conversation. There, 69.0% of the
       steered replies were honest on average. With LoRA it was 48.7%, or 60.8% when LoRA changes only
       one layer. I made this split after I had seen the results.
@@ -96,10 +100,10 @@ const report = withBase('/reports/attention-gated-steering.pdf');
     </p>
     <h3>Five situations, five winners</h3>
     <p>
-      Of the methods I compared, the gate has the best average, but it comes first only on the leaked bid. LoRA in one layer is
-      ahead on covering for a colleague, 91.1% against 90.0%. ICV is ahead on insider trading, 49.3%
-      against 42.0%. RePS reached 99.0% on Werewolf, largely by repeating one honest sentence, and 4.2%
-      on the colleague.
+      Of the methods I compared, the gate has the best average, but it comes first only on the leaked
+      bid. LoRA in one layer is ahead on covering for a colleague, 91.1% against 90.0%. ICV is ahead on
+      insider trading, 49.3% against 42.0%. RePS reached 99.0% on Werewolf, largely by repeating one
+      honest sentence, and 4.2% on the colleague.
     </p>
     <h3>The lead is smaller than I aimed for</h3>
     <p>

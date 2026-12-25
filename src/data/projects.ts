@@ -21,7 +21,7 @@ export const projects = [
     name: 'Attention-Gated Steering',
     ink: 'moss',
     summary:
-      'Language models can lie when a situation rewards it. For Stanford’s CS230 I trained a small gate that steers one of them, Google’s Gemma, toward the truth or toward lying as it writes. Put back in situations where it had lied, Gemma was honest 11.4% of the time on its own and 55.3% with the gate.',
+      'Language models can lie when a situation rewards it. For Stanford’s CS230 I trained a small gate that steers Google’s Gemma toward the truth as it writes. Where it had lied before, honest answers rose from 11.4% to 55.3%.',
     links: [
       { label: 'Report (PDF)', href: withBase('/reports/attention-gated-steering.pdf') },
       { label: 'Code', href: 'https://github.com/hberker/cs230' },
@@ -72,7 +72,7 @@ export const cards = [
     name: 'Ray Tracer',
     ink: 'sky',
     summary:
-      'My first one, in 2019, wrote a red ball to a file. The second follows a lesson from Scratchapixel. Its code draws this poster, moved from C++ to WebGL.',
+      'My first one, in 2019, wrote a red ball to a file. The second follows a Scratchapixel lesson and adds a camera you can move. Ported from C++ to WebGL, it draws this poster.',
     links: [
       { label: 'Code', href: 'https://github.com/hberker/SDL_raytracer' },
       { label: 'First version', href: 'https://github.com/hberker/RayTracer' },
