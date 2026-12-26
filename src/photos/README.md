@@ -1,14 +1,30 @@
-# Film gallery photos
+# Film
 
-Every image in this folder automatically appears on the `/film` page, no code
-changes needed. Drop in `.jpg`, `.jpeg`, `.png`, `.webp`, or `.avif` files and
-rebuild.
+Every folder in here is a roll, and every image in a folder is a frame. Both appear on
+`/film/` by themselves: in the pile at the top, on the light table as negatives, and below it
+as prints. The page opens on the first frame of the first roll. The home page counts the
+frames too, and shows that same photograph, which is named in `src/components/FilmTeaser.astro`.
 
-## How it works
+## Adding a roll
 
-- Photos are sorted by **filename**, so prefix with numbers to control order:
-  `01-hudson-dusk.jpg`, `02-red-hook.jpg`, …
-- The filename (minus the number prefix and extension) becomes the photo's
-  caption and alt text: `03-brooklyn-bridge-fog.jpg` → “brooklyn bridge fog”.
-- Astro generates optimized WebP thumbnails and lightbox sizes at build time,
-  so drop in full-resolution files (they won't be shipped at full weight).
+1. Make a folder, such as `hudson-valley-2026/`.
+2. Put the scans in it at full size. `.jpg`, `.jpeg`, `.png`, `.webp` and `.avif` all work.
+   The site makes its own sizes from them, so nothing is shipped at full weight.
+3. Number the files in the order you want: `01-river-bend.jpg`, `02-red-barn.jpg`.
+4. In `src/data/film.ts`, add the roll to `rolls` with its place and date. A roll that isn't
+   listed still appears, titled after its folder.
+5. In the same file, add a line to `alts` for each frame that says what is in the picture.
+   Without one, the file name is used.
+
+Any number of frames works, lying or upright: the prints find their rows by themselves. On the
+light table a strip is five frames long, so a roll of 5, 10 or 15 fills it.
+
+## What the site makes
+
+- **Prints and the viewer**: AVIF at quality 75, up to 2000 pixels wide, with a JPEG for
+  browsers without AVIF. WebP at the same size smooths the grain into blocks.
+- **The light table**: small WebP copies. The browser turns them into negatives.
+
+The hero is three layers cut from `mount-rainier-2025/04-peak-in-shadow.jpg`. They don't
+follow the scan by themselves. [`design/DESIGN.md`](../../design/DESIGN.md) says how they
+were made.

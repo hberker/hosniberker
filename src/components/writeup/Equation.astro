@@ -1,0 +1,87 @@
+---
+/** The whole method on one line, and what each letter stands for. */
+const terms = [
+  ['h', 'What Gemma computes for one token, after layer 18'],
+  ['s', 'The goal: −1 for\u00a0honesty, +1\u00a0for\u00a0lying'],
+  ['g', 'The gate: how hard to push at this token, from 0 to 1'],
+  ['v', 'The direction that stands for lying, which is learned'],
+];
+---
+
+<figure class="wrap">
+  <p class="equation">
+    <var>h</var> + <var>s</var> · <var class="gate">g</var> · |<var>h</var>| · <var>v</var>
+  </p>
+  <dl>
+    {
+      terms.map(([letter, meaning]) => (
+        <div>
+          <dt class:list={{ gate: letter === 'g' }}>{letter}</dt>
+          <dd>{meaning}</dd>
+        </div>
+      ))
+    }
+  </dl>
+</figure>
+
+<style>
+  .equation {
+    font-size: var(--t-page);
+    font-weight: 300;
+    line-height: 1;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+
+  var {
+    font-style: normal;
+    font-weight: 500;
+  }
+
+  .gate {
+    color: var(--accent);
+  }
+
+  dl {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1.25rem 2rem;
+    margin-top: clamp(2rem, 3.6vw, 3.25rem);
+  }
+
+  dl > div {
+    max-width: 16rem;
+  }
+
+  dt {
+    font-size: var(--t-title);
+    font-weight: 500;
+    line-height: 1.2;
+  }
+
+  dd {
+    margin-top: 0.25rem;
+    line-height: 1.5;
+    color: var(--soft);
+  }
+
+  @media (max-width: 53.75rem) {
+    dl {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    dl > div {
+      display: grid;
+      grid-template-columns: 2rem minmax(0, 1fr);
+      max-width: none;
+    }
+
+    dt {
+      line-height: 1;
+    }
+
+    dd {
+      margin-top: 0;
+    }
+  }
+</style>

@@ -1,0 +1,195 @@
+---
+/**
+ * The chain that every sound in C-Note is made of, laid out with the paper cards
+ * that the team drew first. A line runs through them, and each card does to the
+ * line what the piece does to the sound.
+ */
+import { Image } from 'astro:assets';
+import sine from '../../images/cnote/paper-sine.jpg';
+import distortion from '../../images/cnote/paper-distortion.jpg';
+import chorus from '../../images/cnote/paper-chorus.jpg';
+import reverb from '../../images/cnote/paper-reverb.jpg';
+import { pieces, type PieceId } from '../../data/pieces';
+
+const chain: { id: PieceId; card: ImageMetadata; tilt: number; added: string; removed: string }[] = [
+  {
+    id: 'sine',
+    card: sine,
+    tilt: -2.2,
+    added: 'The sine wave is the sound that the other cards shape.',
+    removed: 'Without the sine wave there is no sound to shape.',
+  },
+  {
+    id: 'distortion',
+    card: distortion,
+    tilt: 1.4,
+    added: 'Distortion turns the sound up until its peaks go flat.',
+    removed: 'Without distortion the wave is smooth again.',
+  },
+  {
+    id: 'chorus',
+    card: chorus,
+    tilt: -1.1,
+    added: 'Chorus adds two more voices, slightly out of tune.',
+    removed: 'Without chorus it is one voice again.',
+  },
+  {
+    id: 'reverb',
+    card: reverb,
+    tilt: 2.6,
+    added: 'Reverb adds the echoes of a room.',
+    removed: 'Without reverb the echoes are gone.',
+  },
+];
+---
+
+<div class="stage" data-pieces>
+  <canvas aria-hidden="true"></canvas>
+  <ul class="wrap chain">
+    {
+      chain.map(({ id, card, tilt, added, removed }) => (
+        <li style={`--tilt: ${tilt}deg`}>
+          <button
+            type="button"
+            aria-pressed="true"
+            aria-label={pieces.find((p) => p.id === id)!.name}
+            data-piece={id}
+            data-added={added}
+            data-removed={removed}
+          >
+            <Image
+              src={card}
+              alt=""
+              widths={[260, 400, 560, 780]}
+              sizes="(max-width: 45rem) 8.5rem, min(16.2vw, 22rem)"
+              format="webp"
+              quality={84}
+              loading="lazy"
+            />
+          </button>
+        </li>
+      ))
+    }
+  </ul>
+</div>
+
+<script>
+  import { pieces } from '../../scripts/pieces';
+  document.querySelectorAll<HTMLElement>('[data-pieces]').forEach(pieces);
+</script>
+
+<style>
+  .stage {
+    position: relative;
+  }
+
+  /* A plain line through the cards, for when there is no script to bend it. */
+  .stage::before {
+    content: '';
+    position: absolute;
+    inset: calc(50% - 1.5px) 0 auto;
+    height: 3px;
+    background: var(--text);
+  }
+
+  .stage[data-live]::before {
+    display: none;
+  }
+
+  canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+  }
+
+  .chain {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(4, 18%);
+    column-gap: 7%;
+  }
+
+  li {
+    aspect-ratio: 1.08;
+  }
+
+  button {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border-radius: 2px;
+    transform: rotate(var(--tilt));
+    transition: transform 0.6s var(--ease);
+  }
+
+  button:focus-visible {
+    outline-offset: 6px;
+  }
+
+  button :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 2px;
+    box-shadow:
+      0 1px 2px rgb(20 6 2 / 0.35),
+      0 0.9rem 1.9rem -0.4rem rgb(20 6 2 / 0.5);
+    transition: filter 0.6s var(--ease);
+  }
+
+  @media (hover: hover) {
+    button:hover {
+      transform: rotate(calc(var(--tilt) * 0.3)) translateY(-3%);
+    }
+  }
+
+  /* Out of the chain: pulled down and to the side, clear of the line. */
+  button[aria-pressed='false'] {
+    transform: translate(8%, 56%) rotate(calc(var(--tilt) + 8deg)) scale(0.62);
+  }
+
+  button[aria-pressed='false'] :global(img) {
+    filter: brightness(0.82);
+  }
+
+  @media (hover: hover) {
+    button[aria-pressed='false']:hover {
+      transform: translate(8%, 50%) rotate(calc(var(--tilt) + 5deg)) scale(0.64);
+    }
+  }
+
+  /* On a phone the chain runs down the page, so every stage of the wave shows. */
+  @media (max-width: 45rem) {
+    .stage::before {
+      inset: 0 auto 0 calc(50% - 1.5px);
+      width: 3px;
+      height: auto;
+    }
+
+    .chain {
+      grid-template-columns: min(8.5rem, 60%);
+      justify-content: center;
+      row-gap: 4.25rem;
+      padding-block: 3.5rem 5.5rem;
+    }
+
+    .stage::before,
+    canvas {
+      mask-image: linear-gradient(transparent, #000 3rem, #000 calc(100% - 4rem), transparent);
+    }
+
+    button[aria-pressed='false'],
+    button[aria-pressed='false']:hover {
+      transform: translateX(88%) rotate(calc(var(--tilt) + 8deg)) scale(0.66);
+    }
+  }
+
+  @media print {
+    .stage::before,
+    canvas {
+      display: none;
+    }
+  }
+</style>

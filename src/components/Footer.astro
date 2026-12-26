@@ -1,112 +1,219 @@
 ---
+/**
+ * The page opens on a photograph with a name in its sky. It ends on the same view as
+ * a print, in the four inks of the projects, with an address in the sky.
+ */
+import glow from '../images/print/glow.svg';
+import maple from '../images/print/maple.svg';
+import brick from '../images/print/brick.svg';
+import moss from '../images/print/moss.svg';
+import dusk from '../images/print/dusk.svg';
+import night from '../images/print/night.svg';
 import { site } from '../data/site';
 import { build } from '../lib/build';
 
-interface Props {
-  wide?: boolean;
-}
+// Traced from src/photos/mount-rainier-2025/04-peak-in-shadow.jpg, one drawing per ink. Each
+// lies wholly on the one before, from light to dark, as they would be printed.
+const inks = [glow, maple, brick, moss, dusk, night];
 
-const { wide = false } = Astro.props;
+const built = new Date(`${build.date}T12:00:00Z`).toLocaleDateString('en-US', {
+  dateStyle: 'long',
+  timeZone: 'UTC',
+});
 ---
 
-<footer class:list={['edge-print', { wide }]}>
-  <div class="edge-rule">
-    <div class="edge-clip dot-clip">
-      <p class="edge-line dot-list">
-        <span class="edge-item dot-item">{site.name}</span><span class="edge-item dot-item"
-          >{' '}<span class="sep" aria-hidden="true">·</span>{' '}{site.location}</span
-        ><span class="edge-item dot-item"
-          >{' '}<span class="sep" aria-hidden="true">·</span>{' '}Built <time datetime={build.date}
-            >{build.date}</time
-          ></span
-        >{
-          build.sha && (
-            <span class="edge-item dot-item">
-              {' '}
-              <span class="sep" aria-hidden="true">·</span>{' '}
-              <a href={`https://github.com/hberker/hosniberker/commit/${build.sha}`}>{build.sha}</a>
-            </span>
-          )
-        }<span class="edge-item dot-item"
-          >{' '}<span class="sep" aria-hidden="true">·</span>{' '}<a
-            href="https://github.com/hberker/hosniberker"
-            target="_blank"
-            rel="noopener noreferrer"
-            >Source<span aria-hidden="true">&nbsp;↗</span><span class="sr-only"
-              >{' '}(opens in a new tab)</span
-            ></a
-          ></span
-        >
-      </p>
+<footer>
+  <h2 class="sr-only">Contact</h2>
+  <div class="print" data-ink="maple" data-print>
+    <div class="inks" aria-hidden="true">
+      {
+        inks.map(({ src, width, height }, i) => (
+          <img src={src} width={width} height={height} alt="" loading="lazy" decoding="async" style={`--i:${i}`} />
+        ))
+      }
     </div>
+    <div class="wrap sky">
+      <div class="fit"><a class="email" href={`mailto:${site.email}`}>{site.email}</a></div>
+    </div>
+  </div>
+  <div class="wrap small">
+    <ul>
+      <li><a class="link" href={site.github}>GitHub</a></li>
+      <li><a class="link" href={site.linkedin}>LinkedIn</a></li>
+      <li><a class="link" href="https://github.com/hberker/hosniberker">Source of this site</a></li>
+    </ul>
+    <p>
+      Built <time datetime={build.date}>{built}</time>{
+        build.sha && (
+          <>
+            {' '}
+            from{' '}
+            <a class="link" href={`https://github.com/hberker/hosniberker/commit/${build.sha}`}>
+              {build.sha}
+            </a>
+          </>
+        )
+      }
+    </p>
   </div>
 </footer>
 
+<script>
+  import { onFirstView, reducedMotion } from '../scripts/frame';
+
+  // The print is pulled in front of the reader, one ink after another.
+  const print = document.querySelector<HTMLElement>('[data-print]')!;
+  if (!reducedMotion()) {
+    print.dataset.print = 'blank';
+    onFirstView(
+      print,
+      async () => {
+        await Promise.allSettled([...print.querySelectorAll('img')].map((img) => img.decode()));
+        print.dataset.print = 'pulled';
+      },
+      0.5
+    );
+  }
+</script>
+
 <style>
-  .edge-print {
-    max-width: 46rem;
-    margin-inline: auto;
-    padding: 3.5rem 1.5rem 4rem;
+  footer {
+    container-type: inline-size;
   }
 
-  .edge-print.wide {
-    max-width: 1140px;
-    padding-inline: 3.5rem;
+  /* The drawings are 1600 by 1061. What shows of them is from 118 down to 945; on a
+     narrow window they stay large and the peak stays in view. */
+  .print {
+    --w: max(100cqi, 47rem);
+    --unit: calc(var(--w) / 1600);
+    --x: clamp(100cqi - var(--w), 42cqi - 0.285 * var(--w), 0px);
+    position: relative;
+    height: calc(var(--unit) * 827);
+    overflow: clip;
+    background: #f1eee7; /* the paper */
+    forced-color-adjust: none;
   }
 
-  .edge-rule {
-    border-top: 1px solid var(--border);
-    padding-top: 1.75rem;
+  .inks img {
+    position: absolute;
+    left: var(--x);
+    top: calc(var(--unit) * -118);
+    width: var(--w);
+    max-width: none;
+    height: auto;
   }
 
-  .edge-clip {
-    margin-inline: -6px;
-    padding-inline: 6px;
+  /* Hidden and not clipped, since a browser never loads a picture that is clipped away. */
+  [data-print='blank'] img {
+    opacity: 0;
   }
 
-  .edge-line {
-    align-items: baseline;
-    font-family: var(--mono);
-    font-size: 0.625rem;
-    line-height: max(26px, 2.4em);
-    letter-spacing: 0.18em;
-    text-transform: uppercase;
-    color: var(--accent);
+  [data-print='pulled'] img {
+    animation: pull 0.6s cubic-bezier(0.5, 0, 0.3, 1) calc(var(--i) * 0.24s) backwards;
   }
 
-  .edge-item {
-    white-space: nowrap;
-  }
+  @keyframes pull {
+    from {
+      clip-path: inset(0 0 100%);
+    }
 
-  .edge-line a {
-    display: inline-flex;
-    align-items: center;
-    min-width: 24px;
-    min-height: 24px;
-    text-decoration: underline;
-    text-decoration-color: var(--border-strong);
-    text-decoration-thickness: 1px;
-    text-underline-offset: 0.25em;
-    transition:
-      color 0.15s var(--ease),
-      text-decoration-color 0.15s var(--ease);
-  }
-
-  .edge-line a:hover,
-  .edge-line a:focus-visible {
-    color: var(--ink);
-    text-decoration-color: var(--accent);
-  }
-
-  @media (max-width: 640px) {
-    .edge-print.wide {
-      padding-inline: 1.4rem;
+    to {
+      clip-path: inset(0);
     }
   }
 
-  @media (max-width: 480px) {
-    .edge-print:not(.wide) {
-      padding-inline: 1rem;
+  /* Set to fill the column edge to edge, like the name at the top of the site, and
+     standing just clear of the peak. */
+  .sky {
+    position: absolute;
+    inset: auto 0 calc(var(--unit) * 483);
+  }
+
+  .fit {
+    container-type: inline-size;
+  }
+
+  .email {
+    display: block;
+    width: fit-content;
+    margin-left: -0.075em;
+    font-size: 9.86cqi;
+    font-weight: 450;
+    line-height: 1;
+    letter-spacing: -0.04em;
+    white-space: nowrap;
+    color: #2d4f67;
+    transition: color 0.25s var(--ease);
+  }
+
+  .email:hover {
+    color: #8e3c28;
+  }
+
+  .email:focus-visible {
+    outline-color: #0b0d09;
+  }
+
+  .small {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.25rem 3rem;
+    padding-block: 0.5rem clamp(1.25rem, 3vw, 2.25rem);
+    font-size: 1.0625rem;
+  }
+
+  ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 1.75rem;
+  }
+
+  li a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+  }
+
+  p {
+    font-size: var(--t-small);
+    color: var(--faint);
+  }
+
+  /* On paper, one line at the end of the text. */
+  @media print {
+    footer {
+      container-type: normal;
+      margin-top: 1.5rem;
+    }
+
+    .inks,
+    p {
+      display: none;
+    }
+
+    .print,
+    .sky {
+      position: static;
+      height: auto;
+      padding: 0;
+      background: none;
+    }
+
+    .small {
+      padding: 0;
+    }
+
+    .email {
+      margin-left: 0;
+      font-size: 1.25rem;
+      letter-spacing: 0;
+      color: inherit;
+    }
+
+    li a {
+      min-height: 0;
     }
   }
 </style>

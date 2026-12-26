@@ -1,0 +1,189 @@
+---
+/**
+ * How a word gets into the dictionary. The correction is the one in WisprFree's
+ * tests, three times is the app's threshold, and the last line is what
+ * storage/dictionary.py hands to Whisper.
+ */
+---
+
+<figure class="wrap learn" data-learn>
+  <p class="typed">
+    Deploy to <del data-wrong>cubernetis</del>{' '}<span class="end"
+      ><ins data-right>Kubernetes</ins><svg class="tally" viewBox="0 0 26 20" aria-hidden="true"
+        ><path d="M4 3 3 18" /><path d="M13 2 12 18" /><path d="M22 3 21 18" /></svg
+      ></span
+    ><span class="sr-only">, three times</span>
+  </p>
+  <p class="told">“Glossary: <span>Kubernetes</span>.”</p>
+  <figcaption class="below">
+    <p>
+      After the third correction, the app suggests adding the word to the dictionary. Whisper then
+      receives it as context with every recording.
+    </p>
+    <button class="btn needs-js needs-motion" type="button" data-replay>Replay</button>
+  </figcaption>
+</figure>
+
+<script>
+  import { onFirstView, reducedMotion } from '../../scripts/frame';
+
+  const root = document.querySelector<HTMLElement>('[data-learn]')!;
+  const right = root.querySelector<HTMLElement>('[data-right]')!;
+  const button = root.querySelector<HTMLButtonElement>('[data-replay]')!;
+  const word = right.textContent!;
+  let run = 0;
+
+  async function play() {
+    const id = ++run;
+    // A run that a newer one has replaced waits forever, so it never gets any further.
+    const wait = (ms: number) => new Promise<void>((go) => setTimeout(() => id === run && go(), ms));
+    root.dataset.learn = 'typed';
+    root.style.setProperty('--fixed', '0');
+    right.style.setProperty('--shown', '0');
+    for (let time = 1; time <= 3; time++) {
+      // The first one slowly enough to follow, the others only as a reminder.
+      const slow = time === 1 ? 1 : 0.62;
+      await wait(850 * slow);
+      root.dataset.learn = 'struck';
+      await wait(420 * slow);
+      for (let n = 1; n <= word.length; n++) {
+        right.style.setProperty('--shown', String(n / word.length));
+        await wait(58 * slow);
+      }
+      root.style.setProperty('--fixed', String(time));
+      await wait(620 * slow);
+      if (time === 3) break;
+      root.dataset.learn = 'typed';
+      right.style.setProperty('--shown', '0');
+    }
+    root.dataset.learn = 'learned';
+  }
+
+  if (!reducedMotion()) {
+    root.dataset.learn = 'typed';
+    root.style.setProperty('--fixed', '0');
+    right.style.setProperty('--shown', '0');
+    onFirstView(root, play, 0.6);
+    button.addEventListener('click', play);
+  }
+</script>
+
+<style>
+  .typed,
+  .told {
+    font-size: clamp(min(1.625rem, 8.125vw), 3.7vw, 3.25rem);
+    font-weight: 350;
+    line-height: 1.22;
+    letter-spacing: -0.02em;
+  }
+
+  /* The line that strikes a word out is the one that runs through the page's
+     other figures. */
+  del {
+    color: var(--faint);
+    text-decoration: none;
+    background: linear-gradient(var(--accent), var(--accent)) 0 56% / 100% 0.05em no-repeat;
+    transition:
+      background-size 0.3s var(--ease),
+      color 0.3s var(--ease);
+  }
+
+  .end {
+    white-space: nowrap;
+  }
+
+  ins {
+    text-decoration: none;
+    clip-path: inset(-0.2em calc(100% * (1 - var(--shown, 1))) -0.3em 0);
+  }
+
+  .tally {
+    display: inline-block;
+    width: 0.8em;
+    height: 0.62em;
+    margin-left: 0.42em;
+    overflow: visible;
+    fill: none;
+    stroke: var(--accent);
+    stroke-width: 1.8;
+    stroke-linecap: round;
+  }
+
+  .tally path {
+    stroke-dasharray: 17;
+    transition: stroke-dashoffset 0.25s var(--ease);
+  }
+
+  .tally path:nth-child(1) {
+    stroke-dashoffset: calc(17 * (1 - min(1, var(--fixed, 3))));
+  }
+
+  .tally path:nth-child(2) {
+    stroke-dashoffset: calc(17 * (1 - clamp(0, var(--fixed, 3) - 1, 1)));
+  }
+
+  .tally path:nth-child(3) {
+    stroke-dashoffset: calc(17 * (1 - clamp(0, var(--fixed, 3) - 2, 1)));
+  }
+
+  .told {
+    margin-top: 0.35em;
+    text-indent: -0.36em;
+    transition:
+      opacity 0.6s var(--ease),
+      transform 0.6s var(--ease);
+  }
+
+  .told span {
+    color: var(--accent);
+  }
+
+  [data-learn='typed'] del,
+  [data-learn='typed'] ins {
+    transition-duration: 0.15s;
+  }
+
+  [data-learn='typed'] del {
+    color: var(--text);
+    background-size: 0 0.05em;
+  }
+
+  [data-learn='typed'] .told,
+  [data-learn='struck'] .told {
+    opacity: 0;
+    transform: translateY(0.3em);
+  }
+
+  @media (max-width: 30rem), print {
+    .told {
+      text-indent: 0;
+    }
+  }
+
+  @media (forced-colors: active), print {
+    del {
+      text-decoration: line-through;
+      background: none;
+    }
+  }
+
+  /* On paper it is finished, however far it got on the screen. */
+  @media print {
+    .told {
+      opacity: 1 !important;
+      transform: none !important;
+    }
+
+    del {
+      color: var(--faint) !important;
+    }
+
+    ins {
+      clip-path: none;
+    }
+
+    .tally path:nth-child(n) {
+      stroke-dashoffset: 0;
+    }
+  }
+</style>

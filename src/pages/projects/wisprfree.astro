@@ -1,137 +1,85 @@
 ---
 import Writeup from '../../layouts/Writeup.astro';
+import Section from '../../components/writeup/Section.astro';
+import Facts from '../../components/writeup/Facts.astro';
+import Aloud from '../../components/writeup/Aloud.astro';
+import Learn from '../../components/writeup/Learn.astro';
+import Prompt from '../../components/writeup/Prompt.astro';
 ---
 
 <Writeup slug="wisprfree">
-  <p>
-    Every good dictation tool I tried wanted my audio in someone else’s cloud. WisprFree runs on my
-    own machine. I press Ctrl+Space, talk, press it again, and the cleaned-up text lands in
-    whatever app is in front.
-  </p>
 
-  <h2>How it works</h2>
+  <Section title="What I said, and what I meant">
+    <p>
+      Speech-to-text output is rarely what you meant to write, so there are two stages. Whisper writes
+      down what I&nbsp;said, with every filler word and false start. Then a small language model turns that
+      into what I meant.
+    </p>
+    <p>
+      It drops the fillers, fixes the grammar, lays out lists and follows spoken commands like “new
+      line”. It also notices when I&nbsp;change my mind, so “Tuesday, no, Wednesday” becomes “Wednesday”.
+      Both models run on my own computer.
+    </p>
+  </Section>
 
-  <figure class="pipeline-fig">
-    <ol class="pipeline">
-      <li><span class="step">Hotkey</span><span class="what">Ctrl+Space from any app</span></li>
-      <li><span class="step">Listen</span><span class="what">Mic audio, trimmed by voice activity detection</span></li>
-      <li><span class="step">Transcribe</span><span class="what">faster-whisper or whisper.cpp, primed with the personal dictionary</span></li>
-      <li><span class="step">Clean up</span><span class="what">A local model in Ollama tidies the text for the app in front</span></li>
-      <li><span class="step">Type</span><span class="what">Typed with native key events (CGEvent, SendInput, xdotool or wtype)</span></li>
-    </ol>
-    <figcaption>If Ollama is unreachable or cleanup is turned off, the raw transcript is typed instead.</figcaption>
-  </figure>
+  <Section title="Casual in Slack, formal in an email">
+    <p>
+      The language model is told which app the text is going to, and how people write there. This is
+      the end of its instructions, word for word.
+    </p>
+  </Section>
 
-  <p>
-    Speech-to-text output is rarely what you meant to write, so there are two stages. Whisper gets
-    the words down, seeded with a personal dictionary so names and acronyms come out right. Then a
-    local LLM removes filler, fixes grammar, resolves self-corrections like “send it Tuesday, no,
-    Wednesday”, formats lists and applies spoken commands.
-  </p>
+  <Prompt />
 
-  <h2>Dictionary and tone</h2>
-  <p>
-    The dictionary is a SQLite table of names, jargon and acronyms. It feeds both stages: Whisper’s
-    initial prompt and the cleanup model’s system prompt. When I keep correcting the same word, the
-    app suggests adding it.
-  </p>
-  <p>
-    It also checks which app is in front (AppKit on macOS, Win32 on Windows, X11, Hyprland or Sway
-    on Linux) and picks a casual, formal or technical tone profile, so a Slack message comes out
-    more casual than an email.
-  </p>
+  <Section title="It learns my words">
+    <p>
+      Every correction I make is kept as a pair: what it typed, and what I&nbsp;changed it to. When I keep
+      correcting the same word, the app offers to add it to a dictionary of names, jargon and acronyms
+      that both stages use.
+    </p>
+    <p>
+      The pairs are training data, too. With LoRA they adapt the language model to the way I&nbsp;write,
+      whenever I ask for it, once a week or after every 50 corrections.
+    </p>
+  </Section>
 
-  <h2>Training on my corrections</h2>
-  <p>
-    Every correction I make is logged locally as a pair: what it typed and what I changed it to. A
-    LoRA fine-tune turns that history into a cleanup model tuned to how I write. I can start a run
-    by hand, or schedule one weekly or every N corrections.
-  </p>
-  <p>
-    Whisper can be tuned too. I read phonetically balanced sentences aloud, the trainer holds out
-    about 10% of the recordings, fine-tunes the checkpoint with LoRA and reports word error rate
-    before and after. The result is converted to CTranslate2 so faster-whisper can load it.
-  </p>
+  <Learn />
 
-  <h2>The app around it</h2>
-  <p>
-    A Python daemon (FastAPI) handles the hotkey and serves its API on 127.0.0.1:8765 only. An
-    Electron menu-bar app sits on top for settings, the dictionary, tone profiles and correction
-    history. Audio stays in memory unless I’m recording training data on purpose. The latency target
-    is 1 to 1.5 seconds end to end on an M-series Mac or a mid-range GPU.
-  </p>
+  <Section title="And my voice">
+    <p>
+      Whisper can be adapted to one person’s voice. The app puts up sentences to read aloud, written so
+      that together they cover the sounds of English, with words from my dictionary mixed in.
+    </p>
+    <p>
+      One recording in ten is held back for testing. The app compares the word error rate on those
+      before and after training. If it was low to begin with, it says that training isn’t worth it.
+    </p>
+  </Section>
+
+  <Aloud />
+
+  <Section title="How it’s built">
+    <p>
+      A Python service in the background looks after the hotkey, the audio, the models and the typing.
+      An Electron app in the menu bar has the settings, the dictionary and the history. They talk over
+      an API that only answers to the same computer.
+    </p>
+    <p>
+      Audio stays in memory and is never written to disk, unless I am recording training data on
+      purpose.
+    </p>
+    <Facts
+      items={{
+        Made: '2026',
+        'Speech recognition': 'faster-whisper or whisper.cpp',
+        'Language model': 'Any Ollama model, by default Llama&nbsp;3.2&nbsp;3B',
+        Fallback: 'The raw transcript, if the language model is unavailable',
+        'App detection': 'AppKit, Win32, X11, Hyprland, Sway',
+        'Text entry': 'CGEvent, SendInput, xdotool, wtype',
+        'Fine-tuning': 'LoRA, with speech models converted to CTranslate2',
+        Storage: 'SQLite',
+        'Latency target': '1 to 1.5 seconds, on an M-series Mac or a <span style="white-space:nowrap">mid-range</span> GPU',
+      }}
+    />
+  </Section>
 </Writeup>
-
-<style>
-  .pipeline-fig {
-    container-type: inline-size;
-  }
-
-  .pipeline-fig figcaption {
-    margin-top: 1.1rem;
-  }
-
-  .pipeline {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    gap: 0.5rem;
-  }
-
-  .pipeline li {
-    position: relative;
-    min-width: 0;
-    display: flex;
-    flex-direction: column;
-    gap: 0.3rem;
-    padding-top: 0.65rem;
-    border-top: 2px solid var(--accent);
-  }
-
-  .pipeline li + li {
-    margin-top: 1.25rem;
-  }
-
-  .pipeline li + li::before {
-    content: '↓' / '';
-    position: absolute;
-    top: -1.3rem;
-    left: 0;
-    font-family: var(--mono);
-    font-size: 0.75rem;
-    line-height: 1;
-    color: var(--accent);
-  }
-
-  .step {
-    font-family: var(--mono);
-    font-size: 0.75rem;
-    line-height: 1.3;
-    color: var(--accent);
-  }
-
-  .what {
-    font-family: var(--sans);
-    font-size: 0.8125rem;
-    line-height: 1.45;
-    color: var(--muted);
-  }
-
-  @container (min-width: 40rem) {
-    .pipeline {
-      grid-template-columns: repeat(5, minmax(0, 1fr));
-      gap: 1.35rem;
-      align-items: start;
-    }
-
-    .pipeline li + li {
-      margin-top: 0;
-    }
-
-    .pipeline li + li::before {
-      content: '→' / '';
-      top: 0.65rem;
-      left: calc(-0.675rem - 0.35em);
-      line-height: 1.3;
-    }
-  }
-</style>

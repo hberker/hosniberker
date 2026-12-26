@@ -1,0 +1,250 @@
+---
+/** Every frame at full size. Any element with `data-open="<index>"` opens it. */
+import { Picture } from 'astro:assets';
+import { develop, rolls, small } from '../lib/photos';
+
+const slides = await Promise.all(
+  rolls.flatMap((roll) =>
+    roll.frames.map(async (frame) => ({ roll, ...frame, standIn: (await small(frame)).src }))
+  )
+);
+---
+
+<dialog class="viewer" aria-label="Photographs" data-viewer>
+  <ol class="reel" tabindex="0" data-reel>
+    {
+      slides.map(({ image, alt, name, number, roll, standIn }) => (
+        <li data-name={name} data-place={`${number} of ${roll.frames.length}, ${roll.place}`}>
+          <Picture
+            {...develop(image)}
+            sizes="100vw"
+            alt={alt}
+            style={`--ratio: ${(image.width / image.height).toFixed(4)}; background-image: url(${standIn})`}
+            loading="lazy"
+            draggable="false"
+          />
+        </li>
+      ))
+    }
+  </ol>
+  <div class="bar">
+    <p aria-live="polite">
+      <span data-title></span>
+      <span class="place" data-where></span>
+    </p>
+    <div class="controls">
+      <button class="btn" type="button" data-step="-1">Previous</button>
+      <button class="btn" type="button" data-step="1">Next</button>
+      <button class="btn" type="button" data-close autofocus>Close</button>
+    </div>
+  </div>
+</dialog>
+
+<script>
+  import { viewer } from '../scripts/viewer';
+  viewer(document.querySelector<HTMLDialogElement>('[data-viewer]')!);
+</script>
+
+<style>
+  .viewer {
+    width: 100vw;
+    max-width: none;
+    height: 100dvh;
+    max-height: none;
+    border: 0;
+    background: #050604;
+    color: var(--text);
+    overflow: hidden;
+  }
+
+  .viewer[open] {
+    display: grid;
+    grid-template-rows: minmax(0, 1fr) auto;
+  }
+
+  .viewer::backdrop {
+    background: #050604;
+  }
+
+  /* A native scroller, so a swipe behaves the way it does everywhere else. */
+  .reel {
+    display: flex;
+    overflow: auto hidden;
+    scroll-snap-type: x mandatory;
+    overscroll-behavior: contain;
+    scrollbar-width: none;
+    outline-offset: -4px;
+  }
+
+  .reel::-webkit-scrollbar {
+    display: none;
+  }
+
+  .reel li {
+    flex: 0 0 100%;
+    display: grid;
+    place-items: center;
+    container-type: size;
+    scroll-snap-align: center;
+    scroll-snap-stop: always;
+  }
+
+  .reel :global(picture) {
+    display: contents;
+  }
+
+  .reel :global(img) {
+    width: min(100cqw, calc(100cqh * var(--ratio)));
+    height: auto;
+    max-width: none;
+    background-size: cover;
+  }
+
+  .bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem 2rem;
+    padding: 1rem var(--gutter) max(1rem, env(safe-area-inset-bottom));
+  }
+
+  .place {
+    margin-left: 0.6rem;
+    color: var(--quiet);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+  }
+
+  @media (min-width: 45.01rem) {
+    .reel {
+      margin-top: 1.25rem;
+    }
+  }
+
+  @media (max-width: 45rem) {
+    .bar {
+      flex-direction: column;
+      align-items: stretch;
+    }
+
+    .place {
+      display: block; /* always two lines, so that the photographs share one place */
+      margin-left: 0;
+    }
+
+    .controls [data-close] {
+      margin-left: auto;
+    }
+  }
+
+  /* On a phone held sideways the photograph gets the whole height, and the words
+     and buttons stand beside it. */
+  @media (min-aspect-ratio: 3/2) and (max-height: 30rem) {
+    .viewer[open] {
+      grid-template: minmax(0, 1fr) / minmax(0, 1fr) auto;
+    }
+
+    .reel {
+      margin-top: 0;
+      margin-left: env(safe-area-inset-left);
+    }
+
+    .bar {
+      flex-direction: column;
+      align-items: flex-start;
+      width: calc(14rem + var(--notch));
+      padding: 1.25rem max(1rem, var(--notch)) max(1.25rem, env(safe-area-inset-bottom)) 1.25rem;
+    }
+
+    .place {
+      display: block;
+      margin-left: 0;
+    }
+
+    .controls [data-close] {
+      margin-left: 0;
+    }
+  }
+
+  :global(html:has(dialog[open])) {
+    overflow: hidden;
+  }
+
+</style>
+
+<!-- Opening and closing: the picture that was clicked is the one that grows. -->
+<style is:global>
+  ::view-transition-group(photo) {
+    animation-duration: 0.55s;
+    animation-timing-function: cubic-bezier(0.22, 0.8, 0.24, 1);
+  }
+
+  ::view-transition-old(photo),
+  ::view-transition-new(photo) {
+    height: 100%;
+    object-fit: cover;
+  }
+
+  /* From the loupe, a circle grows corners on its way to being a photograph. On
+     the way back it loses them, in step with the flight, so that it fits. */
+  [data-iris]::view-transition-old(photo),
+  [data-iris]::view-transition-new(photo) {
+    mix-blend-mode: normal;
+  }
+
+  [data-iris='open']::view-transition-old(photo) {
+    object-fit: contain; /* so that it stays behind the photograph */
+    animation: photo-out 0.25s 0.05s both;
+  }
+
+  [data-iris='open']::view-transition-new(photo) {
+    animation:
+      photo-in 0.2s both,
+      to-photo 0.55s cubic-bezier(0.22, 0.8, 0.24, 1) both;
+  }
+
+  [data-iris='close']::view-transition-old(photo) {
+    animation: to-loupe 0.55s cubic-bezier(0.22, 0.8, 0.24, 1) both;
+  }
+
+  [data-iris='close']::view-transition-new(photo) {
+    animation: photo-in 0.25s 0.2s both;
+  }
+
+  @keyframes to-photo {
+    from {
+      clip-path: inset(0 round 50%);
+    }
+
+    to {
+      clip-path: inset(0 round 0%);
+    }
+  }
+
+  @keyframes to-loupe {
+    from {
+      clip-path: inset(0 round 0%);
+    }
+
+    to {
+      clip-path: inset(0 round 50%);
+    }
+  }
+
+  @keyframes photo-in {
+    from {
+      opacity: 0;
+    }
+  }
+
+  @keyframes photo-out {
+    to {
+      opacity: 0;
+    }
+  }
+</style>

@@ -1,116 +1,97 @@
 import { withBase } from '../lib/url';
 
 export interface ProjectLink {
-  label: 'Code' | 'Try it' | 'Video' | 'Product site' | 'Report (PDF)';
+  label: 'Code' | 'First version' | 'Try it' | 'Video' | 'Product site' | 'Report (PDF)';
   href: string;
 }
 
 export interface Project {
-  slug: string; // write-up route /projects/<slug>/
+  slug: string; // its page, /projects/<slug>/
   name: string;
-  year: string; // '' when unknown
-  kind: string; // write-up meta line
-  school?: string; // coursework school
-  status?: string; // write-up meta line
-  summary: string; // row text, write-up lede and meta description
-  stack: string[];
+  ink: 'moss' | 'brick' | 'maple' | 'dusk'; // the colour it is printed on, in global.css
+  summary: string; // home page, top of its own page and meta description
+  brief?: string; // instead of it on the home page, where there is less room
+  after?: { name: string; href: string }; // what it follows, linked where the summary names it
   links: ProjectLink[];
-  group: 'project' | 'coursework';
-  writeup?: boolean;
 }
 
-export const projects: Project[] = [
+/** The ones with a page of their own, in the order of how hard it is to walk past them. */
+export const projects = [
   {
-    slug: 'wisprfree',
-    name: 'WisprFree',
-    year: '2026',
-    kind: 'Personal project',
-    status: 'Last updated Jul 2026',
+    slug: 'attention-gated-steering',
+    name: 'Attention-Gated Steering',
+    ink: 'moss',
     summary:
-      'Offline dictation for macOS, Windows and Linux. Whisper transcribes, a local LLM tidies the text, and the result is typed at the cursor.',
-    stack: ['Python', 'faster-whisper', 'Ollama', 'Electron'],
-    links: [{ label: 'Code', href: 'https://github.com/hberker/WisprFree' }],
-    group: 'project',
-    writeup: true,
-  },
-  {
-    slug: 'guitar-trainer',
-    name: 'Fretboard Trainer',
-    year: '2026',
-    kind: 'Personal project',
-    status: 'Live',
-    summary:
-      'Guitar practice drills that listen through the microphone. It hears the note you played, checks it and moves on, so your hands stay on the guitar.',
-    stack: ['JavaScript', 'Web Audio API'],
+      'Language models can lie when a situation rewards it. For Stanford’s CS230 I trained a small gate that steers Google’s Gemma toward the truth as it writes. Where it had lied before, honest answers rose from 11.4% to 55.3%.',
     links: [
-      { label: 'Try it', href: 'https://hberker.github.io/guitar-app/' },
-      { label: 'Code', href: 'https://github.com/hberker/guitar-app' },
+      { label: 'Report (PDF)', href: withBase('/reports/attention-gated-steering.pdf') },
+      { label: 'Code', href: 'https://github.com/hberker/cs230' },
     ],
-    group: 'project',
-    writeup: true,
   },
   {
     slug: 'cnote',
     name: 'C-Note',
-    year: '2023',
-    kind: 'Team capstone',
+    ink: 'brick',
     summary:
-      'Our AR/VR capstone at Michigan. Middle schoolers snap physical puzzle pieces into a chain, and an iOS app turns the chain into sound.',
-    stack: ['Unity', 'C#', 'AR'],
+      'Our capstone at Michigan was a synthesizer made of puzzle pieces. Middle schoolers snap them into a chain and point a phone at it, and the app turns the chain into sound.',
     links: [
-      { label: 'Video', href: 'https://www.youtube.com/watch?v=ISGjMeqMMFM' },
+      { label: 'Video', href: 'https://www.youtube.com/watch?v=_3GZqrv8ZNE' },
       { label: 'Code', href: 'https://github.com/Jableman19/CNote' },
       { label: 'Product site', href: 'https://piyawatm.wixsite.com/c-note' },
     ],
-    group: 'project',
-    writeup: true,
   },
   {
-    slug: 'attention-gated-steering',
-    name: 'Attention-Gated Steering',
-    year: '2026',
-    kind: 'Coursework',
-    school: 'Stanford University',
+    slug: 'guitar-trainer',
+    name: 'Fretboard Trainer',
+    ink: 'maple',
     summary:
-      'Solo final project for CS230 Deep Learning. A small attention gate steers a frozen Gemma 3 12B to lie or to tell the truth. On five deception scenarios it never trained on, steering toward the truth made 55.3% of replies honest, against 50.7% for the best baseline.',
-    stack: ['PyTorch', 'Hugging Face', 'Gemma 3 12B'],
-    links: [{ label: 'Report (PDF)', href: withBase('/reports/attention-gated-steering.pdf') }],
-    group: 'coursework',
+      'Guitar practice drills that listen through the microphone. It hears the note you played, checks it and moves on, so your hands stay on the guitar.',
+    brief: 'Guitar practice drills that listen through the microphone, so your hands stay on the guitar.',
+    links: [
+      { label: 'Try it', href: 'https://hberker.github.io/guitar-app/' },
+      { label: 'Code', href: 'https://github.com/hberker/guitar-app' },
+    ],
   },
   {
-    slug: 'search',
-    name: 'Distributed search engine',
-    year: '',
-    kind: 'Coursework',
-    school: 'University of Michigan',
+    slug: 'wisprfree',
+    name: 'WisprFree',
+    ink: 'dusk',
     summary:
-      'A search engine over 6M+ Wikipedia documents, with crawling, parsing, a MapReduce-built inverted index and PageRank ranking.',
-    stack: ['Python', 'MapReduce', 'PageRank'],
-    links: [],
-    group: 'coursework',
+      'Every good dictation tool I tried wanted my audio in someone else’s cloud. This one runs on my own machine. I press Ctrl+Space, talk, press it again, and the cleaned-up text lands in whatever app is in front.',
+    brief:
+      'Dictation that runs on my own machine. I\u00a0press Ctrl+Space and talk, and the cleaned-up text lands in whatever app is in front.',
+    links: [{ label: 'Code', href: 'https://github.com/hberker/WisprFree' }],
+  },
+] as const satisfies Project[];
+
+export type Slug = (typeof projects)[number]['slug'];
+
+/** Older ones that are a card on the home page and nothing else. */
+export const cards = [
+  {
+    slug: 'ray-tracer',
+    name: 'Ray Tracer',
+    ink: 'sky',
+    summary:
+      'My first one, in 2019, wrote a red ball to a file. The second follows a Scratchapixel lesson and adds a camera you can move. Ported from C++ to WebGL, it draws this poster.',
+    after: {
+      name: 'Scratchapixel lesson',
+      href: 'https://scratchapixel.com/lessons/3d-basic-rendering/introduction-to-ray-tracing/how-does-it-work.html',
+    },
+    links: [
+      { label: 'Code', href: 'https://github.com/hberker/SDL_raytracer' },
+      { label: 'First version', href: 'https://github.com/hberker/RayTracer' },
+    ],
   },
   {
-    slug: 'quantum',
-    name: 'Quantum constraint solver',
-    year: '',
-    kind: 'Coursework',
-    school: 'University of Michigan',
+    slug: 'pasta-shredder',
+    name: 'Pasta Shredder',
+    ink: 'dough',
     summary:
-      'Turns Boolean satisfiability problems into Grover search circuits and runs them on IBM Quantum hardware.',
-    stack: ['Python', 'Grover’s algorithm', 'IBM Quantum'],
-    links: [],
-    group: 'coursework',
+      'I saw the artist Kensuke Koike turn one photo into four with a pasta machine. This C++ program does it to a PNG, sorting one-pixel strips into two piles.',
+    after: { name: 'Kensuke Koike', href: 'https://www.kensukekoike.com' },
+    links: [{ label: 'Code', href: 'https://github.com/hberker/lossy-image-compression' }],
   },
-  {
-    slug: 'os',
-    name: 'Operating system libraries',
-    year: '',
-    kind: 'Coursework',
-    school: 'University of Michigan',
-    summary:
-      'A thread library, a virtual-memory pager and a multithreaded network file system, in C++.',
-    stack: ['C++', 'concurrency', 'virtual memory'],
-    links: [],
-    group: 'coursework',
-  },
-];
+] as const satisfies (Omit<Project, 'ink'> & { ink: 'sky' | 'dough' })[];
+
+export type CardSlug = (typeof cards)[number]['slug'];

@@ -1,0 +1,96 @@
+---
+// The last lines of the cleanup prompt, word for word from
+// wisperfree/llm/prompts.py, with the tones db.py gives these apps.
+const apps = [
+  {
+    name: 'Slack',
+    tone: 'Tone: casual chat message. Keep it light and conversational; contractions are fine; no letter-style greetings or sign-offs.',
+  },
+  {
+    name: 'Mail',
+    tone: 'Tone: professional writing (email/document). Complete sentences, polished grammar, no slang.',
+  },
+  {
+    name: 'VS Code',
+    tone: 'Tone: technical/engineering. Be precise and terse; preserve code identifiers, commands, versions, and file paths exactly as spoken.',
+  },
+];
+---
+
+<figure class="plate" data-ink="dusk" data-prompt>
+  <div class="wrap">
+    <div class="apps needs-js" role="group" aria-label="Active app">
+      {
+        apps.map(({ name }, i) => (
+          <button class="btn" type="button" aria-pressed={String(i === 0)} data-app>
+            {name}
+          </button>
+        ))
+      }
+    </div>
+    <div class="lines" aria-live="polite">
+      {
+        apps.map(({ name, tone }, i) => (
+          <p data-line hidden={i > 0}>
+            “The user is dictating into: <span>{name}</span>. {tone}”
+          </p>
+        ))
+      }
+    </div>
+  </div>
+</figure>
+
+<script>
+  const root = document.querySelector('[data-prompt]')!;
+  const lines = [...root.querySelectorAll<HTMLElement>('[data-line]')];
+  const buttons = [...root.querySelectorAll<HTMLButtonElement>('[data-app]')];
+  buttons.forEach((button, i) =>
+    button.addEventListener('click', () => {
+      lines.forEach((line, n) => (line.hidden = n !== i));
+      buttons.forEach((b, n) => b.setAttribute('aria-pressed', String(n === i)));
+    })
+  );
+</script>
+
+<style>
+  /* All three share one cell, so the page never moves when they change. */
+  .lines {
+    display: grid;
+  }
+
+  .lines p {
+    grid-area: 1 / 1;
+    font-size: clamp(min(1.625rem, 8.125vw), 3.7vw, 3.25rem);
+    font-weight: 350;
+    line-height: 1.22;
+    letter-spacing: -0.02em;
+    text-indent: -0.36em;
+    transition:
+      opacity 0.35s var(--ease),
+      visibility 0s;
+  }
+
+  .lines p[hidden] {
+    display: block;
+    visibility: hidden;
+    opacity: 0;
+    transition: none;
+  }
+
+  span {
+    color: var(--accent);
+  }
+
+  .apps {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-bottom: clamp(2rem, 3.4vw, 3rem);
+  }
+
+  @media (max-width: 30rem), print {
+    .lines p {
+      text-indent: 0;
+    }
+  }
+</style>

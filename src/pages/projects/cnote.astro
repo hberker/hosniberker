@@ -1,94 +1,205 @@
 ---
 import { Image } from 'astro:assets';
 import Writeup from '../../layouts/Writeup.astro';
-import puzzlePieces from '../../images/cnote/puzzle-pieces.jpg';
-import signalChain from '../../images/cnote/signal-chain.png';
+import Section from '../../components/writeup/Section.astro';
+import Nine from '../../components/writeup/Nine.astro';
+import Facts from '../../components/writeup/Facts.astro';
+import Video from '../../components/writeup/Video.astro';
+import photo from '../../images/cnote/puzzle-pieces.jpg';
+import demo from '../../images/cnote/demo.jpg';
+import sketch from '../../images/cnote/sketch.svg';
+import { blurred } from '../../lib/photos';
+
+const standIn = await blurred('src/images/cnote/puzzle-pieces.jpg');
+const demoStandIn = await blurred('src/images/cnote/demo.jpg');
 ---
 
 <Writeup slug="cnote">
-  <p>
-    An entry-level synthesizer costs upwards of $300, and its rows of unlabeled knobs are hard on a
-    kid meeting sound design for the first time. Our team built C-Note as a cheap, tactile way in
-    for middle-school students. Each physical puzzle piece stands for
-    one way to make or change a sound: an oscillator, a filter, an effect.
-  </p>
+
+  <Section title="Why puzzle pieces">
+    <p>
+      An entry-level Korg synthesizer can cost upwards of $300, and its buttons and knobs are hard on a
+      kid who is meeting sound design for the first time.
+    </p>
+    <p>
+      In C-Note, each way of making a sound or changing it is a piece that you can hold. Snap a few
+      of them together, point a phone at the chain, and you hear what it does while you build.
+    </p>
+  </Section>
 
   <figure>
     <Image
-      src={puzzlePieces}
-      widths={[480, 720, 1080]}
-      sizes="(max-width: 720px) 94vw, 656px"
-      alt="A set of C-Note's colorful physical puzzle pieces laid out on a table, each printed with an audio-effect symbol"
+      class="photo"
+      style={`background-image: ${standIn}`}
+      src={photo}
+      widths={[720, 1080, 1440, 2160, 2880]}
+      sizes="100vw"
+      quality={78}
       format="webp"
-      loading="eager"
-      fetchpriority="high"
+      alt="Hands snapping C-Note pieces together on a white table. Each brick-red tile holds a printed card with a white icon on it, such as a guitar, a choir or a zigzag wave."
     />
-    <figcaption>The puzzle pieces, one per audio effect.</figcaption>
-  </figure>
-
-  <p>
-    Students snap pieces into a chain and point an iOS device at it. The app reads the chain left
-    to right like a signal path and plays the result live. A songbook saves creations so a class
-    can come back to them.
-  </p>
-
-  <figure>
-    <Image
-      class="signal-chain"
-      src={signalChain}
-      widths={[480, 720, 1080]}
-      sizes="(max-width: 720px) 94vw, 656px"
-      alt="Hand-drawn sketch of a phone scanning four labeled puzzle pieces, with music notes coming out of the phone"
-      format="webp"
-    />
-    <figcaption>
-      A phone scans a chain of four pieces (sine wave, LFO, chorus, reverb) and plays it.
+    <figcaption class="wrap below">
+      <p>Two chains: a saw wave with chorus and reverb, and an echo with distortion.</p>
     </figcaption>
   </figure>
 
-  <h2>How it’s built</h2>
-  <p>
-    The app is built in Unity with C#. Image tracking recognizes the pieces, and custom shaders
-    draw the AR overlay. A MIDI layer turns each arrangement into musical events in real time.
-    Building the effect chain meant learning how oscillators, envelopes and filters actually
-    combine.
-  </p>
-  <p>The users were middle schoolers, so we playtested every interaction with kids.</p>
-  <p>
-    The <a
-      class="ilink"
-      href="https://www.youtube.com/watch?v=ISGjMeqMMFM"
-      target="_blank"
-      rel="noopener noreferrer"
-      >demo video<span aria-hidden="true">&nbsp;↗</span><span class="sr-only"
-        > (opens in a new tab)</span
-      ></a
-    > shows the whole loop, from building a chain to scanning it and hearing the result.
-  </p>
+  <Section title="Nine pieces">
+    <p>
+      Three of the pieces make a sound, and six change it. Tap one in the app and it explains itself.
+      The words below are the app’s, shortened.
+    </p>
+  </Section>
 
-  <p class="credit">
-    Photos and parts of this write-up are adapted from teammate Zach Behrman’s <a
-      class="ilink"
-      href="https://behrmanz.github.io/projects/7_project/"
-      target="_blank"
-      rel="noopener noreferrer"
-      >project page<span aria-hidden="true">&nbsp;↗</span><span class="sr-only"
-        > (opens in a new tab)</span
-      ></a
-    >.
-  </p>
+  <Nine />
+
+  <Section title="On the phone">
+    <p>
+      The app plays a melody through the chain, anything from Für&nbsp;Elise to Jingle&nbsp;Bells, and
+      the sound changes as soon as a piece is added or taken away.
+    </p>
+    <p>
+      An animated scene stands on every piece and shows what it does. The chorus has three singers.
+      Four of the effects also have a slider, for example for how long an echo waits before it repeats.
+    </p>
+  </Section>
+
+  <Video
+    still={demo}
+    standIn={demoStandIn}
+    alt="C-Note on a phone. Two connected pieces lie on a table. White dots trace a sine wave over the first, and three singers and a few music notes float above the second."
+    id="_3GZqrv8ZNE"
+    title="C-Note demo video"
+    length="1 minute"
+    ink="brick"
+  >
+    A sine wave through a chorus.
+  </Video>
+
+  <Section title="It started on paper">
+    <p>
+      The cards at the top of this page are early ones, made with marker, crayon and colored paper.
+      Our users were middle schoolers, so we playtested what we made.
+    </p>
+  </Section>
+
+  <figure class="paper" data-ink="paper">
+    <img
+      src={sketch.src}
+      width={sketch.width}
+      height={sketch.height}
+      loading="lazy"
+      decoding="async"
+      alt="Hand-drawn sketch of a phone scanning four puzzle pieces, labeled Sine Wave, LFO, Chorus and Reverb, with music notes coming out of the phone."
+    />
+    <figcaption class="wrap split">
+      <p>An early sketch. The orange piece, an LFO, never made it into the set.</p>
+    </figcaption>
+  </figure>
+
+  <Section title="How it’s built">
+    <p>
+      C-Note is a Unity app, written in C#. ARKit tracks the printed card on each piece, and the app
+      lays a virtual piece over it. When the tab of one enters the slot of another, the two are linked.
+    </p>
+    <p>
+      An effect is only heard if its chain starts with a waveform, so each piece follows its links back
+      to check. When a hand covers a card, the app holds its position for 1.5 seconds, so that the
+      chain doesn’t break.
+    </p>
+    <p>
+      The melodies are MIDI files. Each note sets the pitch of an oscillator in FMOD, the audio engine,
+      and the linked effects shape what comes out.
+    </p>
+    <p>
+      My work included the interface between the AR pieces and the synthesizer, and the logic that
+      switches effects on and off as the chain changes.
+    </p>
+    <Facts
+      items={{
+        Made: '2023, as a team capstone at Michigan',
+        Platform: 'iOS',
+        Engine: 'Unity, C#',
+        Tracking: 'ARKit image tracking, with one printed card per piece',
+        Audio: 'FMOD oscillators and effects, driven by MIDI',
+        Content: 'Nine pieces and eight melodies',
+      }}
+    />
+    <p class="fine">
+      The photograph, the video and parts of this text come from teammate Zach Behrman’s <a
+        class="link"
+        href="https://behrmanz.github.io/projects/7_project/">project page</a
+      > and YouTube channel. The playable pieces were made for this page and do not use the app’s own
+      audio.
+    </p>
+  </Section>
 </Writeup>
 
 <style>
-  figure :global(.signal-chain) {
-    background: #f4f4f5;
-    padding: 0.75rem;
-    forced-color-adjust: none;
+  .photo {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 9;
+    max-height: 94svh;
+    object-fit: cover;
+    object-position: 50% 62%;
+    background-position: 50% 62%;
+    background-size: cover;
   }
 
-  .credit {
-    margin-top: 1.5rem;
-    font-size: 0.8125rem;
-    color: var(--muted);
+  /* The last piece runs off the right edge of the sketch, so the sketch runs off
+     the right edge of the page. */
+  .paper {
+    --drawn: calc(100cqi - var(--margin)); /* how wide */
+    container-type: inline-size;
+    padding-block: clamp(2.5rem, 5vw, 5rem);
+    background: var(--ground);
+    color: var(--text);
+  }
+
+  .paper img {
+    width: var(--drawn);
+    height: auto;
+    margin-left: var(--margin);
+  }
+
+  .paper p {
+    max-width: 24rem;
+    font-size: var(--t-lead);
+    line-height: 1.4;
+  }
+
+  @media (min-width: 53.76rem) {
+    .paper figcaption {
+      margin-top: calc(var(--drawn) * -0.0686); /* beside the notes */
+    }
+  }
+
+  @media (max-width: 53.75rem) {
+    .photo {
+      aspect-ratio: 1;
+      object-position: 46% 50%;
+      background-position: 46% 50%;
+    }
+
+    .paper figcaption {
+      margin-top: 1.5rem;
+    }
+  }
+
+  /* A sheet is as narrow as a phone's window, but there is no need to crop. */
+  @media print {
+    .photo {
+      aspect-ratio: 2 / 1;
+      object-position: 50% 62%;
+    }
+
+    .paper {
+      padding-block: 0;
+      break-inside: avoid;
+    }
+
+    .paper img {
+      width: 4.4in;
+    }
   }
 </style>

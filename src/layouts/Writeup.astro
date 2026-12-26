@@ -1,316 +1,87 @@
 ---
 import Base from './Base.astro';
-import TopNav from '../components/TopNav.astro';
+import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
-import { projects } from '../data/projects';
+import ProjectName from '../components/ProjectName.astro';
+import Scene from '../components/Scene.astro';
+import { projects, type Slug } from '../data/projects';
 import { withBase } from '../lib/url';
 
 interface Props {
-  slug: string;
+  slug: Slug;
 }
 
 const { slug } = Astro.props;
-const writeups = projects.filter((p) => p.writeup);
-const index = writeups.findIndex((p) => p.slug === slug);
-
-if (index === -1) {
-  throw new Error(`Write-up project not found for slug: ${slug}`);
-}
-
-const project = writeups[index];
-const prev = index > 0 ? writeups[index - 1] : undefined;
-const next = index < writeups.length - 1 ? writeups[index + 1] : undefined;
-const metaItems = [project.year, project.kind, project.status].filter(Boolean);
+const index = projects.findIndex((p) => p.slug === slug);
+const project = projects[index];
+const next = projects[(index + 1) % projects.length];
 ---
 
-<Base title={project.name} description={project.summary}>
-  <TopNav current="work" />
-
-  <main id="main" class="page writeup" tabindex="-1">
-    <nav class="crumb" aria-label="Breadcrumb">
-      <a class="mono-meta" href={`${withBase('/')}#work`}><span aria-hidden="true">←&nbsp;</span>All work</a>
-    </nav>
-
-    <header class="head">
-      <div class="meta-clip dot-clip">
-        <p class="mono-meta dot-list">
-          {
-            metaItems.map((item, i) => (
-              <span class="meta-item dot-item">
-                {i > 0 && (
-                  <>
-                    {' '}
-                    <span class="sep" aria-hidden="true">
-                      ·
-                    </span>{' '}
-                  </>
-                )}
-                {item}
-              </span>
-            ))
-          }
-        </p>
-      </div>
-      <h1>{project.name}</h1>
-      <p class="lede">{project.summary}</p>
-      <p class="stack">{project.stack.join(' · ')}</p>
-      {
-        project.links.length > 0 && (
-          <ul class="links">
-            {project.links.map(({ label, href }) => (
-              <li>
-                <a href={href} target="_blank" rel="noopener noreferrer">
-                  {label}<span aria-hidden="true">&nbsp;↗</span><span class="sr-only"
-                    > (opens in a new tab)</span
-                  >
-                </a>
-              </li>
-            ))}
-          </ul>
-        )
-      }
-    </header>
-
-    <article class="prose">
-      <slot />
+<Base title={project.name} description={project.summary} card={slug} ink={project.ink}>
+  <Header current="work" ink={project.ink} />
+  <main id="main" tabindex="-1">
+    <article data-lit={project.ink}>
+      <Scene slug={slug} page />
+      <div class="body"><slot /></div>
     </article>
 
-    <nav class="pager" aria-label="More write-ups">
-      {
-        prev && (
-          <a class="pager-link prev" href={withBase(`/projects/${prev.slug}/`)}>
-            <span class="pager-dir mono-meta">
-              <span aria-hidden="true">←&nbsp;</span>Previous
-            </span>
-            <span class="pager-name">{prev.name}</span>
-          </a>
-        )
-      }
-      {
-        next && (
-          <a class="pager-link next" href={withBase(`/projects/${next.slug}/`)}>
-            <span class="pager-dir mono-meta">
-              Next<span aria-hidden="true">&nbsp;→</span>
-            </span>
-            <span class="pager-name">{next.name}</span>
-          </a>
-        )
-      }
+    <nav class="next" aria-labelledby="next-h" data-ink={next.ink} data-morph={`${next.slug}-ink`}>
+      <a class="wrap" href={withBase(`/projects/${next.slug}/`)}>
+        <span id="next-h" class="label">Next project</span>{' '}
+        <span class="name" data-morph={next.slug}><ProjectName project={next} /></span>
+      </a>
     </nav>
   </main>
-
   <Footer />
 </Base>
 
 <style>
-  .writeup {
-    padding-top: 3rem;
+  .body {
+    padding-block: var(--space-part);
   }
 
-  .crumb a {
-    display: inline-flex;
-    align-items: center;
-    min-width: 24px;
-    min-height: 24px;
-    transition: color 0.15s var(--ease);
+  /* A figure stays close to the text that it belongs to. A new part stands clear. */
+  .body > :global(* + *) {
+    margin-top: var(--space-figure);
   }
 
-  .crumb a:hover,
-  .crumb a:focus-visible {
-    color: var(--accent);
+  .body > :global(* + .part) {
+    margin-top: var(--space-part);
   }
 
-  .head {
-    margin-top: 1.75rem;
+  .next {
+    background: var(--ground);
+    color: var(--text);
   }
 
-  .meta-item {
-    flex: 0 1 auto;
-    max-width: 100%;
+  .next a {
+    display: grid;
+    gap: 0.75rem;
+    padding-block: var(--space-ink);
   }
 
-  .head h1 {
-    margin-top: 0.75rem;
-    font-family: var(--display);
-    font-size: clamp(1.85rem, 1.5rem + 1.4vw, 2.25rem);
-    font-weight: 600;
-    letter-spacing: -0.025em;
-    line-height: 1.15;
-    color: var(--ink);
+  .label {
+    font-size: var(--t-lead);
+    color: var(--quiet);
   }
 
-  .head .lede {
-    margin-top: 0.9rem;
-    font-size: 1.0625rem;
-    line-height: 1.6;
-    color: var(--muted);
-    max-width: 58ch;
-  }
-
-  .head .stack {
-    margin-top: 0.9rem;
-  }
-
-  .links {
-    margin-top: 1.25rem;
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    gap: 0.35rem 1.25rem;
-  }
-
-  .links a {
-    display: inline-flex;
-    align-items: center;
-    min-width: 24px;
-    min-height: 24px;
-    font-size: 0.875rem;
+  .name {
+    width: fit-content;
+    /* "Attention-Gated" is the longest word in a name: 6.75 times as wide as its type is tall. */
+    font-size: min(var(--t-page), (100vw - 2 * var(--gutter)) / 6.85);
     font-weight: 500;
-    color: var(--ink);
-    text-decoration: underline;
-    text-decoration-color: var(--accent);
-    text-decoration-thickness: 1px;
-    text-underline-offset: 0.2em;
-    transition: color 0.15s var(--ease);
+    line-height: 0.95;
+    letter-spacing: -0.045em;
+    transition: color 0.25s var(--ease);
   }
 
-  .links a:hover,
-  .links a:focus-visible {
+  .next a:hover .name {
     color: var(--accent);
   }
 
-  /* --------------------------------------------------------------- prose */
-  .prose {
-    margin-top: 2.75rem;
-    counter-reset: h;
-    display: flex;
-    flex-direction: column;
-    gap: 1.15rem;
-    color: var(--body);
-  }
-
-  .prose :global(h2) {
-    position: relative;
-    counter-increment: h;
-    margin-top: 2.25rem;
-    padding-top: 1.75rem;
-    border-top: 1px solid var(--border);
-    font-family: var(--display);
-    font-size: 1.25rem;
-    font-weight: 600;
-    letter-spacing: -0.02em;
-    line-height: 1.2;
-    color: var(--ink);
-  }
-
-  .prose :global(h2)::before {
-    content: '';
-    position: absolute;
-    top: 0;
-    right: calc(2ch + 0.71em);
-    transform: translateY(-50%);
-    z-index: 1;
-    width: 0.5em;
-    height: 0.5em;
-    font-family: var(--mono);
-    font-size: 0.625rem;
-    background: var(--accent);
-    clip-path: polygon(0 0, 100% 50%, 0 100%);
-  }
-
-  .prose :global(h2)::after {
-    content: counter(h, decimal-leading-zero) / '';
-    position: absolute;
-    top: 0;
-    right: 0;
-    transform: translateY(-50%);
-    background: var(--bg);
-    padding-left: calc(0.6rem + 0.85em);
-    font-family: var(--mono);
-    font-size: 0.625rem;
-    line-height: 1;
-    letter-spacing: 0.18em;
-    font-variant-numeric: tabular-nums;
-    color: var(--accent);
-  }
-
-  .prose :global(figure) {
-    margin: 0.75rem 0;
-  }
-
-  .prose :global(figure img) {
-    border-radius: 10px;
-    border: 1px solid var(--border);
-    width: 100%;
-    height: auto;
-  }
-
-  .prose :global(figcaption) {
-    margin-top: 0.65rem;
-    font-size: 0.8125rem;
-    line-height: 1.5;
-    color: var(--muted);
-  }
-
-  .prose :global(kbd) {
-    font-family: var(--mono);
-    font-size: 0.85em;
-    padding: 0.1em 0.4em;
-    border: 1px solid var(--border-strong);
-    border-radius: 4px;
-    background: var(--surface);
-    color: var(--ink);
-  }
-
-  /* --------------------------------------------------------------- pager */
-  .pager {
-    margin-top: 3.5rem;
-    padding-top: 1.75rem;
-    border-top: 1px solid var(--border);
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    align-items: flex-start;
-    gap: 1.25rem;
-  }
-
-  .pager-link {
-    display: flex;
-    flex-direction: column;
-    gap: 0.25rem;
-    min-width: 44px;
-    min-height: 44px;
-  }
-
-  .pager-link.next {
-    margin-left: auto;
-    align-items: flex-end;
-    text-align: right;
-  }
-
-  .pager-dir {
-    transition: color 0.15s var(--ease);
-  }
-
-  .pager-name {
-    font-family: var(--sans);
-    font-size: 1rem;
-    font-weight: 600;
-    color: var(--ink);
-    text-decoration: underline;
-    text-decoration-color: transparent;
-    text-decoration-thickness: 1px;
-    text-underline-offset: 0.2em;
-    transition: text-decoration-color 0.15s var(--ease);
-  }
-
-  .pager-link:hover .pager-dir,
-  .pager-link:focus-visible .pager-dir {
-    color: var(--accent);
-  }
-
-  .pager-link:hover .pager-name,
-  .pager-link:focus-visible .pager-name {
-    text-decoration-color: var(--accent);
+  @media print {
+    .next {
+      display: none;
+    }
   }
 </style>

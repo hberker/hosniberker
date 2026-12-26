@@ -4,59 +4,54 @@ export interface Role {
   url: string;
   role: string;
   paragraphs: string[];
-  stack?: string[];
 }
 
 export const experience: Role[] = [
   {
-    when: '2023 – now',
+    when: 'joined in 2023',
     org: 'Bloomberg',
     url: 'https://www.bloomberg.com/company/',
     role: 'Senior Software Engineer',
     paragraphs: [
-      'I work on AI surveillance. I train, fine-tune and deploy models that flag trader abuse, and I build the annotation pipelines, deattribution and evaluation datasets behind them.',
-      'My first years here were on the C++ snapshot systems behind derivatives pricing for trading and risk teams. There I cut response time by 90% on a service that handles 2.6M requests a day.',
+      'I work on AI for trade surveillance. I\u00a0train, fine-tune and deploy models that flag trader abuse, and I\u00a0build the annotation pipelines, the deattribution of sensitive data and the evaluation datasets behind them.',
+      'My first years here were on the C++ snapshot systems behind derivatives pricing, which trading and risk teams rely on to agree on the same numbers. I\u00a0cut response time by 90% on a service that handles 2.6 million requests\u00a0a\u00a0day.',
     ],
-    stack: ['Python', 'fine-tuning', 'evals', 'human-in-the-loop', 'C++'],
   },
   {
-    when: 'Summer 2022',
+    when: 'summer 2022',
     org: 'Google',
     url: 'https://www.google.com/photos/about/',
     role: 'Software Engineer Intern',
     paragraphs: [
-      'Built image-editing features for the new collage editor in Google Photos (over a billion users) and wired a face-detection ML service into its post-editing flow. Wrote the design docs and led the implementation reviews with engineers and PMs across Photos.',
+      'I built image-editing features for the new collage editor in Google Photos, which has over a billion users, and wired a face-detection service into it. I\u00a0also wrote the design docs and led the implementation reviews.',
     ],
   },
   {
-    when: '2020 – 2022',
+    when: '2020 to 2022',
     org: 'TechSmith',
     url: 'https://www.techsmith.com/camtasia/',
     role: 'Software Engineer Intern',
     paragraphs: [
-      'Several part-time and full-time stints on the Camtasia video editor for Windows. Shipped 25+ features, among them an accessibility mode that lets people with limited mouse use get around the app, and end-to-end video processing tools serving 70M+ users.',
+      'Several stints on Camtasia, the video editor, in C# and C++. I\u00a0shipped more than 25 features, among them an accessibility mode for people who can’t easily use a mouse, and worked on video processing tools with more than 70 million users.',
     ],
-    stack: ['C#', 'C++', 'XAML'],
   },
   {
-    when: 'Summer 2021',
+    when: 'summer 2021',
     org: 'Vectorworks',
     url: 'https://www.vectorworks.net',
     role: 'Software Engineer Intern',
     paragraphs: [
-      'Wrote Python tools that process localization text and merge relational datasets, working directly with a director on internal data workflows.',
+      'I wrote Python tools that process localization text and merge relational datasets.',
     ],
-    stack: ['Python'],
   },
   {
-    when: '2019 – 2020',
+    when: '2019 to 2020',
     org: 'Fraunhofer USA',
     url: 'https://www.fraunhofer.org',
     role: 'Software Engineering Intern',
     paragraphs: [
-      'Programmed and tested a Raspberry Pi monitor that logged temperature during diamond-creation experiments. It read analog sensors through an ADC.',
+      'I programmed and tested a Raspberry Pi that logged the temperature while the lab made diamonds.',
     ],
-    stack: ['Python', 'Raspberry Pi'],
   },
   {
     when: '2023',
@@ -64,7 +59,8 @@ export const experience: Role[] = [
     url: 'https://cse.engin.umich.edu',
     role: 'BSE, Computer Science',
     paragraphs: [
-      'Magna cum laude. Coursework in advanced operating systems, computer vision, computer networks and quantum computing.',
+      'Magna cum laude, with courses in advanced operating systems, computer vision, networks and quantum computing.',
+      'For classes I ran Grover’s algorithm on IBM’s quantum computers, built a search engine for six million Wikipedia pages and wrote a thread library, a virtual memory pager and a network file system in C++.',
     ],
   },
 ];

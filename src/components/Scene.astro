@@ -1,0 +1,249 @@
+---
+/**
+ * A project printed on its own ink: a stretch of the home page, and the top of the
+ * project's own page. C-Note opens with its cards; the others with their name.
+ */
+import Changes from './Changes.astro';
+import ProjectName from './ProjectName.astro';
+import Confession from './figures/Confession.astro';
+import Dictation from './figures/Dictation.astro';
+import Neck from './figures/Neck.astro';
+import Pieces from './figures/Pieces.astro';
+import Shredder from './figures/Shredder.astro';
+import Tracer from './figures/Tracer.astro';
+import { cards as short, projects, type CardSlug, type Project, type Slug } from '../data/projects';
+import { withBase } from '../lib/url';
+
+interface Props {
+  slug: Slug | CardSlug;
+  /** The top of the project's own page */
+  page?: boolean;
+  /** On the home page, with less room */
+  small?: boolean;
+}
+
+const { slug, page = false, small = false } = Astro.props;
+const project: Omit<Project, 'ink'> & { ink: string } = [...projects, ...short].find((p) => p.slug === slug)!;
+const written = projects.some((p) => p.slug === slug); // has a page to go to
+const text = (small && project.brief) || project.summary;
+const [before, rest] = project.after ? text.split(project.after.name) : [text];
+const Figure = {
+  'attention-gated-steering': Confession,
+  cnote: Pieces,
+  'ray-tracer': Tracer,
+  'pasta-shredder': Shredder,
+  'guitar-trainer': Neck,
+  wisprfree: Dictation,
+}[slug];
+// What the figure has to say, from the first word to the longest.
+const says = {
+  cnote: ['These are our paper prototypes. Click one to take it out.'],
+  'ray-tracer': ['Drag the sun, or click a ball to change what it is made of.'],
+  'pasta-shredder': ['Shred it five times.', 'Four copies, a quarter each.'],
+}[slug as string];
+const cards = slug === 'cnote';
+const [Room, Name] = page ? ['header' as const, 'h1' as const] : ['article' as const, 'h3' as const];
+const id = `${slug}-name`;
+---
+
+<Room
+  class:list={['scene', { cards, page, small }]}
+  data-ink={project.ink}
+  data-scene={slug}
+  data-morph={`${slug}-ink`}
+  aria-labelledby={page ? undefined : id}
+>
+  {cards && <div class="live figure" data-morph={`${slug}-figure`}><Figure /></div>}
+  <div class="wrap split about">
+    <Name id={id} class="name">
+      {
+        page || !written ? (
+          <span data-morph={slug}><ProjectName project={project} /></span>
+        ) : (
+          <a href={withBase(`/projects/${slug}/`)} data-morph={slug}><ProjectName project={project} /></a>
+        )
+      }
+    </Name>
+    <div class="words" data-morph={`${slug}-words`}>
+      <p>
+        {before}{project.after && <a class="link" href={project.after.href}>{project.after.name}</a>}{rest}
+      </p>
+      {
+        says && (
+          <Changes class="says needs-js" longest={says.at(-1)!} aria-live="polite" data-says>
+            {says[0]}
+          </Changes>
+        )
+      }
+      <ul class="links">
+        {cards && <li class="needs-js"><button class="btn main" type="button" aria-pressed="false" data-play>Play it</button></li>}
+        {slug === 'pasta-shredder' && <li class="needs-js"><button class="btn main" type="button" data-shred>Shred it</button></li>}
+        {
+          !page && written && (
+            <li>
+              <a class="link" href={withBase(`/projects/${slug}/`)}>
+                How it works<span class="sr-only">: {project.name}</span>
+              </a>
+            </li>
+          )
+        }
+        {
+          project.links.map(({ label, href }) => (
+            <li>
+              <a class="link" href={href}>
+                {label}
+                <span class="sr-only">: {project.name}</span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </div>
+  {!cards && <div class="live figure" data-morph={`${slug}-figure`}><Figure small={small} /></div>}
+</Room>
+
+<style>
+  .scene {
+    container-type: inline-size;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    gap: clamp(2.75rem, 5.6cqi, 5.5rem);
+    padding-block: var(--space-ink);
+    background: var(--ground);
+    color: var(--text);
+  }
+
+  .name {
+    font-size: var(--t-section);
+    line-height: 1;
+    letter-spacing: -0.03em;
+  }
+
+  .name a,
+  .name span[data-morph] {
+    display: block;
+    width: fit-content;
+  }
+
+  /* So that the longest name breaks at the same word in any typeface. */
+  @media (max-width: 27.4rem), (min-width: 53.76rem) {
+    .name {
+      max-width: 9.5em;
+    }
+  }
+
+  .name a {
+    transition: color 0.2s var(--ease);
+  }
+
+  .name a:hover {
+    color: var(--accent);
+  }
+
+  .cards .name {
+    font-size: clamp(min(4.5rem, 21vw), 11.2vw, 11rem);
+    line-height: 0.8;
+    letter-spacing: -0.055em;
+  }
+
+  .words {
+    display: grid;
+    gap: 1rem;
+    max-width: 38rem;
+    font-size: var(--t-lead);
+    line-height: 1.5;
+  }
+
+  .words :global(.says) {
+    color: var(--accent);
+  }
+
+  /* The strips stand out beyond the photo, but not beyond the card. */
+  .scene[data-scene='pasta-shredder'] {
+    gap: 0;
+    padding-bottom: 0;
+    overflow-x: clip;
+  }
+
+  /* Its picture is the rest of the card, down to the edge. */
+  .scene[data-scene='ray-tracer'] {
+    grid-template-rows: auto minmax(0, 1fr);
+    gap: 0;
+    padding-bottom: 0;
+  }
+
+  .small {
+    gap: clamp(1.75rem, 3.4cqi, 2.5rem);
+    padding-block: calc(var(--space-ink) * 0.62);
+  }
+
+  .small .name {
+    font-size: var(--t-title);
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+  }
+
+  .small .words {
+    gap: 0.5rem;
+    font-size: var(--t-read);
+  }
+
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0 1.6rem;
+    font-size: 1.0625rem;
+  }
+
+  .links .link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+  }
+
+  /* As wide as the longest that they say, so that the links beside them stay put */
+  .links .btn {
+    min-width: 6rem;
+  }
+
+  .links [data-shred] {
+    min-width: 7.25rem;
+  }
+
+  @media (max-width: 53.75rem) {
+    .words {
+      margin-top: 1.25rem;
+    }
+
+    .cards .words {
+      margin-top: 1.75rem;
+    }
+  }
+
+  @media print {
+    .scene {
+      display: block;
+      padding-block: 2rem 0;
+      break-inside: avoid;
+    }
+
+    .words,
+    .cards .words {
+      margin-top: 0.85rem;
+    }
+
+    .cards .name {
+      font-size: var(--t-section);
+      line-height: 1;
+      letter-spacing: -0.03em;
+    }
+
+    .words :global(.says),
+    .links .needs-js {
+      display: none;
+    }
+  }
+</style>

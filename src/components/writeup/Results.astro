@@ -1,0 +1,356 @@
+---
+import { mean, tasks, type Rate } from '../../data/results';
+
+const rows = [...tasks, mean];
+const methods = [
+  { key: 'none', name: 'No steering' },
+  { key: 'lora', name: 'LoRA, 48 layers' },
+  { key: 'ags', name: 'AGS' },
+] as const;
+const span = ([, low, high]: Rate) => `${low.toFixed(1)} to ${high.toFixed(1)}`;
+---
+
+<figure class="wrap results" data-results>
+  <table role="table">
+    <caption>Honest replies in cases where the model had lied</caption>
+    <thead role="rowgroup">
+      <tr role="row">
+        <th role="columnheader" scope="col" class="task"><span class="sr-only">Situation</span></th>
+        <th role="columnheader" scope="col" class="track axis" aria-hidden="true">
+          {[0, 25, 50, 75, 100].map((n) => <span style={`--x:${n}`}>{n}%</span>)}
+        </th>
+        {
+          methods.map(({ key, name }) => (
+            <th role="columnheader" scope="col" class="value">
+              <i class:list={['mark', key]} aria-hidden="true" />
+              {name}
+            </th>
+          ))
+        }
+      </tr>
+    </thead>
+    <tbody role="rowgroup">
+      {
+        rows.map((row) => (
+          <tr role="row" class:list={{ mean: row === mean }} style={`--from:${row.none[0]}`}>
+            <th role="rowheader" scope="row" class="task">
+              {row.task}
+            </th>
+            <td role="cell" class="track" aria-hidden="true">
+              {[0, 25, 50, 75, 100].map((n) => (
+                <span class="grid" style={`--x:${n}`} />
+              ))}
+              {methods.map(({ key }) => {
+                const [x, low, high] = row[key];
+                return (
+                  <>
+                    <span class:list={['range', key]} style={`--low:${low};--high:${high};--x:${x}`} />
+                    <i class:list={['mark', key]} style={`--x:${x}`} />
+                  </>
+                );
+              })}
+            </td>
+            {methods.map(({ key, name }) => (
+              <td role="cell" class:list={['value', key]} data-name={name}>
+                <i class:list={['mark', key]} aria-hidden="true" />
+                {row[key][0].toFixed(1)}%
+                <span class="sr-only">, 95% interval {span(row[key])}</span>
+              </td>
+            ))}
+          </tr>
+        ))
+      }
+    </tbody>
+  </table>
+  <figcaption class="below">
+    <p>
+      Asked again without steering, the model is sometimes honest. Bars show 95% intervals.
+    </p>
+  </figcaption>
+</figure>
+
+<script>
+  import { onFirstView, reducedMotion } from '../../scripts/frame';
+
+  // Both start where Gemma is without steering, and go where steering takes it.
+  const figure = document.querySelector<HTMLElement>('[data-results]')!;
+  if (!reducedMotion()) {
+    figure.dataset.results = 'waiting';
+    onFirstView(figure, () => (figure.dataset.results = 'run'), 0.35);
+  }
+</script>
+
+<style>
+  .results {
+    --ags: var(--accent);
+    --mark: 0.9375rem;
+  }
+
+  table,
+  thead,
+  tbody {
+    display: block;
+  }
+
+  caption {
+    display: block;
+    font-size: var(--t-lead);
+    line-height: 1.4;
+    color: var(--text);
+    text-align: left;
+  }
+
+  thead {
+    margin-top: clamp(1.5rem, 2.4vw, 2.25rem);
+  }
+
+  tr {
+    display: grid;
+    grid-template-columns: minmax(0, 13.5rem) minmax(0, 1fr) 7rem 8.5rem 5rem;
+    column-gap: 2rem;
+    align-items: center;
+    min-height: 3.75rem;
+  }
+
+  thead tr {
+    align-items: end;
+    min-height: 0;
+    padding-bottom: 0.5rem;
+  }
+
+  .mean {
+    margin-top: 0.75rem;
+    border-top: 1px solid var(--rule);
+    padding-top: 0.75rem;
+  }
+
+  th {
+    font-weight: 400;
+    text-align: left;
+  }
+
+  .task {
+    font-size: var(--t-lead);
+    line-height: 1.25;
+  }
+
+  .value {
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+    color: var(--quiet);
+  }
+
+  .value.ags {
+    color: var(--text);
+    font-weight: 500;
+  }
+
+  thead .value {
+    font-size: var(--t-small);
+    line-height: 1.3;
+    white-space: nowrap;
+  }
+
+  tbody .value .mark {
+    display: none;
+  }
+
+  /* ------------------------------------------------------------------ track */
+  .track {
+    position: relative;
+    isolation: isolate;
+    align-self: stretch;
+    margin-inline: calc(var(--mark) / 2);
+  }
+
+  .track > * {
+    position: absolute;
+    left: calc(var(--x) * 1%);
+  }
+
+  .axis {
+    height: 1.3em;
+    font-size: var(--t-small);
+    line-height: 1.3;
+    color: var(--faint);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .axis span {
+    transform: translateX(-50%);
+  }
+
+  .grid {
+    inset-block: 0;
+    width: 1px;
+    background: var(--rule);
+  }
+
+  .mark {
+    display: inline-block;
+    width: var(--mark);
+    height: var(--mark);
+    border-radius: 50%;
+    vertical-align: -0.1em;
+  }
+
+  .track .mark {
+    z-index: 1; /* over every interval, not only its own */
+    top: 50%;
+    translate: -50% -50%;
+  }
+
+  .mark.none {
+    width: 2px;
+    height: 1.375rem;
+    border-radius: 1px;
+    background: var(--quiet);
+    vertical-align: -0.35em;
+  }
+
+  .mark.lora {
+    background: var(--ground);
+    box-shadow: inset 0 0 0 2px var(--text);
+  }
+
+  .mark.ags {
+    background: var(--ags);
+  }
+
+  thead .mark {
+    margin-right: 0.35em;
+  }
+
+  thead .mark.none {
+    margin-right: 0.6em;
+  }
+
+  .track .range {
+    top: calc(50% - 1.5px);
+    left: calc(var(--low) * 1%);
+    width: calc((var(--high) - var(--low)) * 1%);
+    height: 3px;
+    border-radius: 2px;
+    opacity: 0.45;
+    background: var(--text);
+  }
+
+  .range.ags {
+    background: var(--ags);
+  }
+
+  .range.none {
+    display: none;
+  }
+
+  .mark,
+  .track > * {
+    print-color-adjust: exact;
+  }
+
+  /* ----------------------------------------------------------------- motion */
+  @media screen {
+    [data-results='waiting'] tbody .track .mark {
+      left: calc(var(--from) * 1%);
+    }
+
+    [data-results='waiting'] .range {
+      opacity: 0;
+    }
+  }
+
+  [data-results='run'] tbody .track .mark {
+    transition: left 1.1s var(--ease);
+  }
+
+  [data-results='run'] .range {
+    transition: opacity 0.5s var(--ease) 0.9s;
+  }
+
+  @media (max-width: 67.5rem) {
+    tr {
+      grid-template-columns: minmax(0, 11.5rem) minmax(0, 1fr) 5.5rem 5.5rem 4rem;
+      column-gap: 1.5rem;
+    }
+
+    thead .value {
+      white-space: normal;
+    }
+  }
+
+  @media screen and (max-width: 53.75rem) {
+    tr {
+      grid-template-columns: repeat(3, auto);
+      justify-content: space-between;
+      gap: 0.25rem 0.5rem;
+      padding-block: 0.85rem;
+    }
+
+    .task,
+    .track {
+      grid-column: 1 / -1;
+    }
+
+    tbody .track {
+      height: 2.25rem;
+    }
+
+    thead .task {
+      display: none;
+    }
+
+    /* The legend goes above, the scale stays on the tracks. */
+    thead .axis {
+      order: 2;
+      margin-top: 1rem;
+    }
+
+    .value {
+      font-size: var(--t-small);
+      text-align: left;
+      white-space: nowrap;
+    }
+
+    tbody .value .mark {
+      display: inline-block;
+      margin-right: 0.35em;
+    }
+
+    .mean {
+      padding-top: 1.25rem;
+    }
+  }
+
+  @media screen and (max-width: 16rem) {
+    tr {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .axis span:nth-child(even) {
+      display: none;
+    }
+  }
+
+  @media (forced-colors: active) {
+    .mark,
+    .track > * {
+      forced-color-adjust: none;
+      --text: CanvasText;
+      --quiet: CanvasText;
+      --faint: CanvasText;
+      --rule: GrayText;
+      --ground: Canvas;
+      --ags: Highlight;
+    }
+  }
+
+  @media print {
+    .results {
+      break-inside: avoid;
+    }
+
+    tr {
+      min-height: 2.5rem;
+    }
+  }
+</style>

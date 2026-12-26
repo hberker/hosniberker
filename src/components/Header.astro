@@ -1,0 +1,246 @@
+---
+import { site } from '../data/site';
+import { withBase } from '../lib/url';
+
+interface Props {
+  current?: 'home' | 'work' | 'film';
+  /** The home page opens on a photograph with the name already in it, so the
+      bar starts as dark links on the sky and only becomes a bar after it. */
+  overSky?: boolean;
+  /** What the page opens on */
+  ink?: 'moss' | 'brick' | 'maple' | 'dusk' | 'night';
+}
+
+const { current, overSky = false, ink = 'night' } = Astro.props;
+const home = withBase('/');
+---
+
+<header class:list={['bar', { 'over-sky': overSky }]} data-bar data-morph="bar">
+  <div class="half" data-ink={ink} data-side="left"></div>
+  <div class="half" data-ink={ink} data-side="right"></div>
+  <div class="wrap inner">
+    <a class="brand" href={home} aria-current={current === 'home' ? 'page' : undefined} data-ink={ink} data-side="left">
+      {site.name}
+    </a>
+    <nav aria-label="Site" data-ink={ink} data-side="right">
+      <ul>
+        <li>
+          <a href={`${home}#work`} aria-current={current === 'work' ? 'true' : undefined}>Work</a>
+        </li>
+        <li><a href={`${home}#experience`}>Experience</a></li>
+        <li>
+          <a href={withBase('/film/')} aria-current={current === 'film' ? 'page' : undefined}>Film</a>
+        </li>
+        <li class="roomy"><a href={`mailto:${site.email}`}>Email</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<script>
+  const bar = document.querySelector<HTMLElement>('[data-bar]')!;
+
+  // On the home page, swap the sky bar for the solid one once the ridge has gone.
+  // On the way back the solid one slides out before it goes.
+  const mark = document.querySelector('[data-bar-mark]');
+  if (mark && bar.classList.contains('over-sky')) {
+    let leaving = 0;
+    new IntersectionObserver(([entry]) => {
+      const past = !entry.isIntersecting && entry.boundingClientRect.top < 0;
+      clearTimeout(leaving);
+      bar.classList.toggle('is-leaving', !past);
+      if (past) bar.classList.add('is-solid');
+      else leaving = window.setTimeout(() => bar.classList.remove('is-solid'), 300);
+    }).observe(mark);
+  }
+
+  // The bar takes on the ink of what is under it, each half for itself, since two
+  // projects can stand side by side. At the top of a page that is what comes first.
+  const main = document.querySelector('main')!;
+  const inks = [...document.querySelectorAll<HTMLElement>('main [data-ink], footer [data-ink]')];
+  const halves = [...bar.querySelectorAll<HTMLElement>('[data-side]')];
+  const blend = () => {
+    const y = Math.max(bar.offsetHeight / 2, main.getBoundingClientRect().top + 1);
+    const boxes = inks.map((el) => ({ ink: el.dataset.ink!, box: el.getBoundingClientRect() }));
+    for (const half of halves) {
+      const x = innerWidth * (half.dataset.side === 'left' ? 0.25 : 0.75);
+      const under = boxes.find(({ box }) => box.top <= y && box.bottom > y && box.left <= x && box.right > x);
+      half.dataset.ink = under?.ink ?? 'night';
+    }
+  };
+  blend();
+
+  // Out of the way while reading down the page, back on the way up.
+  let last = scrollY;
+  addEventListener(
+    'scroll',
+    () => {
+      blend();
+      const y = scrollY;
+      if (Math.abs(y - last) < 8) return;
+      bar.classList.toggle('is-away', y > last && y > 160);
+      last = y;
+    },
+    { passive: true }
+  );
+</script>
+
+<style>
+  .bar {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    transition: transform 0.45s var(--ease);
+  }
+
+  .half {
+    position: absolute;
+    inset: 0 calc(50% - 1px) 0 0;
+    background: var(--ground);
+    transition: background-color 0.25s var(--ease);
+  }
+
+  .half + .half {
+    inset: 0 0 0 50%;
+  }
+
+  /* One pixel further than its height, which is rarely a whole number of pixels. */
+  .bar.is-away:not(:focus-within) {
+    transform: translateY(calc(-100% - 1px));
+  }
+
+  .inner {
+    position: relative;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    column-gap: 1.5rem;
+    padding-block: 0.8rem;
+  }
+
+  .brand,
+  nav a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    white-space: nowrap;
+  }
+
+  .brand {
+    font-size: 1.1875rem;
+    font-weight: 550;
+    letter-spacing: -0.01em;
+    color: var(--text);
+    transition: color 0.2s var(--ease);
+  }
+
+  nav ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: clamp(1rem, 2.4vw, 2.25rem);
+  }
+
+  nav a {
+    font-size: 1.0625rem;
+    color: var(--soft);
+    transition: color 0.2s var(--ease);
+  }
+
+  nav a[aria-current] {
+    color: var(--text);
+  }
+
+  .brand:hover,
+  nav a:hover {
+    color: var(--accent);
+  }
+
+  /* ----------------------------------------------------------- over the sky */
+  .over-sky:not(.is-solid) {
+    position: absolute;
+    inset: 0 0 auto;
+    transform: none;
+    transition: none;
+  }
+
+  .over-sky:not(.is-solid) .half,
+  .over-sky:not(.is-solid) .brand {
+    display: none;
+  }
+
+  .over-sky:not(.is-solid) .inner {
+    justify-content: flex-end;
+  }
+
+  .over-sky:not(.is-solid) nav a {
+    color: var(--on-sky);
+    font-weight: 500;
+  }
+
+  .over-sky:not(.is-solid) nav a:focus-visible {
+    outline-color: var(--on-sky);
+  }
+
+  .over-sky:not(.is-solid) nav a:hover {
+    color: #000;
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.25em;
+  }
+
+  .over-sky.is-solid {
+    position: fixed;
+    inset: 0 0 auto;
+  }
+
+  .over-sky.is-solid.is-leaving {
+    transform: translateY(calc(-100% - 1px));
+    transition-duration: 0.3s;
+  }
+
+  @media (max-width: 30rem) {
+    /* On a phone the address is at the foot of the first screen and of every page. */
+    .roomy {
+      display: none;
+    }
+
+    .inner {
+      column-gap: 0.4rem;
+      padding-block: 0.4rem;
+    }
+
+    /* The room between the links belongs to them, for a finger. */
+    nav {
+      --room: clamp(0.3rem, (100vw - 18.5rem) / 5, 0.55rem);
+    }
+
+    nav ul {
+      gap: 0;
+      margin-right: calc(-1 * var(--room));
+    }
+
+    nav a {
+      padding-inline: var(--room);
+    }
+  }
+
+  @media (max-width: 22rem) {
+    .brand {
+      font-size: 1.0625rem;
+    }
+  }
+
+  @media print {
+    .bar {
+      position: static;
+      transform: none !important;
+    }
+
+    .over-sky,
+    .half,
+    nav {
+      display: none;
+    }
+  }
+</style>

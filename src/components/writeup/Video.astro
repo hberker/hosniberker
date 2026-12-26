@@ -1,0 +1,213 @@
+---
+/**
+ * A still from a phone's screen recording, on a phone. The video is on YouTube, and
+ * nothing is asked of YouTube until someone wants to see it: then it plays in a dialog
+ * over the page. Without scripts the button is what it is here, a link to the video.
+ */
+import { Picture } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import type { projects } from '../../data/projects';
+
+type Ink = (typeof projects)[number]['ink'];
+
+interface Props {
+  still: ImageMetadata;
+  standIn: string; // what shows until the still has loaded, from lib/photos.ts
+  alt: string;
+  id: string; // youtube.com/watch?v=<id>
+  title: string;
+  length: string;
+  ink: Ink;
+}
+
+const { still, standIn, alt, id, title, length, ink } = Astro.props;
+const page = `https://www.youtube.com/watch?v=${id}`;
+---
+
+<div class="plate" data-ink={ink} data-video={id}>
+  <figure class="wrap">
+    <div class="phone" data-screen>
+      <Picture
+        src={still}
+        alt={alt}
+        style={`background-image: ${standIn}`}
+        formats={['avif']}
+        fallbackFormat="jpg"
+        widths={[640, 960, 1100]}
+        sizes="(max-width: 45rem) 34rem, (max-width: 53.75rem) 92vw, (max-width: 96rem) 64vw, 68rem"
+        quality={78}
+      />
+    </div>
+    <figcaption class="below">
+      <p><slot /></p>
+      <a class="btn main" href={page} data-watch>
+        <svg viewBox="0 0 10 12" aria-hidden="true"><path d="M1.5 1.6v8.8L9 6z"></path></svg>
+        Watch the demo, {length}
+      </a>
+    </figcaption>
+  </figure>
+
+  <dialog aria-label={title} data-player>
+    <div class="player" data-place></div>
+    <div class="bar">
+      <p>{title}</p>
+      <div class="controls">
+        <a class="btn" href={page}>Open on YouTube</a>
+        <button class="btn" type="button" data-close autofocus>Close</button>
+      </div>
+    </div>
+  </dialog>
+</div>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-video]').forEach((root) => {
+    const dialog = root.querySelector<HTMLDialogElement>('[data-player]')!;
+    const place = dialog.querySelector<HTMLElement>('[data-place]')!;
+
+    const open = () => {
+      const player = document.createElement('iframe');
+      player.src = `https://www.youtube-nocookie.com/embed/${root.dataset.video}?autoplay=1&playsinline=1&rel=0`;
+      player.title = dialog.ariaLabel!;
+      player.allow = 'autoplay; encrypted-media; fullscreen; picture-in-picture';
+      player.referrerPolicy = 'strict-origin-when-cross-origin'; // it will not play without one
+      place.replaceChildren(player);
+      dialog.showModal();
+    };
+
+    root.querySelector('[data-watch]')!.addEventListener('click', (e) => {
+      const { metaKey, ctrlKey, shiftKey, altKey } = e as MouseEvent;
+      if (metaKey || ctrlKey || shiftKey || altKey) return;
+      e.preventDefault();
+      open();
+    });
+    const screen = root.querySelector<HTMLElement>('[data-screen]')!;
+    screen.style.cursor = 'pointer';
+    screen.addEventListener('click', open);
+
+    dialog.querySelector('[data-close]')!.addEventListener('click', () => dialog.close());
+    dialog.addEventListener('close', () => place.replaceChildren()); // which also stops it
+  });
+</script>
+
+<style>
+  .plate {
+    overflow: clip;
+  }
+
+  .phone {
+    padding: 0.7rem;
+    border-radius: 6.4% / 13.4%;
+    background: #0b0d09;
+    box-shadow: 0 1.6rem 2.6rem -0.9rem rgb(0 0 0 / 0.55);
+  }
+
+  /* As round as the corners of the phone that it was recorded on. */
+  .phone :global(img) {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: 5.6% / 12%;
+    background-size: cover;
+  }
+
+  .btn svg {
+    width: 0.625rem;
+    fill: currentColor;
+    stroke: currentColor;
+    stroke-width: 1.5;
+    stroke-linejoin: round;
+  }
+
+  dialog {
+    width: 100vw;
+    max-width: none;
+    height: 100dvh;
+    max-height: none;
+    border: 0;
+    background: #000; /* as the bars in the video are */
+    color: var(--text);
+    overflow: hidden;
+  }
+
+  dialog[open] {
+    display: grid;
+    grid-template-rows: minmax(0, 1fr) auto;
+    animation: arrive 0.3s var(--ease);
+  }
+
+  dialog::backdrop {
+    background: #000;
+  }
+
+  @keyframes arrive {
+    from {
+      opacity: 0;
+    }
+  }
+
+  .player {
+    display: grid;
+    place-items: center;
+    container-type: size;
+  }
+
+  .player :global(iframe) {
+    width: min(100cqw, 100cqh * 16 / 9);
+    aspect-ratio: 16 / 9;
+    border: 0;
+  }
+
+  .bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem 2rem;
+    padding: 1rem var(--gutter) max(1rem, env(safe-area-inset-bottom));
+  }
+
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+  }
+
+  :global(html:has(dialog[open])) {
+    overflow: hidden;
+  }
+
+  /* Where there is room, the words stand at the foot of the phone. */
+  @media (min-width: 53.76rem) {
+    figure {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: end;
+      gap: clamp(2rem, 3vw, 3rem);
+    }
+
+    .below {
+      flex-direction: column;
+      align-items: start;
+      margin-top: 0;
+    }
+  }
+
+  @media (max-width: 45rem) {
+    /* It runs off the edge, so that both pieces can be made out. */
+    .phone {
+      width: 35rem;
+    }
+  }
+
+  @media print {
+    figure {
+      break-inside: avoid;
+    }
+
+    .phone {
+      width: 4in;
+      padding: 0;
+      box-shadow: none;
+    }
+  }
+</style>

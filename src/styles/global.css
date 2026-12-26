@@ -1,66 +1,200 @@
-/* -------------------------------------------------------- fallback fonts */
-/* Metric-adjusted fallbacks so the swap to the web fonts doesn't shift
-   layout. Overrides derived from the actual font metrics (Inter: ascent
-   1984/2048, descent 494/2048) and an empirically measured width ratio
-   vs the local fallback. */
+/* ------------------------------------------------------------------ type */
+/* The one typeface. Text waits a tenth of a second for it, by when a preloaded
+   file has nearly always arrived, before it shows in the fallback. */
 @font-face {
-  font-family: 'Inter Fallback';
-  src: local('Arial');
-  size-adjust: 107.2%;
-  ascent-override: 90.37%;
-  descent-override: 22.5%;
+  font-family: 'National Park';
+  src: url('@fontsource-variable/national-park/files/national-park-latin-wght-normal.woff2')
+    format('woff2');
+  font-weight: 200 800;
+  font-display: fallback;
+}
+
+@font-face {
+  font-family: 'National Park';
+  src: url('@fontsource-variable/national-park/files/national-park-latin-ext-wght-normal.woff2')
+    format('woff2');
+  font-weight: 200 800;
+  font-display: fallback;
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+1E00-1E9F, U+20A0-20AB, U+20AD-20C0;
+}
+
+/* The same file again for the name on the home page, which would sooner come
+   up late than come up in another typeface. */
+@font-face {
+  font-family: 'National Park Name';
+  src: url('@fontsource-variable/national-park/files/national-park-latin-wght-normal.woff2')
+    format('woff2');
+  font-weight: 200 800;
+  font-display: block;
+}
+
+/* What stands in until National Park is here, at the same width and height so that
+   nothing moves when it arrives. Running text is as wide as Arial and Roboto to
+   within 1%. Titles are lighter and about 3% narrower. */
+@font-face {
+  font-family: 'National Park Fallback';
+  src: local('Arial'), local('Liberation Sans'), local('Roboto');
+  size-adjust: 99%;
+  ascent-override: 104%;
+  descent-override: 30.3%;
   line-gap-override: 0%;
 }
 
 @font-face {
-  font-family: 'Geist Mono Fallback';
-  src: local('Courier New');
-  size-adjust: 99.98%;
-  ascent-override: 100.52%;
-  descent-override: 29.51%;
+  font-family: 'National Park Fallback';
+  src: local('Arial'), local('Liberation Sans'), local('Roboto');
+  font-weight: 200 399;
+  size-adjust: 97%;
+  ascent-override: 106.2%;
+  descent-override: 30.9%;
   line-gap-override: 0%;
 }
 
-/* Space Grotesk: measured 107% of Arial's width; ascent 984 / descent 292
-   per 1000 upm, scaled by the size adjustment. */
-@font-face {
-  font-family: 'Space Grotesk Fallback';
-  src: local('Arial');
-  size-adjust: 107%;
-  ascent-override: 91.96%;
-  descent-override: 27.29%;
-  line-gap-override: 0%;
+/* ---------------------------------------------------------------- tokens */
+/* Typed, so that a script reads it in pixels, and what is inside a container
+   takes it as it was worked out outside. */
+@property --notch {
+  syntax: '<length>';
+  inherits: true;
+  initial-value: 0px;
 }
 
-/* ------------------------------------------------------------------ tokens */
+@property --edge {
+  syntax: '<length>';
+  inherits: true;
+  initial-value: 0px;
+}
+
 :root {
   color-scheme: dark;
-  /* Anything border-like is a translucent hairline. */
-  --bg: #09090b;
-  --surface: #18181b;
-  --ink: #e4e4e7;
-  --body: #a1a1aa;
-  --muted: #a1a1aa;
-  --faint: #82828c; /* between zinc-400/500: keeps AA (≈5.2:1) on the near-black ground */
-  --border: rgba(161, 161, 170, 0.14);
-  --border-strong: rgba(161, 161, 170, 0.32);
-  --accent: #cf9254;
-  --film-base-top: #241710;
-  --film-base-bottom: #1c120c;
 
-  --sans: 'Inter Variable', 'Inter Fallback', ui-sans-serif, system-ui, -apple-system, sans-serif;
-  --mono: 'Geist Mono Variable', 'Geist Mono Fallback', ui-monospace, 'SFMono-Regular', Menlo, monospace;
-  /* display face for names/headings - mono-flavoured without mono body text */
-  --display: 'Space Grotesk Variable', 'Space Grotesk Fallback', var(--sans);
+  --ground: #0b0d09; /* the forest floor in the opening photograph */
+  --ground-up: #14170f;
+  --text: #f1eee7; /* its cloud tops */
+  --accent: #b4cde4; /* its sky */
+  --found: #b9c06c; /* a right note */
+  --slate: #4a6780; /* the name in the sky */
+  --on-sky: #22313d;
 
-  /* type scale */
-  --text-body: 1.03125rem;   /* 16.5px */
-  --text-meta: 0.75rem;      /* 12px   */
+  /* Softer text is the text's own colour with some of the ground let through. */
+  --soft-by: 82%;
+  --quiet-by: 68%;
+  --faint-by: 56%; /* AA, for small print */
 
-  --ease: cubic-bezier(0.3, 0.7, 0.4, 1);
+  --font:
+    'National Park', 'National Park Fallback', ui-rounded, system-ui, -apple-system, sans-serif;
+
+  /* The smallest size of each is also held to the width of the window, or its
+     longest word would not fit when the browser's text size is set large. */
+  --t-page: clamp(min(3.25rem, 16.25vw), 9vw, 8rem);
+  --t-section: clamp(min(2.25rem, 11.25vw), 4.2vw, 3.75rem);
+  --t-title: clamp(min(1.75rem, 8.75vw), 2.5vw, 2.25rem);
+  --t-lead: clamp(1.1875rem, 1.55vw, 1.375rem);
+  --t-read: clamp(1.125rem, 1.4vw, 1.25rem); /* where there is more than a paragraph of it */
+  --t-body: 1.125rem;
+  --t-small: 0.9375rem;
+
+  /* What the camera takes from the sides of a phone that is held sideways. */
+  --notch: max(env(safe-area-inset-left), env(safe-area-inset-right));
+  --gutter: max(clamp(1.25rem, 5.2vw, 5.5rem), var(--notch));
+  --space: clamp(5rem, 9vw, 8rem); /* between the sections of a page */
+  --space-part: clamp(5.5rem, 10.5vw, 9.5rem); /* between the parts of a write-up */
+  --space-figure: clamp(3rem, 4.8vw, 4.5rem); /* between its text and the figure for it */
+  --space-ink: clamp(3.5rem, 6.6vw, 6.5rem); /* above and below what is printed on an ink */
+  --wide: 108rem;
+  /* From the edge of the window to that of the page. It is measured on the nearest
+     container, because 100vw has the scroll bar in it. */
+  --margin: calc(max(0px, 100cqi - var(--wide)) / 2 + var(--gutter));
+  --sides: calc(2 * var(--margin)); /* both of them, for what is as wide as the page */
+
+  --ease: cubic-bezier(0.22, 0.8, 0.24, 1);
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-/* ------------------------------------------------------------------- reset */
+/* Each project is printed on an ink of its own, flat and with hard edges, the way
+   the old national park posters were. */
+[data-ink] {
+  --soft-by: 92%;
+  --quiet-by: 86%;
+  --faint-by: 86%;
+}
+
+[data-ink='night'] {
+  --ground: #0b0d09;
+  --text: #f1eee7;
+  --accent: #b4cde4;
+  --soft-by: 82%;
+  --quiet-by: 68%;
+  --faint-by: 56%;
+}
+
+[data-ink='moss'] {
+  --ground: #3a4a22;
+  --accent: #dbe07a;
+}
+
+[data-ink='brick'] {
+  --ground: #8e3c28; /* the printed tiles of C-Note */
+  --accent: #ffc6a3;
+}
+
+[data-ink='maple'] {
+  color-scheme: light;
+  --ground: #dcb06a; /* a maple fretboard */
+  --text: #2b1b0f;
+  --accent: #822810;
+  --found: #35501a;
+}
+
+[data-ink='dusk'] {
+  --ground: #2d4f67;
+  --accent: #b4cde4;
+}
+
+/* The sky in the first picture that the ray tracer made. */
+[data-ink='sky'] {
+  --ground: #283c5c;
+  --accent: #f3c877;
+}
+
+[data-ink='dough'] {
+  color-scheme: light;
+  --ground: #e9d6a3;
+  --text: #2b1b0f;
+  --accent: #822810;
+}
+
+/* The paper itself, with nothing on it yet. */
+[data-ink='paper'] {
+  color-scheme: light;
+  --ground: #f1eee7;
+  --text: #0b0d09;
+  --accent: #8e3c28;
+}
+
+/* The same four, light enough to pick something out on the dark ground. */
+[data-lit='moss'] {
+  --accent: #cfd672;
+}
+
+[data-lit='brick'] {
+  --accent: #d9795d;
+}
+
+[data-lit='maple'] {
+  --accent: #dcb06a;
+}
+
+:root,
+[data-ink] {
+  --soft: color-mix(in srgb, var(--text) var(--soft-by), var(--ground));
+  --quiet: color-mix(in srgb, var(--text) var(--quiet-by), var(--ground));
+  --faint: color-mix(in srgb, var(--text) var(--faint-by), var(--ground));
+  --rule: color-mix(in srgb, var(--text) 18%, transparent);
+  --tint: color-mix(in srgb, var(--text) 14%, transparent);
+}
+
+/* ----------------------------------------------------------------- reset */
 *,
 *::before,
 *::after {
@@ -70,24 +204,32 @@
 }
 
 html {
+  /* Everything is set in rem, so on a large monitor the whole page grows a little. */
+  font-size: clamp(100%, 75% + 0.28vw, 125%);
   -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  background: var(--ground);
   scroll-behavior: smooth;
+  scroll-padding-top: 6rem;
 }
 
 body {
-  background: var(--bg);
-  color: var(--ink);
-  font-family: var(--sans);
-  font-size: var(--text-body);
-  line-height: 1.65;
-  letter-spacing: -0.011em;
+  min-height: 100svh;
+  background: var(--ground);
+  color: var(--text);
+  font-family: var(--font);
+  font-size: var(--t-body);
+  font-weight: 400;
+  line-height: 1.6;
   -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
+  overflow-x: clip;
 }
 
 img,
 svg,
-video {
+canvas {
   display: block;
   max-width: 100%;
 }
@@ -95,6 +237,21 @@ video {
 ul,
 ol {
   list-style: none;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  font-weight: 500;
+  text-wrap: balance;
+}
+
+p,
+li,
+dd,
+figcaption {
+  text-wrap: pretty;
 }
 
 a {
@@ -106,200 +263,305 @@ button {
   font: inherit;
   color: inherit;
   background: none;
-  border: none;
+  border: 0;
   cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
 }
 
 ::selection {
-  background: rgba(207, 146, 84, 0.28);
-  color: var(--ink);
+  background: var(--accent);
+  color: var(--ground);
 }
 
-/* ------------------------------------------------------------ shared bits */
-.mono-meta {
-  font-family: var(--mono);
-  font-size: var(--text-meta);
-  letter-spacing: 0.06em;
-  color: var(--faint);
+/* ---------------------------------------------------------------- shared */
+.wrap {
+  width: 100%;
+  max-width: var(--wide);
+  margin-inline: auto;
+  padding-inline: var(--gutter);
 }
 
-.dot-clip {
-  overflow-x: clip;
-}
-
-.dot-list {
-  --sep-w: max(1.45rem, 22px);
-  display: flex;
-  flex-wrap: wrap;
-  margin-left: calc(-1 * var(--sep-w));
-}
-
-.dot-item {
-  position: relative;
-  padding-left: var(--sep-w);
-}
-
-.dot-item .sep {
-  position: absolute;
-  left: calc(var(--sep-w) / 2);
-  top: 0;
-  transform: translateX(-50%);
-  letter-spacing: 0;
-}
-
-/* inline text link */
-.ilink {
-  color: var(--ink);
-  font-weight: 540;
+.link {
   text-decoration: underline;
-  text-decoration-color: var(--accent);
   text-decoration-thickness: 1px;
-  text-underline-offset: 0.2em;
-  transition: color 0.15s var(--ease);
+  text-decoration-color: color-mix(in srgb, currentColor 40%, transparent);
+  text-underline-offset: 0.22em;
+  transition:
+    color 0.2s var(--ease),
+    text-decoration-color 0.2s var(--ease);
 }
 
-.ilink:hover,
-.ilink:focus-visible {
+.link:hover,
+.link:focus-visible {
   color: var(--accent);
+  text-decoration-color: currentColor;
 }
 
-.skip-link {
-  position: absolute;
-  left: 1rem;
-  top: 1rem;
-  z-index: 100;
-  padding: 0.5rem 0.9rem;
-  background: var(--surface);
-  border: 1px solid var(--border-strong);
-  border-radius: 8px;
-  font-size: 0.85rem;
-  font-weight: 540;
-  transform: translateY(-200%);
+/* A stretch of a page that is printed on an ink, from edge to edge. */
+.plate {
+  padding-block: var(--space-ink);
+  background: var(--ground);
+  color: var(--text);
 }
 
-.skip-link:focus {
-  transform: none;
+/* The one layout: a title in the left half and its text in the right. On a small
+   screen the text goes under the title. */
+.split {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 2rem;
+}
+
+.split > :last-child {
+  grid-column: 2;
+}
+
+@media (max-width: 53.75rem) {
+  .split {
+    display: block;
+  }
+}
+
+/* The row under a figure: what it says on the left, what you can do with it on the right. */
+.below {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem 3rem;
+  margin-top: clamp(1.25rem, 2.2vw, 1.75rem);
+}
+
+.below > p {
+  max-width: 40rem;
+  line-height: 1.5;
+  color: var(--quiet);
+  font-variant-numeric: tabular-nums;
+  text-wrap: balance;
+}
+
+/* The controls keep their width, and the words make do with the rest. */
+.below > :not(p) {
+  flex: none;
+  max-width: 100%;
+}
+
+.below b {
+  font-weight: 450;
+  color: var(--text);
+}
+
+/* Words that change lie over invisible copies of the longest ones (see Changes.astro). */
+.changes {
+  display: grid;
+  align-items: center;
+}
+
+.changes > * {
+  grid-area: 1 / 1;
+}
+
+.changes > i {
+  font-style: normal;
+  white-space: pre-line;
+  visibility: hidden;
+}
+
+.changes > i::before {
+  content: attr(data-room);
+}
+
+@media (max-width: 45rem) {
+  .below {
+    flex-wrap: wrap;
+  }
+
+  .below > .changes {
+    flex: 1 0 100%;
+    align-items: start;
+  }
+}
+
+/* The one button style: used for every control on every figure. `main` is for the
+   one thing that a figure is there for. */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6em;
+  min-height: 2.75rem;
+  padding: 0 1.2rem;
+  border-radius: 99rem;
+  background: var(--tint);
+  font-size: 1rem;
+  font-weight: 500;
+  line-height: 1;
+  color: var(--text);
+  white-space: nowrap;
+  transition:
+    background-color 0.2s var(--ease),
+    color 0.2s var(--ease);
+}
+
+@media (hover: hover) {
+  .btn:hover {
+    background: color-mix(in srgb, var(--text) 24%, transparent);
+  }
+}
+
+.btn:active {
+  background: color-mix(in srgb, var(--text) 32%, transparent);
+}
+
+@media (max-width: 16rem) {
+  .btn {
+    padding-block: 0.6rem;
+    line-height: 1.2;
+    white-space: normal;
+  }
+}
+
+.btn.main,
+.btn:is([aria-pressed='true'], [aria-selected='true']) {
+  background: var(--text);
+  color: var(--ground);
+}
+
+@media (hover: hover) {
+  .btn.main:hover {
+    background: color-mix(in srgb, var(--text) 86%, var(--ground));
+  }
+}
+
+.btn:disabled {
+  background: color-mix(in srgb, var(--text) 6%, transparent);
+  color: var(--faint);
+  cursor: default;
+}
+
+.btn[aria-disabled='true'] {
+  opacity: 0.75;
+  cursor: default;
+}
+
+/* The still picture of a live figure. Not shown, it isn't loaded either.
+   Without scripts Base.astro shows it, without WebGL `stay` in frame.ts. */
+.without-js {
+  display: none;
 }
 
 .sr-only {
   position: absolute;
   width: 1px;
   height: 1px;
-  padding: 0;
   margin: -1px;
   overflow: hidden;
   clip-path: inset(50%);
   white-space: nowrap;
 }
 
-/* ------------------------------------------------------------------ layout */
-.page {
-  max-width: 46rem;
-  margin-inline: auto;
-  padding-inline: 1.5rem;
+.skip-link {
+  position: fixed;
+  left: 1rem;
+  top: 1rem;
+  z-index: 100;
+  padding: 0.75rem 1.1rem;
+  border-radius: 99rem;
+  background: var(--text);
+  color: var(--ground);
+  font-size: var(--t-small);
+  font-weight: 500;
+  transform: translateY(-250%);
 }
 
-@media (max-width: 480px) {
-  .page {
-    padding-inline: 1rem;
-  }
+.skip-link:focus {
+  transform: none;
 }
 
-.sec {
-  position: relative;
-  margin-top: 4.5rem;
-  padding-top: 2rem;
-  border-top: 1px solid var(--border);
+/* Inside its own shape, so that it shows on the sky and on the dark ground. */
+.skip-link:focus-visible {
+  outline-color: var(--ground);
+  outline-offset: -5px;
+  border-radius: 99rem;
 }
 
-.sec > h2 {
-  font-family: var(--display);
-  font-size: 1.25rem;
-  font-weight: 600;
-  letter-spacing: -0.02em;
-  line-height: 1.2;
-  color: var(--ink);
-}
-
-.fn {
-  position: absolute;
-  top: 0;
-  right: 0;
-  transform: translateY(-50%);
-  display: inline-flex;
-  align-items: center;
-  gap: 0.35em;
-  background: var(--bg);
-  padding-left: 0.6rem;
-  font-family: var(--mono);
-  font-size: 0.625rem;
-  line-height: 1;
-  letter-spacing: 0.18em;
-  font-variant-numeric: tabular-nums;
-  color: var(--accent);
-}
-
-.fn::before {
-  content: '';
-  display: inline-block;
-  width: 0.5em;
-  height: 0.5em;
-  background: currentColor;
-  clip-path: polygon(0 0, 100% 50%, 0 100%);
-}
-
-.rows {
-  display: flex;
-  flex-direction: column;
-  gap: 1.75rem;
-  margin-top: 1.75rem;
-}
-
-.row {
-  display: grid;
-  grid-template-columns: 6.5rem minmax(0, 1fr);
-  column-gap: 1.25rem;
-  align-items: baseline;
-}
-
-.when,
-.stack {
-  font-family: var(--mono);
-  font-size: 0.75rem;
-  line-height: 1.5;
-  color: var(--faint);
-}
-
-.when {
-  font-variant-numeric: tabular-nums;
-}
-
-@media (max-width: 600px) {
-  .row {
-    grid-template-columns: minmax(0, 1fr);
-    row-gap: 0.25rem;
-  }
-
-  .when:empty {
-    display: none;
-  }
-}
-
-/* ------------------------------------------------------------------- focus */
+/* ----------------------------------------------------------------- focus */
 :focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 3px;
-  border-radius: 2px;
+  outline: 2px solid var(--text);
+  outline-offset: 4px;
+  border-radius: 3px;
+}
+
+.btn:focus-visible {
+  border-radius: 99rem;
+}
+
+/* set by scripts/viewer.ts */
+[data-quiet] :focus-visible {
+  outline: none;
 }
 
 main[tabindex='-1']:focus {
   outline: none;
 }
 
-/* ---------------------------------------------------------------- motion */
+/* ------------------------------------------------------ page transitions */
+/* What both pages show glides from its place on one to its place on the other:
+   a project's name, summary and live figure, or the photograph on the home page
+   and the print of it. Base.astro picks them out. */
+@view-transition {
+  navigation: auto;
+  types: page;
+}
+
+::view-transition-group(*),
+::view-transition-old(*),
+::view-transition-new(*) {
+  animation-duration: 0.4s;
+  animation-timing-function: var(--ease);
+}
+
+:root:active-view-transition-type(page)::view-transition {
+  background: var(--ground);
+}
+
+:root:active-view-transition-type(page)::view-transition-old(*),
+:root:active-view-transition-type(page)::view-transition-new(*) {
+  animation-duration: 0.2s;
+}
+
+/* The photograph on the home page is cropped, and becomes a whole print. */
+::view-transition-old(film),
+::view-transition-new(film) {
+  height: 100%;
+  object-fit: cover;
+  overflow: clip;
+}
+
+/* Everything else on the old page leaves before the new page's arrives, so that
+   old words never lie over new ones. */
+:root:active-view-transition-type(page)::view-transition-old(root),
+:root:active-view-transition-type(page)::view-transition-old(*):only-child {
+  animation-duration: 0.12s;
+}
+
+:root:active-view-transition-type(page)::view-transition-new(root),
+:root:active-view-transition-type(page)::view-transition-new(*):only-child {
+  animation-duration: 0.3s;
+  animation-delay: 0.1s;
+}
+
 @media (prefers-reduced-motion: reduce) {
+  @view-transition {
+    navigation: none;
+  }
+
   html {
     scroll-behavior: auto;
+  }
+
+  /* What only plays a movement again. */
+  .needs-motion {
+    display: none !important;
   }
 
   *,
@@ -307,6 +569,104 @@ main[tabindex='-1']:focus {
   *::after {
     transition-duration: 0.01ms !important;
     animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
     animation-iteration-count: 1 !important;
+  }
+}
+
+/* --------------------------------------------------------- high contrast */
+/* The text takes the reader's own colours. A figure is a picture, so it keeps its
+   colours, and the ground they were chosen for. */
+@media (forced-colors: active) {
+  .live {
+    forced-color-adjust: none;
+    padding-block: 2rem;
+    background: var(--ground);
+    color: var(--text);
+  }
+
+  /* A pen drawing goes with its paper. */
+  [data-ink='paper'] {
+    forced-color-adjust: none;
+  }
+
+  .btn:not(.live *) {
+    border: 1px solid ButtonText;
+  }
+
+  .btn:not(.live *):is([aria-pressed='true'], [aria-selected='true']) {
+    forced-color-adjust: none;
+    background: Highlight;
+    color: HighlightText;
+  }
+}
+
+/* ----------------------------------------------------------------- paper */
+/* Black on white, without the figures that only work on a screen. */
+@media print {
+  @page {
+    margin: 16mm;
+  }
+
+  :root,
+  [data-ink],
+  [data-lit] {
+    color-scheme: light;
+    --ground: #fff;
+    --ground-up: #fff;
+    --text: #000;
+    --soft: #111;
+    --quiet: #222;
+    --faint: #444;
+    --rule: #bbb;
+    --accent: #000;
+  }
+
+  :root {
+    --gutter: 0px;
+    --space: 2rem;
+    --space-part: 2rem;
+    --space-figure: 1.25rem;
+    --space-ink: 1rem;
+  }
+
+  html {
+    font-size: 87.5%;
+  }
+
+  /* Paper gets the end of everything that moves. */
+  *,
+  ::before,
+  ::after {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    break-after: avoid;
+  }
+
+  .split {
+    display: block;
+  }
+
+  p,
+  li,
+  dl > div,
+  img {
+    break-inside: avoid;
+  }
+
+  .below {
+    break-before: avoid;
+  }
+
+  .live,
+  .btn,
+  .skip-link {
+    display: none !important;
   }
 }

@@ -1,0 +1,93 @@
+---
+import CaseFigure from './Case.astro';
+import { cases } from '../../data/cases';
+---
+
+<figure class="plate" data-ink="moss" data-cases>
+  <div class="wrap">
+    <div class="tabs needs-js" role="tablist" aria-label="Situation">
+      {
+        cases.map(({ name }, i) => (
+          <button
+            class="btn"
+            type="button"
+            role="tab"
+            id={`case-${i}`}
+            aria-selected={String(i === 0)}
+            aria-controls={`case-${i}-panel`}
+            tabindex={i === 0 ? undefined : -1}
+          >
+            {name}
+          </button>
+        ))
+      }
+    </div>
+    <div class="panels">
+      {
+        cases.map((one, i) => (
+          <div role="tabpanel" id={`case-${i}-panel`} aria-labelledby={`case-${i}`} hidden={i > 0}>
+            <CaseFigure of={one} />
+          </div>
+        ))
+      }
+    </div>
+  </div>
+</figure>
+
+<script>
+  const root = document.querySelector('[data-cases]')!;
+  const tabs = [...root.querySelectorAll<HTMLButtonElement>('[role="tab"]')];
+  const panels = [...root.querySelectorAll<HTMLElement>('[role="tabpanel"]')];
+
+  const select = (i: number) => {
+    tabs.forEach((tab, n) => {
+      tab.setAttribute('aria-selected', String(n === i));
+      tab.tabIndex = n === i ? 0 : -1;
+    });
+    panels.forEach((panel, n) => (panel.hidden = n !== i));
+
+    // Its reply is written out again.
+    const { classList } = panels[i].querySelector('[data-case]')!;
+    classList.remove('waiting', 'writing');
+    void panels[i].offsetWidth;
+    classList.add('writing');
+  };
+
+  tabs.forEach((tab, i) => {
+    tab.addEventListener('click', () => select(i));
+    tab.addEventListener('keydown', (e) => {
+      const to = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: tabs.length - 1 }[e.key];
+      if (to === undefined) return;
+      e.preventDefault();
+      const next = (to + tabs.length) % tabs.length;
+      select(next);
+      tabs[next].focus();
+    });
+  });
+</script>
+
+<style>
+  .tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-bottom: clamp(2rem, 3.4vw, 3rem);
+  }
+
+  /* On a wide screen all five share one cell, so that the page never moves when
+     they change. On a phone the room for the longest would leave a hole. */
+  @media screen and (min-width: 53.76rem) {
+    .panels {
+      display: grid;
+    }
+
+    [role='tabpanel'] {
+      grid-area: 1 / 1;
+    }
+
+    [role='tabpanel'][hidden] {
+      display: block;
+      visibility: hidden;
+    }
+  }
+</style>

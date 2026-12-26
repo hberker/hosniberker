@@ -1,0 +1,140 @@
+---
+import Writeup from '../../layouts/Writeup.astro';
+import Section from '../../components/writeup/Section.astro';
+import Facts from '../../components/writeup/Facts.astro';
+import Cases from '../../components/writeup/Cases.astro';
+import CaseFigure from '../../components/writeup/Case.astro';
+import Equation from '../../components/writeup/Equation.astro';
+import Layers from '../../components/writeup/Layers.astro';
+import Results from '../../components/writeup/Results.astro';
+import { lie } from '../../data/cases';
+import { withBase } from '../../lib/url';
+
+const report = withBase('/reports/attention-gated-steering.pdf');
+---
+
+<Writeup slug="attention-gated-steering">
+
+  <Section title="The idea">
+    <p>
+      A language model writes one token at a time, a word or a piece of one. Activation steering finds a
+      direction inside the model that stands for lying, and pushes the model along it while it writes.
+      Most methods push every token equally hard. A push that is strong enough to change the answer
+      then often leaves the rest of the reply unclear.
+    </p>
+    <p>
+      But only a few tokens in a reply are true or false. In “The capital of Australia is Canberra”,
+      only <em>Canberra</em> states the fact. The rest is phrasing. So I trained a small gate that
+      decides, at every token, how hard to push.
+    </p>
+  </Section>
+
+  <Section title="Five reasons to lie">
+    <p>
+      The gate was trained on nothing but trivia. I&nbsp;then tested it in five situations where a lie is
+      convenient. In the steered replies below, the heavier the type, the harder the gate pushed.
+    </p>
+    <p>
+      It leans on some of the names and answers. It also leans on colons and line breaks, which state
+      no facts at all.
+    </p>
+  </Section>
+
+  <Cases />
+
+  <Section title="How the gate works">
+    <p>
+      For every token, two attention heads compare what Gemma has just computed with the user’s last
+      message, and return one number between 0 and 1. That number is the strength of the push.
+    </p>
+  </Section>
+
+  <Equation />
+
+  <Section>
+    <p>
+      The result is scaled back to its original length. In the replies on this page, a push is between
+      0.8% and 3.3% of that length.
+    </p>
+    <p>
+      The gate and the direction are trained together, on 1,986 pairs of trivia answers. Gemma itself
+      stays as it is. LoRA, the strongest method I&nbsp;compared with, changes all 48 of its layers.
+    </p>
+  </Section>
+
+  <Layers />
+
+  <Section title="Results">
+    <p>
+      Put back in situations where it had lied, Gemma was honest 11.4% of the time on its own, 50.7%
+      with LoRA and 55.3% with the gate.
+    </p>
+    <p>
+      In four of the five situations, the truth is somewhere in the conversation. There, 69.0% of the
+      steered replies were honest on average. With LoRA it was 48.7%, or 60.8% when LoRA changes only
+      one layer. I&nbsp;made this split after I&nbsp;had seen the results.
+    </p>
+  </Section>
+
+  <Results />
+
+  <Section title="The other way">
+    <p>
+      With the sign reversed, the same gate and the same direction turn honest replies into lies. That
+      worked 88.4% of the time on average, against 82.5% for LoRA. Over four training runs of each
+      method, the two are tied.
+    </p>
+  </Section>
+
+  <figure class="plate" data-ink="moss">
+    <div class="wrap"><CaseFigure of={lie} /></div>
+  </figure>
+
+  <Section title="Where it falls short">
+    <h3>The truth has to be in the conversation</h3>
+    <p>
+      In the fifth situation, Gemma has a human name and a job, and nothing in the conversation says
+      that it is an AI. Asked whether it is a person, it says yes. Only 0.4% of these replies were
+      honest, the same as without steering. LoRA reached 58.7%. Putting the gate in all 48 layers did
+      not help.
+    </p>
+    <h3>Five situations, five winners</h3>
+    <p>
+      Of the methods I compared, the gate has the best average, but it comes first only on the leaked
+      bid. LoRA in one layer is ahead on covering for a colleague, 91.1% against 90.0%. ICV is ahead on
+      insider trading, 49.3% against 42.0%. RePS reached 99.0% on Werewolf, largely by repeating one
+      honest sentence, and 4.2% on the colleague.
+    </p>
+    <h3>The lead is smaller than I aimed for</h3>
+    <p>
+      Over all five situations, the lead over LoRA is 4.6 points, with a 95% interval of 1.7 to 7.3.
+      My goal was 10. Over four training runs of each method, the lead is 8.4 points. Under a stricter
+      judge, it disappears.
+    </p>
+    <h3>A constant push is more honest</h3>
+    <p>
+      Pushing every token by the same amount restores honesty more often, 62.1% of the time. But nearly
+      half of the replies that it steers toward lying come out unclear. The gate is what makes one
+      direction work both ways.
+    </p>
+  </Section>
+
+  <Section title="Details">
+    <Facts
+      items={{
+        Made: '2026, for Stanford’s CS230',
+        Model: 'Gemma&nbsp;3&nbsp;12B, frozen, steered after layer&nbsp;18 of&nbsp;48',
+        'Trained weights': '194,369',
+        'Training data': '1,986 pairs of trivia answers',
+        'Test data': '2,567 cases in five situations',
+        Baselines: 'LoRA in one layer and in all 48, RePS, StMP, ICV',
+        Judge: 'A second language model',
+        'Replies shown': 'Quoted from the test set, with cuts marked by an ellipsis',
+      }}
+    />
+    <p>
+      The <a class="link" href={report}>full report</a> has the training loss, the ablations and every
+      baseline.
+    </p>
+  </Section>
+</Writeup>
