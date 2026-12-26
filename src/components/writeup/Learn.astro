@@ -92,7 +92,9 @@
     white-space: nowrap;
   }
 
+  /* An inline box with a clip-path vanishes in Safari's engine at some scroll positions. */
   ins {
+    display: inline-block;
     text-decoration: none;
     clip-path: inset(-0.2em calc(100% * (1 - var(--shown, 1))) -0.3em 0);
   }
