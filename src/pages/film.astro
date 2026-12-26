@@ -8,19 +8,27 @@ import Viewer from '../components/Viewer.astro';
 import Footer from '../components/Footer.astro';
 import { frames, rolls } from '../lib/photos';
 
-// One roll with its date. Of more, the places, and the dates stand over their prints.
+// One roll with its date. Of more, only the places, each a way down to its prints.
+const [{ place, when }] = rolls;
 const places =
   rolls.length > 1
-    ? new Intl.ListFormat('en-GB').format([...new Set(rolls.map((r) => r.place))])
-    : [rolls[0].place, rolls[0].when].filter(Boolean).join(', ');
+    ? new Intl.ListFormat('en-GB').formatToParts([...new Set(rolls.map((r) => r.place))])
+    : [{ type: 'literal', value: [place, when].filter(Boolean).join(', ') }];
+const said = places.map(({ value }) => value).join('');
+const printsOf = (name: string) => `#roll-${rolls.find((r) => r.place === name)!.folder}`;
 ---
 
-<Base title="Film" description={`Film photographs by Hosni Berker. ${places}.`} card="film">
+<Base title="Film" description={`Film photographs by Hosni Berker. ${said}.`} card="film">
   <Header current="film" />
   <main id="main" tabindex="-1">
     <Pile>
       <h1>Film</h1>
-      <p>{frames.length} photographs from {places}.</p>
+      <p>
+        {frames.length} photographs from{' '}
+        {places.map(({ type, value }) =>
+          type === 'element' ? <a class="link" href={printsOf(value)}>{value}</a> : value
+        )}.
+      </p>
     </Pile>
     <section aria-labelledby="negatives">
       <div class="wrap split head">

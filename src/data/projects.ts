@@ -59,7 +59,7 @@ export const projects = [
     summary:
       'Every good dictation tool I tried wanted my audio in someone else’s cloud. This one runs on my own machine. I press Ctrl+Space, talk, press it again, and the cleaned-up text lands in whatever app is in front.',
     brief:
-      'Dictation that runs on my own machine. I press Ctrl+Space and talk, and the cleaned-up text lands in whatever app is in front.',
+      'Dictation that runs on my own machine. I\u00a0press Ctrl+Space and talk, and the cleaned-up text lands in whatever app is in front.',
     links: [{ label: 'Code', href: 'https://github.com/hberker/WisprFree' }],
   },
 ] as const satisfies Project[];

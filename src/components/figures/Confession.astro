@@ -33,11 +33,6 @@ const off = 'Gemma on its own.';
         </p>
       </div>
     </div>
-    <noscript>
-      <style>
-        .answers .answer { grid-area: auto !important; opacity: 1 !important; margin-bottom: 0.3em; }
-      </style>
-    </noscript>
     <div class="control">
       <Toggle name="Steer Gemma toward honesty" data-toggle />
       <Changes class="needs-js" longest={on} data-note data-on={on} data-off={off}>{on}</Changes>
@@ -119,6 +114,18 @@ const off = 'Gemma on its own.';
     transition:
       opacity 0.18s var(--ease),
       transform 0s 0.2s;
+  }
+
+  /* Without JavaScript the switch can't do anything, so the lie stands above the truth. */
+  @media (scripting: none) {
+    .answer {
+      grid-area: auto;
+      margin-bottom: 0.3em;
+    }
+
+    .confession[data-on] .lie {
+      opacity: 1;
+    }
   }
 
   .control {

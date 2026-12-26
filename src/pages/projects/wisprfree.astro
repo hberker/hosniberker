@@ -12,12 +12,12 @@ import Prompt from '../../components/writeup/Prompt.astro';
   <Section title="What I said, and what I meant">
     <p>
       Speech-to-text output is rarely what you meant to write, so there are two stages. Whisper writes
-      down what I said, with every filler word and false start. Then a small language model turns that
+      down what I&nbsp;said, with every filler word and false start. Then a small language model turns that
       into what I meant.
     </p>
     <p>
       It drops the fillers, fixes the grammar, lays out lists and follows spoken commands like “new
-      line”. It also notices when I change my mind, so “Tuesday, no, Wednesday” becomes “Wednesday”.
+      line”. It also notices when I&nbsp;change my mind, so “Tuesday, no, Wednesday” becomes “Wednesday”.
       Both models run on my own computer.
     </p>
   </Section>
@@ -33,12 +33,12 @@ import Prompt from '../../components/writeup/Prompt.astro';
 
   <Section title="It learns my words">
     <p>
-      Every correction I make is kept as a pair: what it typed, and what I changed it to. When I keep
+      Every correction I make is kept as a pair: what it typed, and what I&nbsp;changed it to. When I keep
       correcting the same word, the app offers to add it to a dictionary of names, jargon and acronyms
       that both stages use.
     </p>
     <p>
-      The pairs are training data, too. With LoRA they adapt the language model to the way I write,
+      The pairs are training data, too. With LoRA they adapt the language model to the way I&nbsp;write,
       whenever I ask for it, once a week or after every 50 corrections.
     </p>
   </Section>

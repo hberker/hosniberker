@@ -293,13 +293,15 @@ group hangs in pairs. An upright photograph is never put in a group: it shares a
 neighbours, all of one height. A roll keeps its order, and the page looks for the cut into rows that
 leaves none of them too high or too flat, so any mix of shapes comes out even. A print is always
 smaller than a laptop's window. A window taller than it is wide gets the large one above the two small
-ones, and a phone gets one column.
+ones, and a phone gets one column. With more than one roll, the places named beside the pile lead down
+to their prints.
 
 ### The light table
 
 Sizes are in film millimetres: a 35 mm strip, 36 × 24 frames, eight perforations to a frame. The
 negatives are the photographs themselves, inverted by a white layer in `difference` and tinted with
-the orange of the film base in `multiply`. The loupe is a canvas that shows whatever it stands on
+the orange of the film base in `multiply`. A strip is five frames long, or three on a phone, and
+never ends up with a single one. The loupe is a canvas that shows whatever it stands on
 developed and enlarged. At any size it takes in most of a frame, and the table leaves enough room
 around the strips for all of it to fit over the outer ones. The mouse, a finger or the keyboard moves
 it, and when the page scrolls it stays under the mouse, or on a phone moves on to the next frame that
@@ -438,7 +440,9 @@ At the top of the projects, and on the home page:
 - **Pieces**: the cards that the team drew first, on the wave that they make. Take one out and both the wave
   and the sound lose it.
 - **Neck**: find a note by clicking a string. A Karplus-Strong pluck plays, and Fretboard Trainer's own
-  detector listens to it, so the note on screen was heard, not looked up.
+  detector listens to it, so the note on screen was heard, not looked up. The small one on the home page has
+  no question. When it is first seen it plays itself one run of the minor pentatonic, without a sound, and
+  stops as soon as somebody touches it.
 - **Tracer**: a ray tracer in a fragment shader. `trace()` follows the C++ function of 2020 step by step, with
   a stack in place of its recursion. That one follows the lesson "Introduction to Ray Tracing" from
   Scratchapixel, and the card says so. Compared with the original over 907,200 pixels of paint, mirror and

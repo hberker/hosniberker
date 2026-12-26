@@ -151,6 +151,11 @@ const film = `url("data:image/svg+xml,${encodeURIComponent(
     mask: var(--film) 0 0 / 100% 100%;
   }
 
+  /* Nobody cuts off a single frame: the last strip takes a second one from the strip above. */
+  .cell:nth-child(5n):nth-last-child(2) {
+    grid-column-start: 1;
+  }
+
   .neg {
     position: absolute;
     top: calc(5.5 * var(--mm));
@@ -281,6 +286,14 @@ const film = `url("data:image/svg+xml,${encodeURIComponent(
   @media (max-width: 720px) {
     .table {
       --cols: 3;
+    }
+
+    .cell:nth-child(5n):nth-last-child(2) {
+      grid-column-start: auto;
+    }
+
+    .cell:nth-child(3n):nth-last-child(2) {
+      grid-column-start: 1;
     }
 
     .loupe {

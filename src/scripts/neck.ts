@@ -1,14 +1,19 @@
 /**
  * Fretboard Trainer's figure: a neck you can play, one drill, and the app's own
  * pitch detector listening to the synthesised string. The small one has no drill.
+ * It plays itself a run when it is first seen, without a sound.
  */
 import { STRINGS, freqToMidi, midiToFreq, noteMarkup } from '../lib/notes';
 import { FRAME, detectPitch, pluck } from '../lib/pitch';
 import { audio } from './audio';
-import { fitCanvas, onFrame, reducedMotion } from './frame';
+import { fitCanvas, onFirstView, onFrame, reducedMotion } from './frame';
 
 const GAUGE = [1.25, 1.5, 1.9, 2.5, 3.2, 4];
 const INLAYS = [3, 5, 7, 9, 12, 15];
+
+/** The minor pentatonic, from the low E up: two notes on a string, this many frets apart. */
+const BOX = [3, 2, 2, 2, 3, 3];
+const FADE = 2.6; // seconds that a note of the run can be seen, so that the shape shows whole
 
 export function neck(root: HTMLElement) {
   const get = <T extends HTMLElement>(name: string) => root.querySelector<T>(`[data-${name}]`)!;
@@ -19,7 +24,7 @@ export function neck(root: HTMLElement) {
   const wrap = root.closest('[data-scene], main')!.querySelector('.wrap')!;
   const css = getComputedStyle(root);
   const color = (name: string) => css.getPropertyValue(name).trim();
-  const [text, wound, faint, dot, metal] = ['--text', '--wound', '--faint', '--dot', '--fret'].map(color);
+  const [text, wound, faint, dot, metal, accent] = ['--text', '--wound', '--faint', '--dot', '--fret', '--accent'].map(color);
   const still = reducedMotion();
 
   let [W, H, open, nut, scale, frets] = [0, 0, 0, 0, 0, 15];
@@ -32,6 +37,9 @@ export function neck(root: HTMLElement) {
   let shown = false;
   let next = 0;
   let lift = 0;
+  let run: { string: number; fret: number }[] = [];
+  let beat = 0; // seconds to the next note of the run
+  let trail: { string: number; fret: number; age: number }[] = [];
 
   /** Distance of fret n from the nut: each one shortens the string by a semitone. */
   const wire = (n: number) => nut + scale * (1 - 2 ** (-n / 12));
@@ -144,6 +152,14 @@ export function neck(root: HTMLElement) {
       ctx.font = `${asked ? 600 : 400} ${rem}px ${css.fontFamily}`;
       ctx.fillText(s.name.at(-1)!, open, y + 1);
     });
+
+    ctx.fillStyle = accent;
+    for (const { string, fret, age } of trail) {
+      ctx.globalAlpha = 0.75 * (1 - age / FADE);
+      ctx.beginPath();
+      ctx.arc(place(fret), ys[string], Math.min(rem * 0.5, 9), 0, 7);
+      ctx.fill();
+    }
     ctx.globalAlpha = 1;
   }
 
@@ -175,6 +191,38 @@ export function neck(root: HTMLElement) {
     swing[string] = { from: fret === 0 ? nut : wire(fret), amp: still ? 0 : amp, age: 0 };
   }
 
+  /** The finger goes down with the note's name on it, and comes up again by itself. */
+  function press(note: number) {
+    finger.innerHTML = noteMarkup(note);
+    finger.toggleAttribute('data-down', true);
+    clearTimeout(lift);
+    lift = window.setTimeout(() => finger.toggleAttribute('data-down', false), 1500);
+  }
+
+  /** Up the neck and back to where it started. */
+  function start() {
+    const first = frets > 8 ? 5 : 2;
+    run = BOX.flatMap((reach, i) => [first, first + reach].map((fret) => ({ string: 5 - i, fret })));
+    run.push({ string: goal.string, fret: 0 });
+  }
+
+  function step() {
+    const { string, fret } = run.shift()!;
+    move(string, fret);
+    if (!run.length) return;
+    shake(string, fret, 7);
+    press(STRINGS[string].open + fret);
+    trail.push({ string, fret, age: 0 });
+    beat = run.length > 1 ? 0.13 : 1.8;
+  }
+
+  function stop() {
+    if (!run.length) return;
+    [run, trail] = [[], []];
+    finger.toggleAttribute('data-down', false);
+    move(goal.string, 0);
+  }
+
   /** The nearest place on the asked string that has the asked note, any octave. */
   const nearest = (fret: number) =>
     [goal.fret - 12, goal.fret, goal.fret + 12]
@@ -204,10 +252,7 @@ export function neck(root: HTMLElement) {
     const note = reading ? Math.round(freqToMidi(reading.freq)) : midi;
     const hz = (reading?.freq ?? midiToFreq(midi)).toFixed(1);
 
-    finger.innerHTML = noteMarkup(note);
-    finger.toggleAttribute('data-down', true);
-    clearTimeout(lift);
-    lift = window.setTimeout(() => finger.toggleAttribute('data-down', false), 1500);
+    press(note);
     const said = `Heard <b>${noteMarkup(note)}</b> at ${hz} Hz. `;
     if (next || !drill) {
       heard.innerHTML = said;
@@ -268,6 +313,7 @@ export function neck(root: HTMLElement) {
   let byTouch = false; // a click doesn't say so itself in every browser
   board.addEventListener('pointerdown', (e) => {
     byTouch = e.pointerType === 'touch';
+    stop();
     if (byTouch || e.button !== 0) return;
     e.preventDefault();
     dragging = true;
@@ -279,6 +325,8 @@ export function neck(root: HTMLElement) {
   addEventListener('pointerup', () => (dragging = false));
   board.addEventListener('pointermove', (e) => {
     if (e.pointerType === 'touch') return;
+    if (run.length && !e.movementX && !e.movementY) return; // the page moved, not the mouse
+    stop();
     const p = locate(e);
     if (p.string === at.string && p.fret === at.fret) return;
     const crossed = p.string !== at.string;
@@ -297,6 +345,7 @@ export function neck(root: HTMLElement) {
     }
     if (byKey || byTouch) play();
   });
+  finger.addEventListener('focus', stop);
   finger.addEventListener('keydown', (e) => {
     const step = { ArrowUp: [-1, 0], ArrowDown: [1, 0], ArrowLeft: [0, -1], ArrowRight: [0, 1] }[e.key];
     if (!step) return;
@@ -309,10 +358,13 @@ export function neck(root: HTMLElement) {
   if (matchMedia('(hover: none)').matches) heard.textContent = heard.textContent!.trim().replace('Click', 'Tap');
   fitCanvas(ctx, resize);
   document.fonts.ready.then(draw);
+  if (!drill && !still) onFirstView(board, start, 0.8);
 
   let quiet = 0;
   onFrame(board, (_, dt) => {
-    let moving = false;
+    if (run.length && (beat -= dt) <= 0) step();
+    trail = trail.filter((n) => (n.age += dt) < FADE);
+    let moving = run.length > 0;
     for (const v of swing) {
       v.age += dt;
       if (v.age < 3) moving = true;

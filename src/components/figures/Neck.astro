@@ -149,8 +149,9 @@ const longest = [
   .target {
     --s: 2.25rem;
     position: absolute;
-    left: calc(var(--x, 0) * 1px - var(--s) / 2);
-    top: calc(var(--y, 0) * 1px - var(--s) / 2);
+    top: 0;
+    left: 0;
+    translate: calc(var(--x, 0) * 1px - var(--s) / 2) calc(var(--y, 0) * 1px - var(--s) / 2);
     width: var(--s);
     height: var(--s);
     border-radius: 50%;
