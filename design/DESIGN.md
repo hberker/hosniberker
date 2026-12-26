@@ -289,7 +289,9 @@ photograph it was showing.
 
 Under the light table hang all the prints, in groups of three: a large one with two small ones stacked
 beside it, on the left and the right in turn, their edges level to the pixel. What doesn't make up a
-group hangs in pairs, and an upright photograph is never put in a group. A large print is always
+group hangs in pairs. An upright photograph is never put in a group: it shares a row with its
+neighbours, all of one height. A roll keeps its order, and the page looks for the cut into rows that
+leaves none of them too high or too flat, so any mix of shapes comes out even. A print is always
 smaller than a laptop's window. A window taller than it is wide gets the large one above the two small
 ones, and a phone gets one column.
 
@@ -450,6 +452,7 @@ At the top of the projects, and on the home page:
   does with rows and columns of pixels: every other strip goes to a second pile. One pass makes four small
   copies, and the fifth puts the photograph together again. The button counts down to it. Every click
   counts, and while some are waiting it cuts faster and asks for patience.
+  The idea is Kensuke Koike's, who does it to printed photographs with a pasta machine, and the card names him.
 - **Dictation**: the words that WisprFree would cut sink into the line of the voice, and the sentence
   that is left types itself.
 

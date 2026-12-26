@@ -16,6 +16,9 @@ frames too, and shows that same photograph, which is named in `src/components/Fi
 5. In the same file, add a line to `alts` for each frame that says what is in the picture.
    Without one, the file name is used.
 
+Any number of frames works, lying or upright: the prints find their rows by themselves. On the
+light table a strip is five frames long, so a roll of 5, 10 or 15 fills it.
+
 ## What the site makes
 
 - **Prints and the viewer**: AVIF at quality 75, up to 2000 pixels wide, with a JPEG for

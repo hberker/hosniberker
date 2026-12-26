@@ -11,6 +11,7 @@ export interface Project {
   ink: 'moss' | 'brick' | 'maple' | 'dusk'; // the colour it is printed on, in global.css
   summary: string; // home page, top of its own page and meta description
   brief?: string; // instead of it on the home page, where there is less room
+  after?: { name: string; href: string }; // what it follows, linked where the summary names it
   links: ProjectLink[];
 }
 
@@ -73,6 +74,10 @@ export const cards = [
     ink: 'sky',
     summary:
       'My first one, in 2019, wrote a red ball to a file. The second follows a Scratchapixel lesson and adds a camera you can move. Ported from C++ to WebGL, it draws this poster.',
+    after: {
+      name: 'Scratchapixel lesson',
+      href: 'https://scratchapixel.com/lessons/3d-basic-rendering/introduction-to-ray-tracing/how-does-it-work.html',
+    },
     links: [
       { label: 'Code', href: 'https://github.com/hberker/SDL_raytracer' },
       { label: 'First version', href: 'https://github.com/hberker/RayTracer' },
@@ -83,7 +88,8 @@ export const cards = [
     name: 'Pasta Shredder',
     ink: 'dough',
     summary:
-      'I saw someone shrink a printed photo with a pasta shredder. This C++ program does that to a PNG. It cuts strips one pixel wide and sorts them into two piles.',
+      'I saw the artist Kensuke Koike turn one photo into four with a pasta machine. This C++ program does it to a PNG, sorting one-pixel strips into two piles.',
+    after: { name: 'Kensuke Koike', href: 'https://www.kensukekoike.com' },
     links: [{ label: 'Code', href: 'https://github.com/hberker/lossy-image-compression' }],
   },
 ] as const satisfies (Omit<Project, 'ink'> & { ink: 'sky' | 'dough' })[];

@@ -8,7 +8,7 @@ export interface Role {
 
 export const experience: Role[] = [
   {
-    when: '2023 to now',
+    when: 'joined in 2023',
     org: 'Bloomberg',
     url: 'https://www.bloomberg.com/company/',
     role: 'Senior Software Engineer',

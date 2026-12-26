@@ -1,7 +1,8 @@
 ---
 /**
- * One roll as prints, uncropped: a large one with two smaller ones beside it, then
- * the other way around. What is left over goes in pairs. In a window that is taller
+ * One roll as prints, uncropped and in its order: a large one with two smaller ones
+ * beside it, then the other way around. What is left over goes in pairs, and upright
+ * ones share a row of one height with their neighbours. In a window that is taller
  * than it is wide, the large one has a row to itself.
  */
 import { Picture, getImage } from 'astro:assets';
@@ -17,26 +18,53 @@ const title = [roll.place, roll.when].filter(Boolean).join(', ');
 type Frames = Roll['frames'];
 const ratio = ({ image }: Frames[number]) => image.width / image.height;
 
-const rows: Frames[] = [];
-for (let left = roll.frames; left.length; left = left.slice(rows.at(-1)!.length)) {
-  const three = left.length === 3 || left.length > 4;
-  const group = three && !left.slice(0, 3).some((f) => f.portrait);
-  rows.push(left.slice(0, group ? 3 : 2));
+const sum = (row: Frames) => row.reduce((all, f) => all + ratio(f), 0);
+
+/** A large one with two beside it */
+const isGroup = (row: Frames) => row.length === 3 && !row.some((f) => f.portrait);
+
+/** What a row costs: nothing for a group, and for the rest how much too high or too low they are. */
+const cost = (row: Frames) => {
+  if (isGroup(row)) return 0;
+  const high = 1 / sum(row); // of its width
+  return 0.1 + 4 * Math.max(0, high - 0.47, 0.33 - high);
+};
+
+// The cheapest way to cut the roll into rows, from its end to its start.
+const plans: { rows: Frames[]; cost: number }[] = [{ rows: [], cost: 0 }];
+for (let left = 1; left <= roll.frames.length; left++) {
+  const from = roll.frames.length - left;
+  plans[left] = [3, 2, 4, 1]
+    .filter((n) => n <= left)
+    .map((n) => {
+      const row = roll.frames.slice(from, from + n);
+      return { rows: [row, ...plans[left - n].rows], cost: cost(row) + plans[left - n].cost };
+    })
+    .reduce((best, plan) => (plan.cost < best.cost - 1e-6 ? plan : best));
 }
-const parts = rows.map(([first, ...rest], i) => ({
-  columns: rest.length > 1 ? [[first], rest] : [first, ...rest].map((f) => [f]),
-  group: rest.length > 1,
-  flip: rows.slice(0, i).filter((r) => r.length > 2).length % 2 > 0,
-  // The width of the two on top of each other at which they are as high as the large one.
-  c: ratio(first),
-  k: rest.reduce((sum, f) => sum + 1 / ratio(f), 0),
-}));
+
+let groups = 0;
+const parts = plans.at(-1)!.rows.map((row) => {
+  const group = isGroup(row);
+  const [first, ...rest] = row;
+  return {
+    columns: group ? [[first], rest] : row.map((f) => [f]),
+    group,
+    flip: group && groups++ % 2 > 0,
+    tall: sum(row) < 1.9,
+    style: group
+      ? // The width of the two on top of each other at which they are as high as the large one.
+        `--c: ${ratio(first).toFixed(4)}; --k: ${rest.reduce((all, f) => all + 1 / ratio(f), 0).toFixed(4)}`
+      : `--sum: ${sum(row).toFixed(4)}`,
+  };
+});
 
 /** How wide a print is: on a phone, on a tablet and in a window that is wider than high. */
 const sizes = {
   large: '(max-width: 720px) 100vw, (max-aspect-ratio: 6/5) 90vw, min(61vw, 78rem)',
   small: '(max-width: 720px) 100vw, (max-aspect-ratio: 6/5) 45vw, min(30vw, 40rem)',
-  half: '(max-width: 720px) 100vw, min(45vw, 58rem)',
+  part: (share: number) =>
+    `(max-width: 720px) 100vw, min(${Math.ceil(share * 90)}vw, ${Math.ceil(share * 116)}rem)`,
 };
 
 // What a print links to, for when there is no script to open the viewer.
@@ -57,11 +85,8 @@ const standIns = new Map(
   <h2 class="wrap" id={`roll-${roll.folder}`}>{title}</h2>
   <div class="wall">
     {
-      parts.map(({ columns, group, flip, c, k }) => (
-        <div
-          class:list={['row', { group, flip }]}
-          style={group && `--c: ${c.toFixed(4)}; --k: ${k.toFixed(4)}`}
-        >
+      parts.map(({ columns, group, flip, tall, style }) => (
+        <div class:list={['row', { group, flip, tall }]} style={style}>
           {columns.map((column) => (
             <div class="column" style={`--ratio: ${ratio(column[0]).toFixed(4)}`}>
               {column.map((f) => (
@@ -74,7 +99,9 @@ const standIns = new Map(
                 >
                   <Picture
                     {...develop(f.image)}
-                    sizes={!group ? sizes.half : column.length > 1 ? sizes.small : sizes.large}
+                    sizes={
+                      !group ? sizes.part(ratio(f) / sum(columns.flat())) : column.length > 1 ? sizes.small : sizes.large
+                    }
                     alt={f.alt}
                     style={`background-image: url(${standIns.get(f)})`}
                     loading="lazy"
@@ -113,15 +140,22 @@ const standIns = new Map(
     gap: var(--gap);
   }
 
-  .column,
-  .print {
-    flex: var(--ratio) 1 0;
+  .column {
+    flex: calc(var(--ratio) * 10) 1 0; /* less than 1 in all would leave some of the row empty */
     min-width: 0;
   }
 
   .print {
+    flex: 1 1 0;
+    min-width: 0;
     scroll-margin-block: 5rem 2rem;
     cursor: zoom-in;
+  }
+
+  /* One upright print, or two of them: not taller than the window. */
+  .tall {
+    width: min(100%, var(--sum) * 86vh);
+    margin-inline: auto;
   }
 
   .group {
@@ -168,6 +202,7 @@ const standIns = new Map(
     .row,
     .column {
       flex-direction: column;
+      width: auto;
     }
 
     .column,

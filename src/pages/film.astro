@@ -8,9 +8,11 @@ import Viewer from '../components/Viewer.astro';
 import Footer from '../components/Footer.astro';
 import { frames, rolls } from '../lib/photos';
 
-const places = new Intl.ListFormat('en').format(
-  rolls.map((r) => [r.place, r.when].filter(Boolean).join(', '))
-);
+// One roll with its date. Of more, the places, and the dates stand over their prints.
+const places =
+  rolls.length > 1
+    ? new Intl.ListFormat('en-GB').format([...new Set(rolls.map((r) => r.place))])
+    : [rolls[0].place, rolls[0].when].filter(Boolean).join(', ');
 ---
 
 <Base title="Film" description={`Film photographs by Hosni Berker. ${places}.`} card="film">

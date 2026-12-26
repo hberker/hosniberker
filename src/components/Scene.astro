@@ -25,6 +25,8 @@ interface Props {
 const { slug, page = false, small = false } = Astro.props;
 const project: Omit<Project, 'ink'> & { ink: string } = [...projects, ...short].find((p) => p.slug === slug)!;
 const written = projects.some((p) => p.slug === slug); // has a page to go to
+const text = (small && project.brief) || project.summary;
+const [before, rest] = project.after ? text.split(project.after.name) : [text];
 const Figure = {
   'attention-gated-steering': Confession,
   cnote: Pieces,
@@ -63,7 +65,9 @@ const id = `${slug}-name`;
       }
     </Name>
     <div class="words" data-morph={`${slug}-words`}>
-      <p>{(small && project.brief) || project.summary}</p>
+      <p>
+        {before}{project.after && <a class="link" href={project.after.href}>{project.after.name}</a>}{rest}
+      </p>
       {
         says && (
           <Changes class="says needs-js" longest={says.at(-1)!} aria-live="polite" data-says>
