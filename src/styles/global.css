@@ -18,11 +18,12 @@
   unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+1E00-1E9F, U+20A0-20AB, U+20AD-20C0;
 }
 
-/* The typeface of the name, and of the address that answers it at the foot of the page.
-   They would sooner come up late than come up in another one. */
+/* The typeface of the name, and of the address that answers it at the foot of the page. The
+   file has only letters, digits and what an address may hold, so it is small enough to travel
+   in the page, and the name is there from the first paint. */
 @font-face {
   font-family: 'Iosevka Name';
-  src: url('../fonts/iosevka-semibold.woff2') format('woff2');
+  src: url('../fonts/iosevka-semibold.woff2?inline') format('woff2');
   font-weight: 600;
   font-display: block;
 }

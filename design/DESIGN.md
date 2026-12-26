@@ -214,9 +214,10 @@ The font has no sharp sign, so `src/lib/notes.ts` draws one.
 
 Iosevka SemiBold, a monospaced typeface, for the name: in the sky of the opening photograph, in the
 bar, and in the email address that answers it at the foot of the page. It is tall and narrow, so it fills
-the sky. The file is the one from `@fontsource/iosevka`, cut down to plain ASCII without hints and
-ligatures, which leaves 5 KB. It has National Park's vertical metrics, so that the two stand on one line
-in the bar. It is preloaded, and the name waits for it.
+the sky. The file is the one from `@fontsource/iosevka`, cut down to unaccented letters, digits and
+`.@-_+`, without hints and ligatures. That leaves 3.7 KB, which travel in the page, so the name is there
+from the first paint. It has National Park's vertical metrics, so that the two stand on one line in the
+bar.
 
 Sizes are the `--t-*` tokens. Everything is in rem and the root grows slightly with the window, so
 a 2560 px monitor gets the same page, larger.

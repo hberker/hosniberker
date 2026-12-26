@@ -1,6 +1,5 @@
 ---
 import parkWoff2 from '@fontsource-variable/national-park/files/national-park-latin-wght-normal.woff2?url';
-import nameWoff2 from '../fonts/iosevka-semibold.woff2?url';
 import '../styles/global.css';
 import { site } from '../data/site';
 import { withBase } from '../lib/url';
@@ -47,7 +46,6 @@ const cardImage = new URL(withBase(`/cards/${card}.jpg`), Astro.site);
     <link rel="apple-touch-icon" href={withBase('/apple-touch-icon.png')} />
     <link rel="sitemap" href={withBase('/sitemap-index.xml')} />
     <link rel="preload" as="font" type="font/woff2" href={parkWoff2} crossorigin />
-    <link rel="preload" as="font" type="font/woff2" href={nameWoff2} crossorigin />
     <meta name="generator" content={Astro.generator} />
 
     <meta property="og:type" content="website" />
