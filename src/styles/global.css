@@ -1,6 +1,6 @@
 /* ------------------------------------------------------------------ type */
-/* The one typeface. Text waits a tenth of a second for it, by when a preloaded
-   file has nearly always arrived, before it shows in the fallback. */
+/* The typeface of the text. It waits a tenth of a second for the file, by when a
+   preloaded one has nearly always arrived, before it shows in the fallback. */
 @font-face {
   font-family: 'National Park';
   src: url('@fontsource-variable/national-park/files/national-park-latin-wght-normal.woff2')
@@ -18,13 +18,12 @@
   unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+1E00-1E9F, U+20A0-20AB, U+20AD-20C0;
 }
 
-/* The same file again for the name on the home page, which would sooner come
-   up late than come up in another typeface. */
+/* The typeface of the name, and of the address that answers it at the foot of the page.
+   They would sooner come up late than come up in another one. */
 @font-face {
-  font-family: 'National Park Name';
-  src: url('@fontsource-variable/national-park/files/national-park-latin-wght-normal.woff2')
-    format('woff2');
-  font-weight: 200 800;
+  font-family: 'Iosevka Name';
+  src: url('../fonts/iosevka-semibold.woff2') format('woff2');
+  font-weight: 600;
   font-display: block;
 }
 
@@ -83,6 +82,7 @@
 
   --font:
     'National Park', 'National Park Fallback', ui-rounded, system-ui, -apple-system, sans-serif;
+  --font-name: 'Iosevka Name', var(--font);
 
   /* The smallest size of each is also held to the width of the window, or its
      longest word would not fit when the browser's text size is set large. */

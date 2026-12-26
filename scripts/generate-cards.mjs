@@ -16,7 +16,7 @@ const POSTER = `
   .wrap { max-width: none !important; padding-inline: 4rem !important; }
   .scene { gap: 0 !important; height: 630px; align-content: space-between !important; padding-block: 3.75rem 3.25rem !important; }
   .about { display: block !important; }
-  h1 { font-size: 3.5rem !important; }
+  h1 { font-size: 3.5rem !important; white-space: nowrap; }
 `;
 
 const cards = [

@@ -1,7 +1,7 @@
 # hosniberker: personal portfolio
 
 Portfolio site for **Hosni Berker**, built with [Astro](https://astro.build) and
-deployed to GitHub Pages. Static HTML and one typeface. The figures are canvas,
+deployed to GitHub Pages. Static HTML and two typefaces. The figures are canvas,
 WebGL and Web Audio in plain TypeScript, with no client-side framework.
 
 **Live URL:** `https://hberker.github.io/hosniberker/`

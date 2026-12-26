@@ -206,12 +206,17 @@ A figure gets one accent. Nothing outside the figures gets any until it is hover
 
 ### Type
 
-National Park, in one variable file, for everything. Its rounded ends come from the routed
+National Park, in one variable file, for all of the text. Its rounded ends come from the routed
 wooden signs in the parks, and they match the round caps of the line. The fallback is Arial or
 Roboto, scaled to the same width and height, and once more for titles, whose lighter weight runs
 3% narrower. Text gives the preloaded file a tenth of a second before it shows in the fallback.
-The name in the hero never does: it waits. The font has no sharp sign, so `src/lib/notes.ts` draws
-one.
+The font has no sharp sign, so `src/lib/notes.ts` draws one.
+
+Iosevka SemiBold, a monospaced typeface, for the name: in the sky of the opening photograph, in the
+bar, and in the email address that answers it at the foot of the page. It is tall and narrow, so it fills
+the sky. The file is the one from `@fontsource/iosevka`, cut down to plain ASCII without hints and
+ligatures, which leaves 5 KB. It has National Park's vertical metrics, so that the two stand on one line
+in the bar. It is preloaded, and the name waits for it.
 
 Sizes are the `--t-*` tokens. Everything is in rem and the root grows slightly with the window, so
 a 2560 px monitor gets the same page, larger.
@@ -329,6 +334,8 @@ inlined, about 1.3 KB each.
 - The name is set as wide as the page, so the words at the foot, the links in the sky, every title
   further down and the address at the end hang from the same two lines, `--margin`. Only in a window
   more than two and a half times as wide as it is high is the name narrower than that.
+- A tall window has it on two lines. Every letter is as wide as the next, so they stand in columns, H over
+  B and o over e, and start where the text below starts.
 - A low window lifts the photograph until the words are clear of the pale hills on the left.
 - The foot of the photograph darkens into the page, and a little more behind the words alone, so that
   the valley keeps its light. No checker can judge text on a photograph, so its contrast was measured

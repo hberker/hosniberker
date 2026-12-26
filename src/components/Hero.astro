@@ -62,7 +62,7 @@ const widths = [1000, 1500, 2000];
   <script is:inline>
     (function (scene) {
       var parts = Array.from(scene.querySelectorAll('img'), function (img) { return img.decode(); });
-      parts.push(document.fonts.load("1em 'National Park Name'"));
+      parts.push(document.fonts.load("600 1em 'Iosevka Name'"));
       var enough = new Promise(function (done) { setTimeout(done, 6000); });
       scene.classList.add('is-waiting');
       Promise.race([Promise.allSettled(parts), enough]).then(function () {
@@ -121,7 +121,7 @@ const widths = [1000, 1500, 2000];
     --x: clamp(calc(101cqw - var(--w)), calc(var(--focus) - 0.285 * var(--w)), -1cqw);
     --y: min(0px, calc(var(--apex) - 0.4585 * var(--h)));
     /* The ink of the name is as wide as the page, unless the window is very low. */
-    --size: min(0.1913 * (100cqw - 2 * var(--margin)), 43cqh);
+    --size: min(0.18775 * (100cqw - 2 * var(--margin)), 43cqh);
 
     /* The foot of the photo darkens into the night ground: it starts at --dusk, is
        half dark at --dark and gone at --night. A wide window cuts the photo off
@@ -219,15 +219,14 @@ const widths = [1000, 1500, 2000];
      and the grain show through, so it takes the light of the photograph. */
   .name {
     position: absolute;
-    inset-inline: 0;
-    top: calc(var(--y) + var(--h) * 0.4585 - var(--size) * 0.545);
-    font-family: 'National Park Name', var(--font);
+    top: calc(var(--y) + var(--h) * 0.4585 - var(--size) * 0.65);
+    left: calc(var(--margin) - var(--size) * 0.06); /* the ink, not the side bearing, on the margin */
+    font-family: var(--font-name);
     font-size: var(--size);
-    font-weight: 440;
-    line-height: 0.7;
+    font-weight: 600;
+    line-height: 0.9;
     letter-spacing: -0.03em;
-    text-align: center;
-    text-indent: -0.088em; /* sets the ink, not the side bearings, on centre */
+    word-spacing: -0.24em;
     white-space: nowrap;
     color: var(--slate);
     mix-blend-mode: multiply;
@@ -243,7 +242,7 @@ const widths = [1000, 1500, 2000];
   /* From wholly behind the ridges, on every shape of screen. */
   @keyframes rise {
     from {
-      transform: translateY(160%);
+      transform: translateY(135%);
     }
   }
 
@@ -338,23 +337,24 @@ const widths = [1000, 1500, 2000];
     .scene {
       --fill: 78cqh;
       --apex: 43cqh;
-      --size: min(32.5cqw, 20.7cqh);
+      /* As wide as the page again, if two lines of that fit between the menu and the peak. */
+      --size: min(
+        0.3642 * (100cqw - 2 * var(--margin)),
+        (var(--y) + 0.4585 * var(--h) - max(3.6rem, 7cqh)) / 1.445
+      );
     }
 
     .name {
-      top: calc(var(--y) + var(--h) * 0.4585 - var(--size) * 1.36);
+      top: calc(var(--y) + var(--h) * 0.4585 - var(--size) * 1.505);
     }
 
     .shade::before {
       display: none;
     }
 
+    /* Every letter has the same width, so each stands under the one above it. */
     .line {
       display: block;
-    }
-
-    .line + .line {
-      margin-top: 0.14em;
     }
 
     .foot {
@@ -432,8 +432,6 @@ const widths = [1000, 1500, 2000];
     .name {
       font-size: 4rem;
       line-height: 1;
-      text-align: left;
-      text-indent: 0;
       color: inherit;
       mix-blend-mode: normal;
       transform: none;
