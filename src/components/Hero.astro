@@ -257,22 +257,22 @@ const widths = [1000, 1500, 2000];
   }
 
   /* More of it behind the words alone, which leaves the valley its light. On the
-     left it stops short of the ridge line. */
+     left it stops short of the ridge line. Both end at 100%: Firefox breaks a
+     gradient of color-mix() that ends past it off in a hard edge. */
   .shade::before {
     content: '';
     position: absolute;
     inset: 0;
     background:
       radial-gradient(
-        36rem min(19rem, (100cqh - var(--y) - var(--h) * 0.5) * 0.8) at
-          calc(var(--margin) + 11rem) 100%,
-        color-mix(in srgb, var(--ground) 72%, transparent) 35%,
-        transparent 125%
+        45rem min(23.75rem, 100cqh - var(--y) - var(--h) * 0.5) at calc(var(--margin) + 11rem) 100%,
+        color-mix(in srgb, var(--ground) 72%, transparent) 28%,
+        transparent
       ),
       radial-gradient(
-        22rem 12rem at calc(100% - var(--margin) - 8rem) 100%,
-        color-mix(in srgb, var(--ground) 60%, transparent) 35%,
-        transparent 125%
+        27.5rem 15rem at calc(100% - var(--margin) - 8rem) 100%,
+        color-mix(in srgb, var(--ground) 60%, transparent) 28%,
+        transparent
       );
   }
 
