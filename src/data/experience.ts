@@ -1,6 +1,9 @@
+import type { Mark } from '../lib/marks';
+
 export interface Role {
   when: string;
   org: string;
+  mark?: Mark;
   url: string;
   role: string;
   paragraphs: string[];
@@ -10,6 +13,7 @@ export const experience: Role[] = [
   {
     when: 'joined in 2023',
     org: 'Bloomberg',
+    mark: 'bloomberg',
     url: 'https://www.bloomberg.com/company/',
     role: 'Senior Software Engineer',
     paragraphs: [
@@ -20,6 +24,7 @@ export const experience: Role[] = [
   {
     when: 'summer 2022',
     org: 'Google',
+    mark: 'google',
     url: 'https://www.google.com/photos/about/',
     role: 'Software Engineer Intern',
     paragraphs: [
@@ -29,6 +34,7 @@ export const experience: Role[] = [
   {
     when: '2020 to 2022',
     org: 'TechSmith',
+    mark: 'techsmith',
     url: 'https://www.techsmith.com/camtasia/',
     role: 'Software Engineer Intern',
     paragraphs: [
@@ -38,6 +44,7 @@ export const experience: Role[] = [
   {
     when: 'summer 2021',
     org: 'Vectorworks',
+    mark: 'vectorworks',
     url: 'https://www.vectorworks.net',
     role: 'Software Engineer Intern',
     paragraphs: [
@@ -47,6 +54,7 @@ export const experience: Role[] = [
   {
     when: '2019 to 2020',
     org: 'Fraunhofer USA',
+    mark: 'fraunhofer',
     url: 'https://www.fraunhofer.org',
     role: 'Software Engineering Intern',
     paragraphs: [
@@ -56,6 +64,7 @@ export const experience: Role[] = [
   {
     when: '2023',
     org: 'University of Michigan',
+    mark: 'michigan',
     url: 'https://cse.engin.umich.edu',
     role: 'BSE, Computer Science',
     paragraphs: [

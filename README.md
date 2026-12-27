@@ -45,8 +45,9 @@ WebGL and Web Audio in plain TypeScript, with no client-side framework.
 - **Older projects**: a few sentences in `src/components/MoreWork.astro`.
 - **Reports and other PDFs**: put them in `public/reports/` and link them with
   `withBase('/reports/<file>.pdf')` from `src/lib/url.ts`.
-- **Experience and education**: `src/data/experience.ts` (`when`, `org`, `url`, `role`,
-  `paragraphs`).
+- **Experience and education**: `src/data/experience.ts` (`when`, `org`, `mark`, `url`, `role`,
+  `paragraphs`). A mark is a drawing in `src/marks/`.
+  See [`src/marks/README.md`](src/marks/README.md).
 - **Photos**: make a folder for the roll in `src/photos/` and put the scans in it.
   See [`src/photos/README.md`](src/photos/README.md).
 - **Build stamp**: automatic. `src/lib/build.ts` puts the date and the commit in the

@@ -3,6 +3,7 @@ import { courses } from '../data/courses';
 import { experience } from '../data/experience';
 import { projects } from '../data/projects';
 import { withBase } from '../lib/url';
+import Place from './Place.astro';
 
 const [now, ...before] = experience;
 const school = before.pop()!;
@@ -12,7 +13,7 @@ const made = (slug: string) => projects.find((p) => p.slug === slug)!;
 <section id="experience" class="wrap" aria-labelledby="experience-h">
   <h2 id="experience-h" class="sr-only">Experience</h2>
   <div class="split now">
-    <h3><a href={now.url}>{now.org}</a></h3>
+    <Place name={now.org} url={now.url} mark={now.mark} big />
     <div class="job">
       <p class="role">{now.role}, <span class="when">{now.when}</span></p>
       {now.paragraphs.map((text) => <p>{text}</p>)}
@@ -22,7 +23,7 @@ const made = (slug: string) => projects.find((p) => p.slug === slug)!;
     {
       before.map((job) => (
         <li>
-          <h3><a href={job.url}>{job.org}</a></h3>
+          <Place name={job.org} url={job.url} mark={job.mark} />
           <p class="role">{job.role}, <span class="when">{job.when}</span></p>
           {job.paragraphs.map((text) => <p class="did">{text}</p>)}
         </li>
@@ -30,7 +31,7 @@ const made = (slug: string) => projects.find((p) => p.slug === slug)!;
     }
   </ol>
   <div class="split school" id="stanford">
-    <h3>Stanford</h3>
+    <Place name="Stanford" mark="stanford" big />
     <ul class="courses">
       {
         courses.map(({ code, name, url, when, text, project }) => (
@@ -61,7 +62,7 @@ const made = (slug: string) => projects.find((p) => p.slug === slug)!;
     </ul>
   </div>
   <div class="split school">
-    <h3><a href={school.url}>{school.org}</a></h3>
+    <Place name={school.org} url={school.url} mark={school.mark} big />
     <div class="job">
       <p class="role">{school.role}, <span class="when">{school.when}</span></p>
       {school.paragraphs.map((text) => <p>{text}</p>)}
@@ -73,26 +74,6 @@ const made = (slug: string) => projects.find((p) => p.slug === slug)!;
   section {
     scroll-margin-top: 2rem;
     padding-bottom: var(--space);
-  }
-
-  h3 {
-    font-size: var(--t-title);
-    line-height: 1.15;
-    letter-spacing: -0.02em;
-  }
-
-  .split h3 {
-    font-size: var(--t-section);
-    line-height: 1;
-    letter-spacing: -0.03em;
-  }
-
-  h3 a {
-    transition: color 0.2s var(--ease);
-  }
-
-  h3 a:hover {
-    color: var(--accent);
   }
 
   .job {
@@ -128,7 +109,7 @@ const made = (slug: string) => projects.find((p) => p.slug === slug)!;
     margin-block: clamp(3.5rem, 6vw, 5.5rem);
   }
 
-  ol > li {
+  ol p {
     max-width: 34rem;
   }
 

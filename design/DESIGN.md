@@ -433,6 +433,10 @@ have links to their code, and years where the years are the story.
 - A large name starts at the same line as the small text around it. `ProjectName.astro` takes off the room
   that its first letter has on the left. The longest breaks at the same word in any
   typeface, so that nothing moves when ours arrives late.
+- In the experience section every place has its own mark, the real one, at the end of its name's line. All
+  are in the ink of the text, a little softer than the names. In front of a name, Bloomberg's B and Google's G
+  would read as its first letter said twice. The marks of a column end on the same line, and a ring or a narrow
+  letter is drawn taller than a square or a wide one, so that all look equally big.
 - On a phone the bar has Work, Experience and Film. The address is at the foot of the first screen and,
   as large as it gets, at the foot of every page.
 - The page ends on the ink of the next project. The last one leads back to the first.
