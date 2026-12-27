@@ -14,7 +14,7 @@ const { title } = Astro.props;
 <style>
   h2 {
     align-self: start;
-    max-width: 82%;
+    margin-right: 14%; /* WebKit ignores a max-width in percent here */
     font-size: var(--t-section);
     line-height: 1.05;
     letter-spacing: -0.025em;
@@ -65,7 +65,7 @@ const { title } = Astro.props;
 
   @media (max-width: 53.75rem) {
     h2 {
-      max-width: none;
+      margin-right: 0;
     }
 
     .text {

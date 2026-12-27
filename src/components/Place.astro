@@ -11,14 +11,14 @@ interface Props {
 // The name of a place, and at the end of the same line its own mark. The mark takes no height
 // of its own, so that a tall one doesn't push the text below it away.
 const { name, url, mark, big } = Astro.props;
-const Svg = mark && marks[mark].Svg;
+const { Svg, height, thin }: Partial<(typeof marks)[Mark]> = mark ? marks[mark] : {};
 const Line = url ? 'a' : 'span';
 ---
 
 <h3 class:list={{ big }}>
   <Line class="line" href={url}>
     {name}
-    {mark && Svg && <Svg class="mark" style={`--of: ${marks[mark].height}`} aria-hidden="true" />}
+    {Svg && <Svg class:list={['mark', { thin }]} style={`--of: ${height}`} aria-hidden="true" />}
   </Line>
 </h3>
 
@@ -27,6 +27,7 @@ const Line = url ? 'a' : 'span';
     --mark: min(max(0.93em, 2rem), 10.5vw);
     align-self: start;
     max-width: 34rem;
+    margin-right: var(--beside, 0);
     font-size: var(--t-title);
     line-height: 1.15;
     letter-spacing: -0.02em;
@@ -59,7 +60,12 @@ const Line = url ? 'a' : 'span';
     height: calc(var(--mark) * var(--of));
     margin-block: calc((1lh - var(--mark) * var(--of)) / 2);
     color: var(--soft);
+    overflow: visible; /* or the browser trims the smooth edge of a curve that touches the frame */
     transition: color 0.2s var(--ease);
+  }
+
+  .thin {
+    color: var(--text);
   }
 
   a:hover .mark {
@@ -73,17 +79,10 @@ const Line = url ? 'a' : 'span';
     }
   }
 
-  /* Where there are two columns, a mark keeps away from the text of the second. */
-  @media (min-width: 45.01rem) {
-    h3 {
-      max-width: min(34rem, 100% - 1.5rem);
-    }
-  }
-
   /* A big name has a row to itself here, and its mark stands above those of the second column. */
   @media (min-width: 45.01rem) and (max-width: 53.75rem) {
     .big {
-      max-width: calc(100% - 1.5rem);
+      max-width: none;
     }
   }
 </style>

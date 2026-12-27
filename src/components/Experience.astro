@@ -145,6 +145,19 @@ const made = (slug: string) => projects.find((p) => p.slug === slug)!;
     min-height: 2.75rem;
   }
 
+  /* In the first of two columns, a mark keeps away from the text of the second. */
+  @media (min-width: 45.01rem) {
+    ol > li:nth-child(odd) {
+      --beside: 1.5rem;
+    }
+  }
+
+  @media (min-width: 53.76rem) {
+    .split {
+      --beside: 1.5rem;
+    }
+  }
+
   @media (max-width: 53.75rem) {
     /* Where the last lines of what is above it are out of sight */
     section {

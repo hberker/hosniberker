@@ -1,7 +1,8 @@
 ---
 /**
  * A project printed on its own ink: a stretch of the home page, and the top of the
- * project's own page. C-Note opens with its cards; the others with their name.
+ * project's own page. The name comes first, except that C-Note's cards hang over it
+ * where there is room for all of them.
  */
 import Changes from './Changes.astro';
 import ProjectName from './ProjectName.astro';
@@ -53,7 +54,6 @@ const id = `${slug}-name`;
   data-morph={`${slug}-ink`}
   aria-labelledby={page ? undefined : id}
 >
-  {cards && <div class="live figure" data-morph={`${slug}-figure`}><Figure /></div>}
   <div class="wrap split about">
     <Name id={id} class="name">
       {
@@ -100,7 +100,7 @@ const id = `${slug}-name`;
       </ul>
     </div>
   </div>
-  {!cards && <div class="live figure" data-morph={`${slug}-figure`}><Figure small={small} /></div>}
+  <div class="live figure" data-morph={`${slug}-figure`}><Figure small={small} /></div>
 </Room>
 
 <style>
@@ -146,6 +146,12 @@ const id = `${slug}-name`;
     font-size: clamp(min(4.5rem, 21vw), 11.2vw, 11rem);
     line-height: 0.8;
     letter-spacing: -0.055em;
+  }
+
+  @media (min-width: 45.01rem) {
+    .cards .figure {
+      order: -1;
+    }
   }
 
   .words {

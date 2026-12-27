@@ -436,12 +436,16 @@ have links to their code, and years where the years are the story.
 - In the experience section every place has its own mark, the real one, at the end of its name's line. All
   are in the ink of the text, a little softer than the names. In front of a name, Bloomberg's B and Google's G
   would read as its first letter said twice. The marks of a column end on the same line, and a ring or a narrow
-  letter is drawn taller than a square or a wide one, so that all look equally big.
+  letter is drawn taller than a square or a wide one, so that all look equally big. The one that is nothing but
+  a thin line gets the full ink, or it would look fainter than the others.
 - On a phone the bar has Work, Experience and Film. The address is at the foot of the first screen and,
   as large as it gets, at the foot of every page.
 - The page ends on the ink of the next project. The last one leads back to the first.
-- Small windows get other arrangements, not smaller ones. C-Note's chain hangs down the page, the neck
-  and the phone run off the right edge, and the drawings of the practice modes stack.
+- Small windows get other arrangements, not smaller ones. C-Note's chain hangs down the page from under its
+  name, the neck and the phone run off the right edge, and the drawings of the practice modes stack.
+- A project's name is on the first screen of its page at every size. C-Note's cards hang over the name only
+  where all of them fit in one row.
+- WebKit ignores a `max-width` in percent on an item of a grid. A margin does the same and works everywhere.
 
 ### Figures
 

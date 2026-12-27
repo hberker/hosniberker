@@ -568,8 +568,8 @@ main[tabindex='-1']:focus {
   *,
   *::before,
   *::after {
-    transition-duration: 0.01ms !important;
-    animation-duration: 0.01ms !important;
+    transition: none !important;
+    animation-duration: 0.01ms !important; /* not none: some start out of sight and end in place */
     animation-delay: 0s !important;
     animation-iteration-count: 1 !important;
   }

@@ -45,7 +45,7 @@ export const projects = [
     name: 'Fretboard Trainer',
     ink: 'maple',
     summary:
-      'Guitar practice drills that listen through the microphone. It hears the note you played, checks it and moves on, so your hands stay on the guitar.',
+      'Guitar practice drills that listen through the microphone. They hear the note you played, check it and move on, so your hands stay on the guitar.',
     brief: 'Guitar practice drills that listen through the microphone, so your hands stay on the guitar.',
     links: [
       { label: 'Try it', href: 'https://hberker.github.io/guitar-app/' },
