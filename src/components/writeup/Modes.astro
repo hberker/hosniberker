@@ -186,8 +186,6 @@ const modes = [
 <style>
   .modes {
     --across: 3;
-    --between: 2.5rem;
-    --tall: 7rem;
     --reach: 0px;
     --around: 1rem var(--between) 0 0;
     --past: var(--between); /* the last gap, so that the columns are those of the page */
@@ -197,8 +195,6 @@ const modes = [
   @media screen and (max-width: 45rem) {
     .modes {
       --across: 1;
-      --between: 2.5rem;
-      --tall: 7rem;
       --reach: -100vw;
       --around: 0.25rem 0 0;
       --past: 0px;
@@ -208,7 +204,7 @@ const modes = [
   ol {
     display: grid;
     grid-template-columns: repeat(var(--across), minmax(0, 1fr));
-    row-gap: var(--between);
+    row-gap: 2.5rem;
     padding-inline: var(--margin) calc(var(--margin) - var(--past));
   }
 
@@ -228,7 +224,7 @@ const modes = [
     --to: calc(var(--reach) - 1px);
     width: 100%;
     height: auto;
-    max-height: var(--tall);
+    max-height: 7rem;
     overflow: visible;
     background: var(--ground);
     clip-path: inset(-1rem var(--to) -1rem var(--from));

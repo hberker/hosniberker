@@ -675,6 +675,7 @@ main[tabindex='-1']:focus {
 
   .live,
   .btn,
+  .needs-js,
   .skip-link {
     display: none !important;
   }
