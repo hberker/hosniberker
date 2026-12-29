@@ -95,9 +95,9 @@
      longest word would not fit when the browser's text size is set large. */
   --t-page: clamp(min(3.25rem, 16.25vw), 9vw, 8rem);
   --t-section: clamp(min(2.25rem, 11.25vw), 4.2vw, 3.75rem);
+  --t-part: clamp(min(1.75rem, 8.75vw), 2.9vw, 2.625rem); /* a part of a write-up */
   --t-title: clamp(min(1.75rem, 8.75vw), 2.5vw, 2.25rem);
   --t-lead: clamp(1.1875rem, 1.55vw, 1.375rem);
-  --t-read: clamp(1.125rem, 1.4vw, 1.25rem); /* where there is more than a paragraph of it */
   --t-body: 1.125rem;
   --t-small: 0.9375rem;
 
@@ -105,14 +105,16 @@
   --notch: max(env(safe-area-inset-left), env(safe-area-inset-right));
   --gutter: max(clamp(1.25rem, 5.2vw, 5.5rem), var(--notch));
   --space: clamp(5rem, 9vw, 8rem); /* between the sections of a page */
-  --space-part: clamp(5.5rem, 10.5vw, 9.5rem); /* between the parts of a write-up */
-  --space-figure: clamp(3rem, 4.8vw, 4.5rem); /* between its text and the figure for it */
+  --space-part: clamp(3.5rem, 5.8vw, 5.5rem); /* between the parts of a write-up */
+  --space-figure: clamp(2rem, 3vw, 2.75rem); /* between its text and the figure for it */
   --space-ink: clamp(3.5rem, 6.6vw, 6.5rem); /* above and below what is printed on an ink */
   --wide: 108rem;
+  --between: clamp(1.5rem, 2.6vw, 2.75rem); /* two columns */
   /* From the edge of the window to that of the page. It is measured on the nearest
      container, because 100vw has the scroll bar in it. */
   --margin: calc(max(0px, 100cqi - var(--wide)) / 2 + var(--gutter));
   --sides: calc(2 * var(--margin)); /* both of them, for what is as wide as the page */
+  --before: var(--margin); /* and the one on the left, which a figure beside its words has not got */
 
   --ease: cubic-bezier(0.22, 0.8, 0.24, 1);
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
@@ -316,7 +318,7 @@ button {
 .split {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  column-gap: 2rem;
+  column-gap: var(--between);
 }
 
 .split > :last-child {

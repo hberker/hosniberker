@@ -1,56 +1,69 @@
 ---
+/**
+ * One part of a write-up, on three columns, like the inside of a park brochure. The title
+ * stands in the first one and what there is to say in the other two, one thing beside the
+ * next. With a figure, the words stay in the first column and the figure has the other
+ * two, up to the edge of the window. A figure that needs all three goes below the words.
+ */
+import type { projects } from '../../data/projects';
+
 interface Props {
-  title?: string;
+  title: string;
+  /** What it is printed on, from edge to edge. Without one, it stands on the page's own ground. */
+  ink?: (typeof projects)[number]['ink'] | 'paper';
+  /** The figure goes below, in all three columns. */
+  wide?: boolean;
 }
 
-const { title } = Astro.props;
+const { title, ink, wide = false } = Astro.props;
+const figure = Astro.slots.has('figure');
 ---
 
-<section class:list={['wrap split', { part: title }]}>
-  {title && <h2>{title}</h2>}
-  <div class="text"><slot /></div>
+<section class:list={['part', { plate: ink, beside: figure && !wide }]} data-ink={ink}>
+  <div class="words">
+    <h2>{title}</h2>
+    <div class="text"><slot /></div>
+  </div>
+  {figure && <div class="figure"><slot name="figure" /></div>}
 </section>
 
 <style>
-  h2 {
-    align-self: start;
-    margin-right: 14%; /* WebKit ignores a max-width in percent here */
-    font-size: var(--t-section);
-    line-height: 1.05;
-    letter-spacing: -0.025em;
+  .part {
+    --edge: var(--margin);
+    padding-inline: var(--edge);
   }
 
-  /* The title stays next to its text for as long as there is any. */
-  @media screen and (min-width: 53.76rem) {
-    h2 {
-      position: sticky;
-      top: 6rem;
-    }
+  .part.plate {
+    padding-block: calc(var(--space-ink) * 0.85);
+  }
+
+  h2 {
+    font-size: var(--t-part);
+    line-height: 1.1;
+    letter-spacing: -0.025em;
   }
 
   .text {
     display: grid;
-    gap: 1.35rem;
-    max-width: 37rem;
-    padding-top: 0.35rem;
-    font-size: var(--t-read);
+    gap: 1.75rem var(--between);
+    margin-top: 1.25rem;
+    font-size: 1.0625rem;
     line-height: 1.55;
     color: var(--soft);
   }
 
   .text :global(h3) {
-    font-size: var(--t-lead);
+    font-size: 1.1875rem;
     line-height: 1.35;
     color: var(--text);
   }
 
-  .text :global(h3 + p) {
-    margin-top: -0.9rem;
+  .text :global(h3 + *) {
+    margin-top: 0.35rem;
   }
 
-  .text :global(h3:not(:first-child)),
-  .text :global(* + .facts) {
-    margin-top: 1rem;
+  .text :global(div > p + p) {
+    margin-top: 0.9rem;
   }
 
   .text :global(a) {
@@ -59,46 +72,87 @@ const { title } = Astro.props;
 
   .text :global(.fine) {
     font-size: var(--t-small);
-    line-height: 1.6;
-    color: var(--faint);
+    line-height: 1.55;
+    color: var(--quiet);
   }
 
-  @media (max-width: 53.75rem) {
-    h2 {
-      margin-right: 0;
+  .text :global(kbd) {
+    font: inherit;
+    font-weight: 600;
+    color: var(--text);
+  }
+
+  .figure {
+    margin: var(--space-figure) calc(-1 * var(--edge)) 0;
+  }
+
+  /* Two columns under the title, and the figure below them. */
+  @media (min-width: 45.01rem) {
+    .text {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .text > :global(:only-child) {
+      grid-column: 1 / -1;
+      max-width: 40rem;
+    }
+  }
+
+  @media screen and (min-width: 75rem) {
+    .words,
+    .beside {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      column-gap: var(--between);
+      align-items: baseline;
     }
 
     .text {
-      padding-top: 0;
+      grid-column: 2 / -1;
+      margin-top: 0;
     }
 
-    h2 + .text {
-      padding-top: 1.25rem;
+    .beside {
+      align-items: start;
     }
-  }
 
-  /* A title only stays with its text if nothing between them can break. */
-  @media print {
-    .text {
+    .beside .words {
       display: block;
     }
 
-    h2 + .text {
-      padding-top: 0;
+    .beside .text {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0.9rem;
       margin-top: 1.25rem;
     }
 
-    .text > :global(* + *) {
-      margin-top: 1.25rem;
+    /* A figure in here has the page's margin on its right, and none on its left. */
+    .beside .figure {
+      --margin: var(--edge);
+      --sides: var(--edge);
+      --before: 0px;
+      --notch: 0px;
+      container-type: inline-size;
+      grid-column: 2 / -1;
+      margin: 0 calc(-1 * var(--edge)) 0 0;
     }
 
-    .text > :global(h3:not(:first-child)),
-    .text > :global(* + .facts) {
-      margin-top: 2rem;
+    .beside .figure :global(.wrap) {
+      max-width: none;
+      padding-right: var(--edge);
+      padding-left: 0;
+    }
+  }
+
+  @media print {
+    .text {
+      gap: 1rem 2rem;
+      margin-top: 0.75rem;
+      font-size: 1rem;
     }
 
-    .text > :global(h3 + p) {
-      margin-top: 0.35rem;
+    .text > :global(*) {
+      break-inside: avoid;
     }
   }
 </style>

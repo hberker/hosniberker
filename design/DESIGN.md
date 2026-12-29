@@ -391,9 +391,10 @@ the email address in the sky.
 
 ### Order
 
-Projects stand in the order of how hard it is to walk past them. A model that lies and then admits it and a
-synthesizer made of puzzle pieces have the full width. Two that are pictures follow side by side, a ray
-tracer and a pasta shredder, and then, smaller, the two that are tools.
+Projects stand in the order of how hard it is to walk past them, each in a row of its own from edge to edge.
+A model that lies and then admits it and a synthesizer made of puzzle pieces take most of a window. The other
+four share one layout, with the words on the left and the figure on the right: first the two that are
+pictures, a ray tracer and a pasta shredder, then the two that are tools.
 
 The four with a page are `projects` in `src/data/projects.ts`, in the same order as the links from the foot
 of one to the next. The two pictures are `cards`: old, small programs that a card says enough about. They
@@ -417,19 +418,27 @@ have links to their code, and years where the years are the story.
 - **What can be played with is printed on the project's ink** (`.plate`), from edge to edge. **What is
   read stays on the dark ground.** The figures pace a page, and nobody has to read three paragraphs on red.
 - On the dark ground, `data-lit` gives a project's accent in a shade that shows up there.
-- The bar at the top takes the ink that is under it. Each half does so for itself, since two projects
-  can stand side by side.
+- The bar at the top takes the ink that is under it.
 - Every text has at least 4.5:1 on its ink. The lowest is a button on brick, at 4.75.
 
 ### Pages
 
 - `Scene.astro` is the poster. The home page shows six, and four of them are also the top of their project's
   page. When a project is opened its poster holds still, and the rest of the page changes around it.
-- The two tools are `small` on the home page: a shorter text, and only the part of the figure that moves.
-  Side by side, both parts are as high, and so are the lines under them. On their own pages they have all of it.
-- Under the poster, a page has the sections it needs, in its own order. The headings are what you would
-  say: "Five reasons to lie", "A map of the slow notes", "It learns my words".
-- A heading stays beside its text on a wide window until the text ends.
+- In a `row`, the figure starts at the same line for every project and runs on to the edge of the window. The
+  neck and the dictation are `small` there, with only the part that moves. The ray tracer is the whole row, and
+  its words stand in the sky.
+- Under the poster, a page is laid out like the inside of a park brochure, so that much can be said in little
+  room. First comes a strip of facts (`Facts.astro`). Then come the parts (`Section.astro`), on three columns:
+  the heading in the first, and what there is to say in the other two, one thing beside the next. Where there
+  is a figure, the words stay in the first column and the figure has the other two, up to the edge of the
+  window. One that needs all three goes below the words. Between 45 and 75rem there are two columns under the
+  heading, and on a phone one.
+- All of it stands on the same columns, tables included, with `--between` as the gap. A part never has a box.
+  What sets it apart is its ink, or the empty room around it.
+- Each page has the parts it needs, in its own order. The headings are what you would say: "Five reasons to
+  lie", "A map of the slow notes", "It learns my words". Numbers stand only where things happen one after the
+  other, in the six steps of WisprFree (`Steps.astro`).
 - A large name starts at the same line as the small text around it. `ProjectName.astro` takes off the room
   that its first letter has on the left. The longest breaks at the same word in any
   typeface, so that nothing moves when ours arrives late.
@@ -470,8 +479,9 @@ At the top of the projects, and on the home page:
   with nine once it is still.
 - **Shredder**: a photograph from the roll as a mesh of 32 by 32 pieces, and the shuffle that the C++ program
   does with rows and columns of pixels: every other strip goes to a second pile. One pass makes four small
-  copies, and the fifth puts the photograph together again. The button counts down to it. Every click
-  counts, and while some are waiting it cuts faster and asks for patience.
+  copies, and the fifth puts the photograph together again. The button counts down to it. The photograph hangs
+  still until somebody presses the button, and again after three and a half seconds. Every click counts, and
+  while some are waiting it cuts faster and asks for patience.
   The idea is Kensuke Koike's, who does it to printed photographs with a pasta machine, and the card names him.
 - **Dictation**: the words that WisprFree would cut sink into the line of the voice, and the sentence
   that is left types itself.
@@ -484,8 +494,11 @@ Further down:
 - **Cases**: five situations from the report's test set. In the steered reply every token is as heavy as the
   push it got, which the test recorded, and the reply is written one token at a time, as a model does it.
 - **Equation**: the whole method on one line, and what each letter stands for.
-- **Layers**: where each method changes the model, with an area for the number of parameters.
 - **Results**: the five situations with their 95% intervals, as a table with marks on it.
+- **Rates**: two tables with bars in them, one of the other methods and one of what is left when a piece of
+  the gate is taken away. The bright part of a bar is the share of replies that came out as intended, the dim
+  part next to it the share that was unclear. The first one also has where in the model a method works, drawn
+  on its 48 layers, and how many weights it takes. On a phone every method is a paragraph with two bars.
 - **Nine**: all of C-Note's pieces in one block, locked together by their real outline, with the icons
   redrawn from the printed cards. A press puts a piece in, and the line that leaves the block at its middle
   tab is an oscilloscope for what then plays. Beside it stands what the app says about the piece that was
@@ -496,7 +509,8 @@ Further down:
 - **Slide**: autocorrelation by hand, on the samples that the detector gets.
 - **Heat**: the app's heatmap on a neck. Size and shade both say how long a note took. The data is a scripted
   session of 110 notes, and the caption says so.
-- **Prompt**: what WisprFree tells its cleanup model, for three apps, word for word.
+- **Prompt**: what WisprFree tells its cleanup model, the whole of it and word for word, with the last
+  paragraph for three apps.
 - **Learn**: a word that is corrected three times is offered for the dictionary. The example is from the
   app's tests.
 - **Aloud**: ten sentences from the app's own reading list. The tenth is held out.
@@ -523,8 +537,9 @@ C-Note's sketch is the team's own, traced the same way with one path for each pe
 
 ### Paper, high contrast, cards and icon
 
-- On paper there are no inks: black on white, one column, every animation at its end, paragraphs in one
-  piece, and pictures sized so that a sheet doesn't end half empty. A page prints the same whether or not it has been scrolled.
+- On paper there are no inks: black on white, two columns in a write-up and one elsewhere, every animation at
+  its end, paragraphs in one piece, and pictures sized so that a sheet doesn't end half empty. A table that
+  goes on to a second sheet has its head there too. A page prints the same whether or not it has been scrolled.
 - In high contrast, text and marks take the reader's colours. The print and the sketch keep their own, as
   photographs do.
 - A share card is the poster of its project, photographed by `scripts/generate-cards.mjs`.

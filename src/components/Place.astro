@@ -79,6 +79,17 @@ const Line = url ? 'a' : 'span';
     }
   }
 
+  /* What rises above its line would be printed at the foot of the sheet before. */
+  @media print {
+    .line {
+      align-items: center;
+    }
+
+    .mark {
+      margin-block: 0;
+    }
+  }
+
   /* A big name has a row to itself here, and its mark stands above those of the second column. */
   @media (min-width: 45.01rem) and (max-width: 53.75rem) {
     .big {

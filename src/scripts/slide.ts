@@ -72,7 +72,9 @@ export function slide(root: HTMLElement) {
 
   const resize = (w: number, h: number) => {
     [W, H] = [w, h];
-    left = wrap.getBoundingClientRect().left + parseFloat(getComputedStyle(wrap).paddingLeft);
+    // Under the words above it, after a little of the line that leads up to it.
+    const words = wrap.getBoundingClientRect().left + parseFloat(getComputedStyle(wrap).paddingLeft);
+    left = Math.max(28, words - stage.getBoundingClientRect().left);
     // Always the same samples to the pixel, so a higher note looks shorter.
     scale = (W - left) / (LONGEST * (W < 700 ? 1.45 : 2.2));
     handle.setAttribute('aria-valuemax', String(Math.floor(max())));

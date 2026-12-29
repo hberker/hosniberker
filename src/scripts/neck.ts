@@ -364,7 +364,8 @@ export function neck(root: HTMLElement) {
   if (matchMedia('(hover: none)').matches) heard.textContent = heard.textContent!.trim().replace('Click', 'Tap');
   fitCanvas(ctx, resize);
   document.fonts.ready.then(draw);
-  if (!drill && !still) onFirstView(board, start, 0.8);
+  // Someone who came by keyboard is already on the neck when it is first seen.
+  if (!drill && !still) onFirstView(board, () => document.activeElement === finger || start(), 0.8);
 
   let quiet = 0;
   onFrame(board, (_, dt) => {

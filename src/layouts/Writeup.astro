@@ -4,14 +4,16 @@ import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import ProjectName from '../components/ProjectName.astro';
 import Scene from '../components/Scene.astro';
+import Facts from '../components/writeup/Facts.astro';
 import { projects, type Slug } from '../data/projects';
 import { withBase } from '../lib/url';
 
 interface Props {
   slug: Slug;
+  facts: Record<string, string>;
 }
 
-const { slug } = Astro.props;
+const { slug, facts } = Astro.props;
 const index = projects.findIndex((p) => p.slug === slug);
 const project = projects[index];
 const next = projects[(index + 1) % projects.length];
@@ -22,7 +24,10 @@ const next = projects[(index + 1) % projects.length];
   <main id="main" tabindex="-1">
     <article data-lit={project.ink}>
       <Scene slug={slug} page />
-      <div class="body"><slot /></div>
+      <div class="body">
+        <Facts items={facts} />
+        <slot />
+      </div>
     </article>
 
     <nav class="next" aria-labelledby="next-h" data-ink={next.ink} data-morph={`${next.slug}-ink`}>
@@ -37,16 +42,17 @@ const next = projects[(index + 1) % projects.length];
 
 <style>
   .body {
-    padding-block: var(--space-part);
+    container-type: inline-size;
+    padding-block: calc(var(--space-part) * 0.6) var(--space-part);
   }
 
-  /* A figure stays close to the text that it belongs to. A new part stands clear. */
   .body > :global(* + *) {
-    margin-top: var(--space-figure);
+    margin-top: var(--space-part);
   }
 
-  .body > :global(* + .part) {
-    margin-top: var(--space-part);
+  /* Two inks meet at a hard edge, as they do on the home page. */
+  .body > :global(.plate + .plate) {
+    margin-top: 0;
   }
 
   .next {

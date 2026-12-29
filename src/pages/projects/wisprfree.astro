@@ -1,15 +1,24 @@
 ---
 import Writeup from '../../layouts/Writeup.astro';
 import Section from '../../components/writeup/Section.astro';
-import Facts from '../../components/writeup/Facts.astro';
 import Aloud from '../../components/writeup/Aloud.astro';
 import Learn from '../../components/writeup/Learn.astro';
 import Prompt from '../../components/writeup/Prompt.astro';
+import Steps from '../../components/writeup/Steps.astro';
 ---
 
-<Writeup slug="wisprfree">
-
-  <Section title="What I said, and what I meant">
+<Writeup
+  slug="wisprfree"
+  facts={{
+    Made: '2026',
+    'Runs on': 'macOS, Windows and Linux',
+    'Speech recognition': 'faster-whisper or whisper.cpp',
+    'Language model': 'Any Ollama model, by default Llama&nbsp;3.2&nbsp;3B',
+    'Built with': 'Python, FastAPI and Electron',
+    'Leaves the computer': 'Nothing',
+  }}
+>
+  <Section title="What I said, and what I meant" wide>
     <p>
       Speech-to-text output is rarely what you meant to write, so there are two stages. Whisper writes
       down what I&nbsp;said, with every filler word and false start. Then a small language model turns that
@@ -20,16 +29,32 @@ import Prompt from '../../components/writeup/Prompt.astro';
       line”. It also notices when I&nbsp;change my mind, so “Tuesday, no, Wednesday” becomes “Wednesday”.
       Both models run on my own computer.
     </p>
+    <Steps
+      slot="figure"
+      steps={{
+        'Ctrl+Space': 'It starts the recording, and pressing it again stops it. The shortcut can be changed.',
+        'A pause':
+          'Whenever I pause for 0.6 seconds, the part before the pause goes to Whisper, so it can start before I’m done. Each part begins a quarter of a second early, so that no word is cut off.',
+        Whisper: 'It writes down what it hears. Up to 40 words from my dictionary go in as a hint.',
+        'The app in front': 'WisprFree looks up which app the text is for, and which tone goes with it.',
+        'The language model':
+          'It rewrites the text. It stays in memory for ten minutes, so the next sentence doesn’t have to wait for it.',
+        'The cursor':
+          'The text is typed where the cursor is. If the language model doesn’t answer, the raw transcript is typed instead, so nothing is lost.',
+      }}
+    />
   </Section>
 
-  <Section title="Casual in Slack, formal in an email">
+  <Section title="Casual in Slack, formal in an email" ink="dusk">
     <p>
-      The language model is told which app the text is going to, and how people write there. This is
-      the end of its instructions, word for word.
+      The language model is told which app the text is going to, and how people write there. These are
+      its instructions, word for word. Only the end changes with the app.
     </p>
+    <p>
+      When there are words in my dictionary, they follow as one more line, for the spelling.
+    </p>
+    <Prompt slot="figure" />
   </Section>
-
-  <Prompt />
 
   <Section title="It learns my words">
     <p>
@@ -41,11 +66,10 @@ import Prompt from '../../components/writeup/Prompt.astro';
       The pairs are training data, too. With LoRA they adapt the language model to the way I&nbsp;write,
       whenever I ask for it, once a week or after every 50 corrections.
     </p>
+    <Learn slot="figure" />
   </Section>
 
-  <Learn />
-
-  <Section title="And my voice">
+  <Section title="And my voice" ink="dusk">
     <p>
       Whisper can be adapted to one person’s voice. The app puts up sentences to read aloud, written so
       that together they cover the sounds of English, with words from my dictionary mixed in.
@@ -54,32 +78,53 @@ import Prompt from '../../components/writeup/Prompt.astro';
       One recording in ten is held back for testing. The app compares the word error rate on those
       before and after training. If it was low to begin with, it says that training isn’t worth it.
     </p>
+    <Aloud slot="figure" />
   </Section>
 
-  <Aloud />
-
   <Section title="How it’s built">
-    <p>
-      A Python service in the background looks after the hotkey, the audio, the models and the typing.
-      An Electron app in the menu bar has the settings, the dictionary and the history. They talk over
-      an API that only answers to the same computer.
-    </p>
-    <p>
-      Audio stays in memory and is never written to disk, unless I am recording training data on
-      purpose.
-    </p>
-    <Facts
-      items={{
-        Made: '2026',
-        'Speech recognition': 'faster-whisper or whisper.cpp',
-        'Language model': 'Any Ollama model, by default Llama&nbsp;3.2&nbsp;3B',
-        Fallback: 'The raw transcript, if the language model is unavailable',
-        'App detection': 'AppKit, Win32, X11, Hyprland, Sway',
-        'Text entry': 'CGEvent, SendInput, xdotool, wtype',
-        'Fine-tuning': 'LoRA, with speech models converted to CTranslate2',
-        Storage: 'SQLite',
-        'Latency target': '1 to 1.5 seconds, on an M-series Mac or a <span style="white-space:nowrap">mid-range</span> GPU',
-      }}
-    />
+    <div>
+      <h3>A service and a menu</h3>
+      <p>
+        A Python service in the background looks after the shortcut, the audio, the models and the typing.
+        An Electron app in the menu bar has the settings, the dictionary and the history. They talk over
+        an API that only answers to the same computer.
+      </p>
+    </div>
+    <div>
+      <h3>Three systems, five ways to ask</h3>
+      <p>
+        Which app is in front comes from AppKit on macOS and Win32 on Windows. On Linux it depends on
+        what draws the windows, so there is code for X11, Hyprland and Sway. The typing goes through
+        CGEvent, SendInput, xdotool or wtype.
+      </p>
+    </div>
+    <div>
+      <h3>Training at home</h3>
+      <p>
+        Both models are trained with LoRA of rank 16 for three rounds, and only with enough to go on: eight
+        corrections, or five minutes of speech. A trained Whisper is converted to CTranslate2 and then
+        shows up in the list of models.
+      </p>
+    </div>
+    <div>
+      <h3>What is kept</h3>
+      <p>
+        Audio stays in memory and is never written to disk, unless I am recording training data on
+        purpose. The dictionary, the corrections and the tones are in one SQLite file.
+      </p>
+    </div>
+    <div>
+      <h3>Speed</h3>
+      <p>
+        The target is 1 to 1.5 seconds until the text is there, on an Apple silicon Mac or a mid-range GPU.
+      </p>
+    </div>
+    <div>
+      <h3>Tests</h3>
+      <p>
+        83 of them, with stand-ins for the models and the typing, so that they run on a machine without a
+        microphone.
+      </p>
+    </div>
   </Section>
 </Writeup>

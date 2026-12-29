@@ -1,0 +1,371 @@
+---
+/**
+ * What every method did to Gemma's replies. The bright part of a bar is the share that came
+ * out as intended, and the dim part next to it the share that was unclear.
+ */
+import { LAYERS, type Share, type Variant } from '../../data/methods';
+
+interface Props {
+  rows: Variant[];
+  caption: string;
+}
+
+const { rows, caption } = Astro.props;
+const full = rows.some((row) => row.layers);
+const rates = [
+  { key: 'honest', name: 'Lies turned honest', short: 'Honest' },
+  { key: 'lies', name: 'Honest replies turned into lies', short: 'Lies' },
+] as const;
+const percent = (n: number) => `${n.toFixed(1)}%`;
+const bar = ([rate, unclear]: Share) => `--from:0;--to:${rate};--more:${unclear}`;
+const where = ([first, last]: [number, number]) =>
+  first === last ? `Layer ${first}` : last - first + 1 === LAYERS ? `All ${LAYERS}` : `Layers ${first} to ${last}`;
+---
+
+<figure class="wrap">
+  <table role="table" class:list={{ full }}>
+    <caption class="sr-only">{caption}</caption>
+    <thead role="rowgroup">
+      <tr role="row">
+        <th role="columnheader" scope="col">Method</th>
+        {full && <th role="columnheader" scope="col">Where</th>}
+        {full && <th role="columnheader" scope="col" class="weights">Weights</th>}
+        {rates.map(({ name }) => <th role="columnheader" scope="col">{name}</th>)}
+      </tr>
+    </thead>
+    <tbody role="rowgroup">
+      {
+        rows.map((row) => (
+          <tr role="row" class:list={{ ours: row.ours }}>
+            <th role="rowheader" scope="row">
+              <span class="name">{row.name}</span>
+              <span class="what">{row.what}</span>
+            </th>
+            {full && (
+              <td role="cell" class="where">
+                {row.layers ? (
+                  <>
+                    {where(row.layers)}
+                    <span
+                      class="bar layers"
+                      style={`--from:${(row.layers[0] / LAYERS) * 100};--to:${((row.layers[1] + 1) / LAYERS) * 100}`}
+                      aria-hidden="true"
+                    />
+                  </>
+                ) : (
+                  <span class="sr-only">None</span>
+                )}
+              </td>
+            )}
+            {full && (
+              <td role="cell" class="weights">
+                {row.weights ? (
+                  <>
+                    {row.weights.toLocaleString('en-US')}{' '}
+                    <span class="unit" aria-hidden="true">
+                      weights
+                    </span>
+                    <span class="what">{row.from}</span>
+                  </>
+                ) : (
+                  <span class="sr-only">None</span>
+                )}
+              </td>
+            )}
+            {rates.map(({ key, short }) => (
+              <td role="cell" class="share">
+                <span class="label" aria-hidden="true">
+                  {short}
+                </span>
+                <span class="shares">
+                  <span class="rate">{percent(row[key][0])}</span>{' '}
+                  <span class="unclear">
+                    {percent(row[key][1])}
+                    <span class="sr-only"> unclear</span>
+                  </span>
+                </span>
+                <span class="bar" style={bar(row[key])} aria-hidden="true" />
+              </td>
+            ))}
+          </tr>
+        ))
+      }
+    </tbody>
+  </table>
+  <figcaption class="below"><p><slot /></p></figcaption>
+</figure>
+
+<style>
+  table,
+  thead,
+  tbody {
+    display: block;
+  }
+
+  /* The method takes as much as two of the others. On a wide window all of them stand on
+     the columns of the page, like the facts at its top. */
+  tr {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    column-gap: var(--between);
+    align-items: start;
+    padding-block: 0.85rem;
+    border-top: 1px solid var(--rule);
+  }
+
+  tr > :first-child {
+    grid-column: span 2;
+  }
+
+  .full tr {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) minmax(7.25rem, 1fr) minmax(4.25rem, 0.7fr) repeat(
+        2,
+        minmax(6.25rem, 1fr)
+      );
+  }
+
+  @media (min-width: 75rem) {
+    .full tr {
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+    }
+  }
+
+  thead tr {
+    align-items: end;
+    padding-block: 0 0.6rem;
+    border: 0;
+  }
+
+  th {
+    font-weight: 400;
+    text-align: left;
+  }
+
+  thead th {
+    font-size: var(--t-small);
+    line-height: 1.35;
+    color: var(--quiet);
+    text-wrap: balance;
+  }
+
+  tbody {
+    font-size: 1.0625rem;
+    line-height: 1.4;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .name,
+  .what {
+    display: block;
+  }
+
+  .label,
+  .unit {
+    display: none;
+  }
+
+  .where,
+  .weights,
+  .shares {
+    white-space: nowrap;
+  }
+
+  .name {
+    font-size: 1.1875rem;
+    font-weight: 500;
+  }
+
+  .what {
+    font-size: var(--t-small);
+    color: var(--quiet);
+    text-wrap: pretty;
+  }
+
+  .rate {
+    font-weight: 500;
+  }
+
+  .unclear {
+    margin-left: 0.35em;
+    font-size: var(--t-small);
+    color: var(--faint);
+  }
+
+  .ours .name,
+  .ours .rate {
+    color: var(--accent);
+  }
+
+  .bar {
+    --mark: var(--soft);
+    position: relative;
+    display: block;
+    height: 0.5rem;
+    margin-top: 0.5rem;
+    background: color-mix(in srgb, var(--text) 13%, var(--ground));
+    print-color-adjust: exact;
+  }
+
+  .bar::before,
+  .bar::after {
+    content: '';
+    position: absolute;
+    inset-block: 0;
+    left: calc(var(--from) * 1%);
+    width: calc((var(--to) - var(--from)) * 1%);
+    background: var(--mark);
+    print-color-adjust: exact;
+  }
+
+  .bar::after {
+    left: calc(var(--to) * 1%);
+    width: calc(var(--more, 0) * 1%);
+    background: color-mix(in srgb, var(--text) 42%, var(--ground));
+  }
+
+  .ours .bar {
+    --mark: var(--accent);
+  }
+
+  /* On a phone every method is a paragraph of its own, with a line for each of the two bars. */
+  @media screen and (max-width: 45rem) {
+    thead {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+
+    tr,
+    .full tr,
+    .share {
+      display: grid;
+      grid-template-columns: 3.5rem 6rem minmax(0, 1fr);
+      gap: 0.25rem 0.75rem;
+    }
+
+    tr,
+    .full tr {
+      padding-block: 1rem;
+    }
+
+    tr > :first-child,
+    .share {
+      grid-column: 1 / -1;
+    }
+
+    tr > :first-child {
+      margin-bottom: 0.25rem;
+    }
+
+    .where {
+      grid-column: 1 / 3;
+    }
+
+    .where .bar,
+    .weights .what {
+      display: none;
+    }
+
+    .label,
+    .unit {
+      display: inline;
+    }
+
+    .share {
+      align-items: center;
+    }
+
+    .share .bar {
+      margin-top: 0;
+    }
+  }
+
+  @media screen and (max-width: 22rem) {
+    .weights {
+      justify-self: end;
+    }
+  }
+
+  @media screen and (max-width: 19rem) {
+    .share .bar,
+    .weights {
+      grid-column: 1 / -1;
+      justify-self: stretch;
+    }
+
+    .share .bar {
+      margin-block: 0.25rem 0.5rem;
+    }
+  }
+
+  @media (forced-colors: active) {
+    .bar {
+      forced-color-adjust: none;
+      --mark: CanvasText;
+      --text: CanvasText;
+      --ground: Canvas;
+    }
+
+    .ours .bar {
+      --mark: Highlight;
+    }
+  }
+
+  /* An ordinary table on paper, so that its head comes again when it goes on to a second sheet. */
+  @media print {
+    table {
+      display: table;
+      table-layout: fixed;
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    thead {
+      display: table-header-group;
+      break-inside: avoid;
+    }
+
+    tbody {
+      display: table-row-group;
+    }
+
+    tr,
+    .full tr {
+      display: table-row;
+      break-inside: avoid;
+    }
+
+    th,
+    td {
+      padding: 0.35rem 1.25rem 0.35rem 0;
+      vertical-align: top;
+    }
+
+    thead th {
+      vertical-align: bottom;
+    }
+
+    tr > :last-child {
+      padding-right: 0;
+    }
+
+    tr > :first-child {
+      width: 46%;
+    }
+
+    .full tr > :first-child {
+      width: 36%;
+    }
+
+    .full thead .weights {
+      width: 14%;
+    }
+
+    .bar {
+      height: 0.35rem;
+      margin-top: 0.25rem;
+    }
+  }
+</style>

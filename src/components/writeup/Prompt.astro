@@ -1,6 +1,19 @@
 ---
-// The last lines of the cleanup prompt, word for word from
-// wisperfree/llm/prompts.py, with the tones db.py gives these apps.
+/**
+ * The instructions that the language model gets with every transcript, word for word from
+ * wisperfree/llm/prompts.py, with the tones db.py gives these apps.
+ */
+const task =
+  'You are a dictation post-processor. You receive the raw speech-to-text transcript of something a user just dictated. Rewrite it into the text the user MEANT to write, ready to be inserted at their cursor.';
+const rules = [
+  'Remove filler words (um, uh, like, you know, I mean) and false starts.',
+  'Resolve self-corrections: when the speaker backtracks, keep only the final intent. Example: ‘meet Tuesday, wait, no, Wednesday’ becomes ‘meet Wednesday’.',
+  'Fix grammar, punctuation, and capitalization.',
+  'Apply spoken formatting commands (‘new line’, ‘new paragraph’, ‘bullet point’, ‘quote ... unquote’) instead of writing them out.',
+  'If the speaker enumerates items, format them as a list; otherwise use natural paragraphs.',
+  'Preserve the meaning exactly. Never add information, never answer questions in the transcript, never comment on the content.',
+  'Output ONLY the rewritten text: no quotes around it, no preamble, no explanations.',
+];
 const apps = [
   {
     name: 'Slack',
@@ -17,26 +30,31 @@ const apps = [
 ];
 ---
 
-<figure class="plate" data-ink="dusk" data-prompt>
-  <div class="wrap">
-    <div class="apps needs-js" role="group" aria-label="Active app">
-      {
-        apps.map(({ name }, i) => (
-          <button class="btn" type="button" aria-pressed={String(i === 0)} data-app>
-            {name}
-          </button>
-        ))
-      }
-    </div>
-    <div class="lines" aria-live="polite">
-      {
-        apps.map(({ name, tone }, i) => (
-          <p data-line hidden={i > 0}>
-            “The user is dictating into: <span>{name}</span>. {tone}”
-          </p>
-        ))
-      }
-    </div>
+<figure class="wrap" data-prompt>
+  <div class="same">
+    <p>{task}</p>
+    <p>Rules:</p>
+    <ul>
+      {rules.map((rule) => <li>{rule}</li>)}
+    </ul>
+  </div>
+  <div class="apps needs-js" role="group" aria-label="App in front">
+    {
+      apps.map(({ name }, i) => (
+        <button class="btn" type="button" aria-pressed={String(i === 0)} data-app>
+          {name}
+        </button>
+      ))
+    }
+  </div>
+  <div class="lines" aria-live="polite">
+    {
+      apps.map(({ name, tone }, i) => (
+        <p data-line hidden={i > 0}>
+          The user is dictating into: <span>{name}</span>. {tone}
+        </p>
+      ))
+    }
   </div>
 </figure>
 
@@ -53,6 +71,32 @@ const apps = [
 </script>
 
 <style>
+  .same {
+    display: grid;
+    gap: 0.5rem;
+    max-width: 52rem;
+    font-size: 1.0625rem;
+    line-height: 1.5;
+    color: var(--quiet);
+  }
+
+  ul {
+    display: grid;
+    gap: 0.35rem;
+  }
+
+  li {
+    padding-left: 1.1rem;
+    text-indent: -1.1rem;
+  }
+
+  li::before {
+    content: '-';
+    display: inline-block;
+    width: 1.1rem;
+    text-indent: 0;
+  }
+
   /* All three share one cell, so the page never moves when they change. */
   .lines {
     display: grid;
@@ -60,11 +104,10 @@ const apps = [
 
   .lines p {
     grid-area: 1 / 1;
-    font-size: clamp(min(1.625rem, 8.125vw), 3.7vw, 3.25rem);
+    font-size: clamp(min(1.5rem, 7.5vw), 2vw, 1.875rem);
     font-weight: 350;
-    line-height: 1.22;
-    letter-spacing: -0.02em;
-    text-indent: -0.36em;
+    line-height: 1.28;
+    letter-spacing: -0.015em;
     transition:
       opacity 0.35s var(--ease),
       visibility 0s;
@@ -85,12 +128,17 @@ const apps = [
     display: flex;
     flex-wrap: wrap;
     gap: 0.5rem;
-    margin-bottom: clamp(2rem, 3.4vw, 3rem);
+    margin: 1.75rem 0 1.25rem;
   }
 
-  @media (max-width: 30rem), print {
-    .lines p {
-      text-indent: 0;
+  @media print {
+    .apps,
+    .lines p[hidden] {
+      display: none;
+    }
+
+    .lines {
+      margin-top: 0.75rem;
     }
   }
 </style>

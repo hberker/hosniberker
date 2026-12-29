@@ -33,8 +33,11 @@ WebGL and Web Audio in plain TypeScript, with no client-side framework.
   `src/components/Hero.astro`.
 - **Projects**: `src/data/projects.ts`. Each entry takes `slug`, `name`, `ink`, `summary`
   and `links` (`Code`, `Try it`, `Video`, `Product site`, `Report (PDF)` or
-  `Poster (PDF)`). The most intriguing one comes first. `cards` are the ones without a page of their own. The home page
-  lays them out in `src/pages/index.astro`.
+  `Poster (PDF)`). The most intriguing one comes first. `cards` are the ones without a page of
+  their own. The home page lays them out in `src/pages/index.astro`.
+- **Write-ups**: the words are in `src/pages/projects/<slug>.astro`, as parts with a title each.
+  The numbers of Attention-Gated Steering are in `src/data/methods.ts` and `results.ts`, and
+  its quoted replies in `steering.ts` and `cases.ts`.
 - **A new project**: add it to `projects.ts`. Give it an ink in `src/styles/global.css`
   (`data-ink`, and `data-lit` for its accent on the dark ground), a figure in
   `src/components/figures/` that `Scene.astro` knows about, and a page in

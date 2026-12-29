@@ -1,0 +1,67 @@
+---
+/** What happens one after the other, in the order in which it does. */
+interface Props {
+  steps: Record<string, string>;
+}
+
+const { steps } = Astro.props;
+---
+
+<ol class="wrap">
+  {
+    Object.entries(steps).map(([name, text]) => (
+      <li>
+        <h3>{name}</h3>
+        <p>{text}</p>
+      </li>
+    ))
+  }
+</ol>
+
+<style>
+  ol {
+    display: grid;
+    gap: 1.75rem var(--between);
+    counter-reset: step;
+  }
+
+  li {
+    position: relative;
+    padding-left: 2.25rem;
+    counter-increment: step;
+  }
+
+  li::before {
+    content: counter(step);
+    position: absolute;
+    left: 0;
+    font-size: 1.1875rem;
+    font-weight: 500;
+    line-height: 1.35;
+    color: var(--accent);
+  }
+
+  h3 {
+    font-size: 1.1875rem;
+    line-height: 1.35;
+  }
+
+  p {
+    margin-top: 0.35rem;
+    font-size: 1.0625rem;
+    line-height: 1.5;
+    color: var(--soft);
+  }
+
+  @media (min-width: 45.01rem) {
+    ol {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (min-width: 75rem) {
+    ol {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+</style>

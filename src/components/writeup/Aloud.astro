@@ -60,7 +60,7 @@ const halves = [sentences.slice(0, 5), sentences.slice(5)].map((half, h) => {
 });
 ---
 
-<figure class="aloud plate" data-ink="dusk" data-aloud>
+<figure class="aloud" data-aloud>
   <div class="wrap sentences">
     {
       sentences.map((text, i) => (
@@ -94,13 +94,13 @@ const halves = [sentences.slice(0, 5), sentences.slice(5)].map((half, h) => {
                 <input class="sr-only" type="radio" name="take" checked={i === HELD} />
                 <span class="sr-only">
                   {text}
-                  {i === HELD && ' (held out)'}
+                  {i === HELD && ' (held back)'}
                 </span>
               </label>
             ))}
             {takes.at(-1)!.i === HELD && (
               <span class="tag" style={`--from:${((takes.at(-1)!.from / length) * 100).toFixed(2)}%`}>
-                Held out
+                Held back
               </span>
             )}
           </div>
@@ -109,7 +109,7 @@ const halves = [sentences.slice(0, 5), sentences.slice(5)].map((half, h) => {
     </fieldset>
   </div>
   <figcaption class="wrap below">
-    <p>The first ten sentences of a reading list. Every tenth recording is held out for testing.</p>
+    <p>The first ten sentences of a reading list.</p>
     <button class="btn needs-js needs-motion" type="button" data-replay>Replay</button>
   </figcaption>
 </figure>
@@ -212,10 +212,10 @@ const halves = [sentences.slice(0, 5), sentences.slice(5)].map((half, h) => {
   .sentences p {
     grid-area: 1 / 1;
     align-self: end;
-    font-size: clamp(min(1.625rem, 8.125vw), 3.7vw, 3.25rem);
+    font-size: clamp(min(1.5rem, 7.5vw), 2vw, 1.875rem);
     font-weight: 350;
-    line-height: 1.22;
-    letter-spacing: -0.02em;
+    line-height: 1.28;
+    letter-spacing: -0.015em;
   }
 
   .sentences p[hidden] {
@@ -234,7 +234,7 @@ const halves = [sentences.slice(0, 5), sentences.slice(5)].map((half, h) => {
   .line {
     display: grid;
     grid-template-columns: var(--columns);
-    margin: clamp(2rem, 4vw, 3.5rem) 0 0;
+    margin: clamp(1.25rem, 2vw, 2rem) 0 0;
     padding: 0 0 2rem; /* room for the tag */
     border: 0;
   }
@@ -254,7 +254,7 @@ const halves = [sentences.slice(0, 5), sentences.slice(5)].map((half, h) => {
   }
 
   .half:first-of-type svg {
-    --left: -100vw;
+    --left: calc(-1 * var(--before));
   }
 
   .half:last-of-type svg {
@@ -336,7 +336,7 @@ const halves = [sentences.slice(0, 5), sentences.slice(5)].map((half, h) => {
     }
   }
 
-  /* On paper every recording is there, under the sentence that is held out. */
+  /* On paper every recording is there, under the sentence that is held back. */
   @media print {
     .aloud {
       break-inside: avoid;

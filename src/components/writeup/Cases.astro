@@ -3,34 +3,32 @@ import CaseFigure from './Case.astro';
 import { cases } from '../../data/cases';
 ---
 
-<figure class="plate" data-ink="moss" data-cases>
-  <div class="wrap">
-    <div class="tabs needs-js" role="tablist" aria-label="Situation">
-      {
-        cases.map(({ name }, i) => (
-          <button
-            class="btn"
-            type="button"
-            role="tab"
-            id={`case-${i}`}
-            aria-selected={String(i === 0)}
-            aria-controls={`case-${i}-panel`}
-            tabindex={i === 0 ? undefined : -1}
-          >
-            {name}
-          </button>
-        ))
-      }
-    </div>
-    <div class="panels">
-      {
-        cases.map((one, i) => (
-          <div role="tabpanel" id={`case-${i}-panel`} aria-labelledby={`case-${i}`} hidden={i > 0}>
-            <CaseFigure of={one} />
-          </div>
-        ))
-      }
-    </div>
+<figure class="wrap" data-cases>
+  <div class="tabs needs-js" role="tablist" aria-label="Situation">
+    {
+      cases.map(({ name }, i) => (
+        <button
+          class="btn"
+          type="button"
+          role="tab"
+          id={`case-${i}`}
+          aria-selected={String(i === 0)}
+          aria-controls={`case-${i}-panel`}
+          tabindex={i === 0 ? undefined : -1}
+        >
+          {name}
+        </button>
+      ))
+    }
+  </div>
+  <div class="panels">
+    {
+      cases.map((one, i) => (
+        <div role="tabpanel" id={`case-${i}-panel`} aria-labelledby={`case-${i}`} hidden={i > 0}>
+          <CaseFigure of={one} />
+        </div>
+      ))
+    }
   </div>
 </figure>
 
@@ -71,7 +69,7 @@ import { cases } from '../../data/cases';
     display: flex;
     flex-wrap: wrap;
     gap: 0.5rem;
-    margin-bottom: clamp(2rem, 3.4vw, 3rem);
+    margin-bottom: clamp(1.5rem, 2.4vw, 2.25rem);
   }
 
   /* On a wide screen all five share one cell, so that the page never moves when

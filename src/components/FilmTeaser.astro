@@ -75,6 +75,7 @@ const standIn = await blurred('src/photos/mount-rainier-2025/01-rocky-ridge.jpg'
     padding-top: 0.45rem;
     font-size: var(--t-lead);
     line-height: 1.5;
+    text-wrap: balance;
     color: var(--soft);
   }
 
@@ -139,10 +140,27 @@ const standIn = await blurred('src/photos/mount-rainier-2025/01-rocky-ridge.jpg'
   }
 
   @media print {
+    section {
+      break-inside: avoid;
+    }
+
     .frame {
       --done: 1 !important;
+      height: 35vw;
       min-height: 0;
-      break-inside: avoid;
+    }
+
+    .wrap {
+      padding-block: 1.25rem 0;
+    }
+
+    .about p,
+    .about .link {
+      display: inline;
+    }
+
+    .about .link {
+      margin-left: 0.5em;
     }
 
     .line {

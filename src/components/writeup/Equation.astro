@@ -45,8 +45,8 @@ const terms = [
   dl {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 1.25rem 2rem;
-    margin-top: clamp(2rem, 3.6vw, 3.25rem);
+    gap: 1.25rem var(--between);
+    margin-top: clamp(1.5rem, 2.6vw, 2.5rem);
   }
 
   dl > div {
@@ -61,11 +61,12 @@ const terms = [
 
   dd {
     margin-top: 0.25rem;
-    line-height: 1.5;
+    font-size: 1.0625rem;
+    line-height: 1.45;
     color: var(--soft);
   }
 
-  @media (max-width: 53.75rem) {
+  @media (max-width: 45rem) {
     dl {
       grid-template-columns: minmax(0, 1fr);
     }

@@ -13,7 +13,7 @@ const OUTLINE =
   'M9 0H111a9 9 0 0 1 9 9V52H127V42a3 3 0 0 1 3-3h5a3 3 0 0 1 3 3V78a3 3 0 0 1-3 3h-5a3 3 0 0 1-3-3V68H120V111a9 9 0 0 1-9 9H9a9 9 0 0 1-9-9V69H6V79a3 3 0 0 0 3 3h7a3 3 0 0 0 3-3V41a3 3 0 0 0-3-3H9a3 3 0 0 0-3 3V51H0V9a9 9 0 0 1 9-9Z';
 ---
 
-<figure class="nine plate" data-ink="brick" data-nine>
+<figure class="nine" data-nine>
   <div class="wrap">
     <ul class="block">
       {
@@ -66,7 +66,7 @@ const OUTLINE =
 
   .wrap {
     --room: calc(100cqi - var(--sides));
-    --tile: calc(var(--room) * 0.15);
+    --tile: calc(var(--room) * 0.17);
     --tab: calc(var(--tile) * 0.15); /* by which the last tile of a row stands out */
 
     display: grid;
@@ -151,10 +151,9 @@ const OUTLINE =
     transition: color 0.35s var(--ease);
   }
 
-  /* In the right half, like every text on a wide window. The block takes up 45%. */
   .words,
   .below {
-    padding-left: calc(var(--room) * 0.05 + 1rem);
+    padding-left: calc(var(--tab) + clamp(1.5rem, 3cqi, 2.5rem));
   }
 
   .words {
@@ -173,16 +172,16 @@ const OUTLINE =
   }
 
   h3 {
-    font-size: var(--t-lead);
+    font-size: 1.1875rem;
     line-height: 1.3;
     color: var(--soft);
   }
 
   .words p {
-    margin-top: 0.4rem;
-    font-size: clamp(1.375rem, 2.5cqi, 2.25rem);
+    margin-top: 0.3rem;
+    font-size: clamp(1.375rem, 2.7cqi, 1.75rem);
     line-height: 1.25;
-    letter-spacing: -0.015em;
+    letter-spacing: -0.01em;
     text-wrap: balance;
   }
 
@@ -191,7 +190,7 @@ const OUTLINE =
     grid-area: line;
     width: calc(100% - var(--tab) + var(--margin));
     max-width: none;
-    height: clamp(5.5rem, 11cqi, 10rem);
+    height: clamp(5.5rem, 13cqi, 9rem);
     margin-left: var(--tab);
   }
 
@@ -270,11 +269,15 @@ const OUTLINE =
       --line: var(--text);
     }
 
+    .wrap {
+      display: block;
+    }
+
     .words {
-      grid-row: 1 / -1;
       grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
-      align-content: space-between;
       gap: 1.25rem 2rem;
+      margin-top: 1.75rem;
+      padding: 0;
     }
 
     .words > div {
@@ -290,16 +293,9 @@ const OUTLINE =
     }
   }
 
-  @media (scripting: none) and (max-width: 53.75rem) {
-    .words {
-      grid-row: auto;
-    }
-  }
-
   @media print {
     .wrap {
       --tile: 1in;
-      display: block;
     }
 
     canvas,
@@ -309,7 +305,6 @@ const OUTLINE =
 
     .words {
       margin-top: 1rem;
-      padding: 0;
     }
   }
 </style>

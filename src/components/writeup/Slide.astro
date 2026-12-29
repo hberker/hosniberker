@@ -10,7 +10,7 @@ const later = 'Less of the two overlaps here, so this peak is lower. The app use
 const longest = [later, 'The recording has 44,100 samples a second, and 44,100 / 238.4 is 185.0 Hz.'];
 ---
 
-<figure class="live slide plate needs-js" data-ink="maple" data-slide>
+<figure class="live slide needs-js" data-slide>
   <div class="wrap">
     <div class="says">
       <Changes
@@ -55,10 +55,10 @@ const longest = [later, 'The recording has 44,100 samples a second, and 44,100 /
 
 <style>
   .says {
-    font-size: var(--t-section);
+    font-size: var(--t-title);
     font-weight: 350;
-    line-height: 1.12;
-    letter-spacing: -0.025em;
+    line-height: 1.2;
+    letter-spacing: -0.02em;
   }
 
   .says :global(p) {
@@ -92,8 +92,8 @@ const longest = [later, 'The recording has 44,100 samples a second, and 44,100 /
 
   .stage {
     position: relative;
-    height: clamp(20rem, 34vw, 29rem);
-    margin-top: clamp(0.5rem, 1.5vw, 1.25rem);
+    height: clamp(18rem, 25vw, 24rem);
+    margin-top: 0.5rem;
     cursor: grab;
     touch-action: pan-y;
     user-select: none;
