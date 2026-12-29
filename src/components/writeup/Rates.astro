@@ -241,7 +241,7 @@ const where = ([first, last]: [number, number]) =>
     .full tr,
     .share {
       display: grid;
-      grid-template-columns: 3.5rem 6rem minmax(0, 1fr);
+      grid-template-columns: 3.5rem minmax(0, 6rem) minmax(0, 1fr);
       gap: 0.25rem 0.75rem;
     }
 
@@ -289,6 +289,11 @@ const where = ([first, last]: [number, number]) =>
   }
 
   @media screen and (max-width: 19rem) {
+    .shares {
+      grid-column: 2 / -1;
+      white-space: normal;
+    }
+
     .share .bar,
     .weights {
       grid-column: 1 / -1;
