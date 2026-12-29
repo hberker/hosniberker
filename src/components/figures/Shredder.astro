@@ -1,5 +1,5 @@
 ---
-/** One of the film photos, cut into strips that are sorted into smaller copies of it. */
+/** One of the film photos, cut into strips that a click sorts into smaller copies of it. */
 import { Image } from 'astro:assets';
 import lodge from '../../photos/mount-rainier-2025/05-lodge-in-the-meadow.jpg';
 import still from '../../images/shredder.webp';
@@ -17,7 +17,7 @@ const lines = [
   <div
     class="shredder"
     role="img"
-    aria-label="A film photo of a timber lodge in a meadow, cut into strips that bend like pasta"
+    aria-label="A film photo of a timber lodge in a meadow, cut into strips"
     data-shredder
     data-lines={JSON.stringify(lines)}
   >
@@ -56,9 +56,8 @@ const lines = [
 
 <style>
   .shredder {
-    --above: calc(5cqi + 1.75rem); /* the room that strips need when they are up */
+    --apart: 3%; /* how far the strips stand out above and below, as in shredder.ts */
     position: relative;
-    margin: var(--above) 0;
   }
 
   /* It makes the room, and the script cuts it up. */
@@ -68,25 +67,18 @@ const lines = [
     visibility: hidden;
   }
 
+  /* The room that strips need when they are apart, sideways too for the rows */
   canvas,
   .still {
     position: absolute;
+    inset: calc(-1 * var(--apart));
+    width: calc(100% + 2 * var(--apart));
     max-width: none;
-  }
-
-  /* As much beyond the photo as in generate-stills.mjs */
-  .still {
-    inset: -14% -6%;
-    width: 112%;
-    height: 128%;
+    height: calc(100% + 2 * var(--apart));
   }
 
   canvas {
     display: none;
-    inset: calc(-1 * var(--above)) calc(-1 * var(--out-right, var(--gutter))) calc(-1 * var(--above))
-      calc(-1 * var(--out-left, var(--gutter)));
-    width: calc(100% + var(--out-left, var(--gutter)) + var(--out-right, var(--gutter)));
-    height: calc(100% + 2 * var(--above));
   }
 
   .shredder[data-live] canvas {

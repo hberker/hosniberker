@@ -27,7 +27,7 @@ export function neck(root: HTMLElement) {
   const [text, wound, faint, dot, metal, accent] = ['--text', '--wound', '--faint', '--dot', '--fret', '--accent'].map(color);
   const still = reducedMotion();
 
-  let [W, H, open, nut, scale, frets] = [0, 0, 0, 0, 0, 15];
+  let [W, H, begins, open, nut, scale, frets] = [0, 0, 0, 0, 0, 0, 15];
   let rem = 16;
   let ys: number[] = [];
   const goal = { string: Number(root.dataset.string), fret: Number(root.dataset.fret) };
@@ -58,6 +58,8 @@ export function neck(root: HTMLElement) {
     const notch = parseFloat(css.getPropertyValue('--notch')) || 0;
     nut = notch ? notch + 44 : Math.max(52, edge);
     open = notch ? notch + 18 : nut / 2;
+    // The strings come in from the edge of the page, or begin at their names.
+    begins = board.getBoundingClientRect().left > 8 ? open : -4;
     scale = (W - nut) / (1 - 2 ** (-frets / 12));
     const [top, bottom] = drill ? [26, 46] : [10, 10];
     const gap = (H - top - bottom) / 5;
@@ -124,7 +126,7 @@ export function neck(root: HTMLElement) {
       }
 
       ctx.beginPath();
-      ctx.moveTo(-4, y);
+      ctx.moveTo(begins, y);
       ctx.lineTo(live > 0.15 ? from : W + 4, y);
       if (live > 0.15) {
         const w = 62 + i * -4;
@@ -345,7 +347,11 @@ export function neck(root: HTMLElement) {
     }
     if (byKey || byTouch) play();
   });
-  finger.addEventListener('focus', stop);
+  finger.addEventListener('focus', () => {
+    stop();
+    // Chrome leaves it where it is when only the top of it shows.
+    if (finger.matches(':focus-visible')) finger.scrollIntoView({ block: 'nearest' });
+  });
   finger.addEventListener('keydown', (e) => {
     const step = { ArrowUp: [-1, 0], ArrowDown: [1, 0], ArrowLeft: [0, -1], ArrowRight: [0, 1] }[e.key];
     if (!step) return;

@@ -19,15 +19,14 @@ interface Props {
   slug: Slug | CardSlug;
   /** The top of the project's own page */
   page?: boolean;
-  /** On the home page, with less room */
-  small?: boolean;
+  /** On the home page, in one row: the words on the left and the figure on the right */
+  row?: boolean;
 }
 
-const { slug, page = false, small = false } = Astro.props;
+const { slug, page = false, row = false } = Astro.props;
 const project: Omit<Project, 'ink'> & { ink: string } = [...projects, ...short].find((p) => p.slug === slug)!;
 const written = projects.some((p) => p.slug === slug); // has a page to go to
-const text = (small && project.brief) || project.summary;
-const [before, rest] = project.after ? text.split(project.after.name) : [text];
+const [before, rest] = project.after ? project.summary.split(project.after.name) : [project.summary];
 const Figure = {
   'attention-gated-steering': Confession,
   cnote: Pieces,
@@ -48,7 +47,7 @@ const id = `${slug}-name`;
 ---
 
 <Room
-  class:list={['scene', { cards, page, small }]}
+  class:list={['scene', { cards, page, row }]}
   data-ink={project.ink}
   data-scene={slug}
   data-morph={`${slug}-ink`}
@@ -100,7 +99,7 @@ const id = `${slug}-name`;
       </ul>
     </div>
   </div>
-  <div class="live figure" data-morph={`${slug}-figure`}><Figure small={small} /></div>
+  <div class="live figure" data-morph={`${slug}-figure`}><Figure small={row} /></div>
 </Room>
 
 <style>
@@ -166,34 +165,65 @@ const id = `${slug}-name`;
     color: var(--accent);
   }
 
-  /* The strips stand out beyond the photo, but not beyond the card. */
-  .scene[data-scene='pasta-shredder'] {
-    gap: 0;
-    padding-bottom: 0;
-    overflow-x: clip;
-  }
-
-  /* Its picture is the rest of the card, down to the edge. */
+  /* The picture goes down to the edge. */
   .scene[data-scene='ray-tracer'] {
-    grid-template-rows: auto minmax(0, 1fr);
     gap: 0;
     padding-bottom: 0;
   }
 
-  .small {
-    gap: clamp(1.75rem, 3.4cqi, 2.5rem);
-    padding-block: calc(var(--space-ink) * 0.62);
-  }
+  /* The figure begins at the same line in every row, and runs to the edge of the page. The
+     margin is worked out here, because the figure is a container of its own. */
+  @media screen and (min-width: 53.76rem) {
+    .row {
+      --edge: var(--margin);
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+      align-items: center;
+      gap: clamp(2rem, 5cqi, 5.5rem);
+      padding-block: calc(var(--space-ink) * 0.85);
+    }
 
-  .small .name {
-    font-size: var(--t-title);
-    line-height: 1.1;
-    letter-spacing: -0.02em;
-  }
+    .row .about {
+      display: block;
+      max-width: none;
+      padding-right: 0;
+      padding-left: var(--edge);
+    }
 
-  .small .words {
-    gap: 0.5rem;
-    font-size: var(--t-read);
+    .row .words {
+      margin-top: 1.25rem;
+    }
+
+    .row .figure {
+      --sides: var(--edge);
+      container-type: inline-size;
+    }
+
+    .row .figure :global(.wrap) {
+      max-width: none;
+      padding-right: var(--edge);
+      padding-left: 0;
+    }
+
+    /* This one is the whole row, and its words stand in the sky. */
+    .row[data-scene='ray-tracer'] {
+      --land: clamp(10.5rem, 14.5cqi, 14rem);
+      position: relative;
+      padding-bottom: calc(var(--land) + 2.25rem);
+    }
+
+    .row[data-scene='ray-tracer'] .about {
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    .row[data-scene='ray-tracer'] .about > * {
+      pointer-events: auto;
+    }
+
+    .row[data-scene='ray-tracer'] .figure {
+      position: absolute;
+      inset: 0;
+    }
   }
 
   .links {

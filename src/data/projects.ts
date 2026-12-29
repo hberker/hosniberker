@@ -17,7 +17,6 @@ export interface Project {
   name: string;
   ink: 'moss' | 'brick' | 'maple' | 'dusk'; // the colour it is printed on, in global.css
   summary: string; // home page, top of its own page and meta description
-  brief?: string; // instead of it on the home page, where there is less room
   after?: { name: string; href: string }; // what it follows, linked where the summary names it
   links: ProjectLink[];
 }
@@ -54,7 +53,6 @@ export const projects = [
     ink: 'maple',
     summary:
       'Guitar practice drills that listen through the microphone. They hear the note you played, check it and move on, so your hands stay on the guitar.',
-    brief: 'Guitar practice drills that listen through the microphone, so your hands stay on the guitar.',
     links: [
       { label: 'Try it', href: 'https://hberker.github.io/guitar-app/' },
       { label: 'Code', href: 'https://github.com/hberker/guitar-app' },
@@ -66,8 +64,6 @@ export const projects = [
     ink: 'dusk',
     summary:
       'Every good dictation tool I tried wanted my audio in someone else’s cloud. This one runs on my own machine. I press Ctrl+Space, talk, press it again, and the cleaned-up text lands in whatever app is in front.',
-    brief:
-      'Dictation that runs on my own machine. I\u00a0press Ctrl+Space and talk, and the cleaned-up text lands in whatever app is in front.',
     links: [{ label: 'Code', href: 'https://github.com/hberker/WisprFree' }],
   },
 ] as const satisfies Project[];

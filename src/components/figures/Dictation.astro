@@ -150,7 +150,11 @@ const { small = false } = Astro.props;
   }
 
   .small .stage {
-    height: clamp(8rem, 18cqi, 9rem);
+    height: clamp(8.5rem, 21cqi, 12rem);
+  }
+
+  .small .raw {
+    font-size: clamp(min(0.9375rem, 4.2vw), min(2.6cqi, var(--room) * 0.0275), 1.5rem);
   }
 
   .small .result {
@@ -158,8 +162,7 @@ const { small = false } = Astro.props;
   }
 
   .small .typed {
-    font-size: clamp(min(1.75rem, 8vw), 5.4cqi, 2.5rem);
-    letter-spacing: -0.02em;
+    font-size: clamp(min(1.75rem, 8vw), 6.6cqi, 3.75rem);
   }
 
   .typed [data-typed] {

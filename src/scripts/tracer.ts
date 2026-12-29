@@ -7,8 +7,8 @@
  */
 import { compile, onFirstView, reducedMotion, rgb, stay } from './frame';
 
-const FOCAL = 1.42; // in widths of the picture
-const FIELD = 0.32; // from the horizon to the bottom, in widths of the picture
+const FOCAL = 1.42; // in widths of the stretch with the balls
+const FIELD = 0.32; // from the horizon to the bottom, in the same
 const GROUND = -2.7; // the camera is at 0
 const SUN = { z: 17, r: 0.95, x: -3.4, y: 3 };
 
@@ -28,15 +28,15 @@ const int DEPTH = 5, BALLS = 4;
 const float STEPS = 4.;
 uniform vec4 ball[BALLS]; // the first one is the sun
 uniform vec3 paint[BALLS], shade[BALLS], kind[BALLS], fieldPaint, fieldShade, sky[7];
-uniform vec4 view; // width, height, horizon and focal length, in pixels
+uniform vec4 view; // middle, height, horizon and focal length, in pixels
 uniform int rays;
 out vec4 color;
 
-/** In flat steps from the horizon up. The fourth is the ink of the card, where the picture
-    ends. Only a mirror sees the ones above it. */
-vec3 above(vec3 way) {
+/** In flat steps from the horizon up. The fourth is the ink of the row, which the picture
+    keeps to its top. Only a ball sees the ones above it. */
+vec3 above(vec3 way, bool direct) {
   float low = way.y / pow(dot(way.xz * way.xz, way.xz * way.xz), .25), high = way.y;
-  return sky[low < .05 ? 0 : low < .115 ? 1 : low < .195 ? 2 : high < .38 ? 3 : high < .6 ? 4 : high < .82 ? 5 : 6];
+  return sky[low < .05 ? 0 : low < .115 ? 1 : low < .195 ? 2 : direct || high < .38 ? 3 : high < .6 ? 4 : high < .82 ? 5 : 6];
 }
 
 bool hitBall(vec3 from, vec3 way, vec4 b, out float near, out float far) {
@@ -74,7 +74,7 @@ vec3 trace(vec3 way) {
       if (near < 0.) near = far;
       if (near < nearest) { nearest = near; hit = k; }
     }
-    if (hit == -2) { sum += share * above(way); continue; }
+    if (hit == -2) { sum += share * above(way, depth == 0); continue; }
     if (hit == 0) { sum += share * paint[0]; continue; }
 
     vec3 at = from + way * nearest;
@@ -113,7 +113,7 @@ void main() {
   vec3 sum = vec3(0);
   for (int i = 0; i < rays * rays; i++) {
     vec2 at = corner + (vec2(i % rays, i / rays) + .5) / float(rays);
-    vec3 way = normalize(vec3((at.x - view.x / 2.) / view.w, (view.z - at.y) / view.w, -1));
+    vec3 way = normalize(vec3((at.x - view.x) / view.w, (view.z - at.y) / view.w, -1));
     sum += min(vec3(1), trace(way));
   }
   color = vec4(sum / float(rays * rays), 1);
@@ -129,6 +129,7 @@ export async function tracer(figure: HTMLElement) {
 
   const scene = figure.closest<HTMLElement>('[data-scene]')!;
   const says = scene.querySelector<HTMLElement>('[data-says]')!;
+  const words = scene.querySelector<HTMLElement>('.words')!;
   const knob = figure.querySelector<HTMLButtonElement>('[data-sun]')!;
   const css = getComputedStyle(figure);
   const ink = (name: string) => rgb(css.getPropertyValue(name));
@@ -158,11 +159,10 @@ export async function tracer(figure: HTMLElement) {
   const sun = { x: SUN.x, y: still ? SUN.y : GROUND - 0.4 };
   let goal: { x: number; y: number; from: { x: number; y: number }; since: number; time: number } | undefined;
   let [W, H, dpr, frame, settle] = [0, 0, 1, 0, 0];
+  let [middle, horizon, focal] = [0, 0, 1]; // of the picture, in pixels
 
-  const focal = () => W * FOCAL;
-  const horizon = () => H - W * FIELD;
-  const highest = () => ((horizon() - 10) / focal()) * SUN.z - SUN.r;
-  const widest = () => (0.5 / FOCAL) * SUN.z - SUN.r * 0.55;
+  const highest = () => ((horizon - 10) / focal) * SUN.z - SUN.r;
+  const widest = () => ((W - middle) / focal) * SUN.z - SUN.r * 0.55;
 
   /** Between the edge of the sun and that of a ball, as it looks from here. Below 0 they overlap. */
   const apart = (b: { x: number; y: number; z: number; r: number }) =>
@@ -206,16 +206,16 @@ export async function tracer(figure: HTMLElement) {
     gl.uniform3fv(spots.kind, all.flatMap((b) => b.kind));
     gl.uniform3fv(spots.paint, all.flatMap((b) => b.paint));
     gl.uniform3fv(spots.shade, all.flatMap((b) => b.shade));
-    gl.uniform4f(spots.view, canvas.width, canvas.height, horizon() * dpr, focal() * dpr);
+    gl.uniform4f(spots.view, middle * dpr, canvas.height, horizon * dpr, focal * dpr);
     gl.uniform1i(spots.rays, rays);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   };
 
   /** Puts a round button over what is drawn of a ball. */
   const place = (el: HTMLElement, b: { x: number; y: number; z: number; r: number }) => {
-    const scale = focal() / b.z;
-    el.style.setProperty('--x', `${W / 2 + b.x * scale}px`);
-    el.style.setProperty('--y', `${horizon() - b.y * scale}px`);
+    const scale = focal / b.z;
+    el.style.setProperty('--x', `${middle + b.x * scale}px`);
+    el.style.setProperty('--y', `${horizon - b.y * scale}px`);
     el.style.setProperty('--r', `${b.r * scale * 1.015}px`);
   };
 
@@ -281,6 +281,11 @@ export async function tracer(figure: HTMLElement) {
     const box = figure.getBoundingClientRect();
     if (!box.width || (box.width === W && box.height === H)) return;
     [W, H] = [box.width, box.height];
+    // Where the words stand in the sky, the picture is what is beside them.
+    const land = parseFloat(css.getPropertyValue('--land'));
+    const from = land ? words.getBoundingClientRect().right - box.left + 24 : 0;
+    const field = land || W * FIELD;
+    [middle, horizon, focal] = [(from + W) / 2, H - field, Math.min(W - from, field / FIELD) * FOCAL];
     dpr = Math.min(2, devicePixelRatio || 1);
     canvas.width = Math.round(W * dpr);
     canvas.height = Math.round(H * dpr);
@@ -301,8 +306,8 @@ export async function tracer(figure: HTMLElement) {
 
   const world = (e: { clientX: number; clientY: number }) => {
     const box = figure.getBoundingClientRect();
-    const scale = SUN.z / focal();
-    return { x: (e.clientX - box.left - W / 2) * scale, y: (horizon() - (e.clientY - box.top)) * scale };
+    const scale = SUN.z / focal;
+    return { x: (e.clientX - box.left - middle) * scale, y: (horizon - (e.clientY - box.top)) * scale };
   };
 
   knob.addEventListener('pointerdown', (e) => {

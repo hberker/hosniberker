@@ -29,14 +29,10 @@ const person = {
       <h2 id="work-h" class="sr-only">Work</h2>
       <Scene slug="attention-gated-steering" />
       <Scene slug="cnote" />
-      <div class="pair">
-        <Scene slug="ray-tracer" />
-        <Scene slug="pasta-shredder" />
-      </div>
-      <div class="pair">
-        <Scene slug="guitar-trainer" small />
-        <Scene slug="wisprfree" small />
-      </div>
+      <Scene slug="ray-tracer" row />
+      <Scene slug="pasta-shredder" row />
+      <Scene slug="guitar-trainer" row />
+      <Scene slug="wisprfree" row />
       <MoreWork />
     </section>
     <Experience />
@@ -52,60 +48,5 @@ const person = {
 
   #work {
     scroll-margin-top: -6rem; /* its first poster starts at the top of the window */
-  }
-
-  /* Two on one row, their words lined up with the edges of the page. The margin is
-     worked out here, because each of the two is a container of half the width. */
-  .pair {
-    --edge: var(--margin);
-    --sides: calc(var(--gutter) + var(--edge));
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .pair :global(.split) {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    row-gap: 1.1rem;
-  }
-
-  .pair :global(.split > *) {
-    grid-column: 1;
-    margin-top: 0;
-  }
-
-  .pair > :global(article:first-of-type) {
-    --out-left: var(--edge);
-  }
-
-  .pair > :global(article:last-of-type) {
-    --out-right: var(--edge);
-  }
-
-  .pair > :global(article:first-of-type .wrap) {
-    max-width: none;
-    padding-left: var(--edge);
-  }
-
-  .pair > :global(article:last-of-type .wrap) {
-    max-width: none;
-    padding-right: var(--edge);
-  }
-
-  @media (max-width: 53.75rem) {
-    .pair {
-      grid-template-columns: minmax(0, 1fr);
-    }
-  }
-
-  @media print {
-    .pair,
-    .pair :global(.split) {
-      display: block;
-    }
-
-    .pair :global(.words) {
-      margin-top: 0.85rem;
-    }
   }
 </style>

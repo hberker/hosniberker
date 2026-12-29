@@ -46,8 +46,8 @@ const balls = [
     class="still without-js"
     src={still}
     alt=""
-    widths={[480, 800, 1200]}
-    sizes="(max-width: 53.75rem) 100vw, 50vw"
+    widths={[800, 1440, 2160]}
+    sizes="(max-width: 53.75rem) 160vw, 100vw"
     format="webp"
     quality={90}
     loading="lazy"
@@ -117,7 +117,7 @@ const balls = [
 
   .still {
     object-fit: cover;
-    object-position: 50% 100%;
+    object-position: 87% 100%;
   }
 
   canvas,
@@ -151,6 +151,19 @@ const balls = [
   .thing:focus-visible {
     outline: 3px solid var(--text);
     outline-offset: 4px;
+  }
+
+  /* The row is as high as its words and the land below them. */
+  @media screen and (min-width: 53.76rem) {
+    .tracer {
+      min-height: 0;
+    }
+
+    .still {
+      top: auto;
+      height: calc(var(--land) * 2.5); /* as in generate-stills.mjs */
+      object-position: 64% 100%;
+    }
   }
 
   /* The grass goes down to the edge, without the room that figures get there. */

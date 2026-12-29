@@ -128,15 +128,13 @@ const longest = [
     margin-top: 0;
   }
 
-  /* As high as what WisprFree has beside it, and so is the line under it. */
   @media (min-width: 53.76rem) {
     .small .board {
-      height: clamp(8rem, 18cqi, 9rem);
+      height: clamp(10.5rem, 27cqi, 15rem);
     }
 
     .small .below {
-      min-height: 2.8rem;
-      margin-top: 0.75rem;
+      margin-top: 1rem;
     }
   }
 
@@ -160,6 +158,7 @@ const longest = [
   .finger {
     display: grid;
     place-items: center;
+    scroll-margin: 1.5rem;
     box-shadow: inset 0 0 0 2.5px var(--accent);
     font-size: 1.0625rem;
     font-weight: 600;
