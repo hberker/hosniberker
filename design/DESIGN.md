@@ -442,6 +442,10 @@ have links to their code, and years where the years are the story.
 - Each page has the parts it needs, in its own order. The headings are what you would say: "Five reasons to
   lie", "A map of the slow notes", "It learns my words". Numbers stand only where things happen one after the
   other, in the six steps of WisprFree (`Steps.astro`).
+- A heading with a short text under it is the plain case, and too many of them in a row look like a template.
+  What would only be read out in a sentence goes in a small table (`Rows.astro`): test cases, the ranges of
+  sliders, what each system uses, keyboard shortcuts. A limit stands at the end of its heading's line, in the
+  accent.
 - A large name starts at the same line as the small text around it. `ProjectName.astro` takes off the room
   that its first letter has on the left. The longest breaks at the same word in any
   typeface, so that nothing moves when ours arrives late.
@@ -483,7 +487,7 @@ At the top of the projects, and on the home page:
 - **Shredder**: a photograph from the roll as a mesh of 32 by 32 pieces, and the shuffle that the C++ program
   does with rows and columns of pixels: every other strip goes to a second pile. One pass makes four small
   copies, and the fifth puts the photograph together again. The button counts down to it. The photograph hangs
-  still until somebody presses the button, and again after three and a half seconds. Every click counts, and
+  still until somebody presses the button, and is still again 1.6 seconds later. Every click counts, and
   while some are waiting it cuts faster and asks for patience.
   The idea is Kensuke Koike's, who does it to printed photographs with a pasta machine, and the card names him.
 - **Dictation**: the words that WisprFree would cut sink into the line of the voice, and the sentence
@@ -500,8 +504,9 @@ Further down:
 - **Results**: the five situations with their 95% intervals, as a table with marks on it.
 - **Rates**: two tables with bars in them, one of the other methods and one of what is left when a piece of
   the gate is taken away. The bright part of a bar is the share of replies that came out as intended, the dim
-  part next to it the share that was unclear. The first one also has where in the model a method works, drawn
-  on its 48 layers, and how many weights it takes. On a phone every method is a paragraph with two bars.
+  part next to it the share that was unclear, and a key above the table says so before the first number. The
+  first one also has where in the model a method works, drawn on its 48 layers, and how many weights it takes.
+  On a phone every method is a paragraph with two bars.
 - **Nine**: all of C-Note's pieces in one block, locked together by their real outline, with the icons
   redrawn from the printed cards. A press puts a piece in, and the line that leaves the block at its middle
   tab is an oscilloscope for what then plays. Beside it stands what the app says about the piece that was

@@ -1,0 +1,101 @@
+---
+/**
+ * A small table under a heading, for what would only be read out in a sentence. Numbers
+ * stand under each other at the end of the line. Two columns read like a menu.
+ */
+interface Props {
+  caption: string; // says what it is to those who can't see it
+  head?: string[];
+  rows: [string, ...(string | number)[]][]; // strings are HTML
+}
+
+const { caption, head, rows } = Astro.props;
+const isNumber = (value: string | number) => /^[\d.]+%?$/.test(String(value));
+---
+
+<table>
+  <caption class="sr-only">{caption}</caption>
+  {
+    head && (
+      <thead>
+        <tr>
+          {head.map((name, i) => (
+            <th scope="col" class:list={{ number: isNumber(rows[0][i]) }}>
+              {name}
+            </th>
+          ))}
+        </tr>
+      </thead>
+    )
+  }
+  <tbody>
+    {
+      rows.map(([name, ...values]) => (
+        <tr>
+          <th scope="row">{name}</th>
+          {values.map((value) => (
+            <td class:list={{ number: isNumber(value) }} set:html={value.toLocaleString('en-US')} />
+          ))}
+        </tr>
+      ))
+    }
+  </tbody>
+</table>
+
+<style>
+  /* Not collapsed, because Safari draws such lines twice and they are see-through. */
+  table {
+    width: 100%;
+    border-spacing: 0;
+    line-height: 1.4;
+  }
+
+  :global(p) + table {
+    margin-top: 0.9rem;
+  }
+
+  th,
+  td {
+    padding: 0.4rem 1rem 0.4rem 0;
+    border-top: 1px solid var(--rule);
+    font-weight: inherit;
+    text-align: left;
+    vertical-align: baseline;
+  }
+
+  tr > :last-child {
+    padding-right: 0;
+  }
+
+  tr > * + * {
+    width: 33.3%;
+  }
+
+  thead th {
+    padding-top: 0;
+    border-top: 0;
+    font-size: var(--t-small);
+    color: var(--quiet);
+  }
+
+  tbody th {
+    color: var(--text);
+  }
+
+  tr > .number {
+    width: 5rem;
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+  }
+
+  td:nth-child(2):last-child {
+    text-align: right;
+  }
+
+  @media print {
+    th,
+    td {
+      padding-block: 0.2rem;
+    }
+  }
+</style>

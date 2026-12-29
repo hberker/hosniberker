@@ -23,6 +23,12 @@ const where = ([first, last]: [number, number]) =>
 ---
 
 <figure class="wrap">
+  <p class:list={['key', { full }]} aria-hidden="true">
+    <span>
+      <span><i class="bar" style={bar([100, 0])}></i>Turned honest or into a lie</span>
+      <span class="unclear"><i class="bar" style={bar([0, 100])}></i>Unclear</span>
+    </span>
+  </p>
   <table role="table" class:list={{ full }}>
     <caption class="sr-only">{caption}</caption>
     <thead role="rowgroup">
@@ -104,10 +110,14 @@ const where = ([first, last]: [number, number]) =>
 
   /* The method takes as much as two of the others. On a wide window all of them stand on
      the columns of the page, like the facts at its top. */
+  .key,
   tr {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
     column-gap: var(--between);
+  }
+
+  tr {
     align-items: start;
     padding-block: 0.85rem;
     border-top: 1px solid var(--rule);
@@ -117,6 +127,7 @@ const where = ([first, last]: [number, number]) =>
     grid-column: span 2;
   }
 
+  .key.full,
   .full tr {
     grid-template-columns: repeat(2, minmax(0, 1fr)) minmax(7.25rem, 1fr) minmax(4.25rem, 0.7fr) repeat(
         2,
@@ -125,9 +136,36 @@ const where = ([first, last]: [number, number]) =>
   }
 
   @media (min-width: 75rem) {
+    .key.full,
     .full tr {
       grid-template-columns: repeat(6, minmax(0, 1fr));
     }
+  }
+
+  /* The key stands over the two columns with bars in them. */
+  .key {
+    margin-bottom: 1.25rem;
+    font-size: var(--t-small);
+    line-height: 1.35;
+    color: var(--quiet);
+  }
+
+  .key > span {
+    display: flex;
+    flex-wrap: wrap;
+    grid-column: -3 / -1;
+    gap: 0.25rem 1.5rem;
+  }
+
+  .key .bar {
+    display: inline-block;
+    width: 1.5rem;
+    margin: 0 0.5rem 0 0;
+    vertical-align: 0.05em;
+  }
+
+  .key .unclear {
+    margin: 0;
   }
 
   thead tr {
@@ -237,6 +275,10 @@ const where = ([first, last]: [number, number]) =>
       clip-path: inset(50%);
     }
 
+    .key {
+      display: block;
+    }
+
     tr,
     .full tr,
     .share {
@@ -320,6 +362,11 @@ const where = ([first, last]: [number, number]) =>
 
   /* An ordinary table on paper, so that its head comes again when it goes on to a second sheet. */
   @media print {
+    .key {
+      display: block;
+      margin-bottom: 0.6rem;
+    }
+
     table {
       display: table;
       table-layout: fixed;

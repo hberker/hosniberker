@@ -3,6 +3,7 @@ import { Image } from 'astro:assets';
 import Writeup from '../../layouts/Writeup.astro';
 import Section from '../../components/writeup/Section.astro';
 import Nine from '../../components/writeup/Nine.astro';
+import Rows from '../../components/writeup/Rows.astro';
 import Video from '../../components/writeup/Video.astro';
 import photo from '../../images/cnote/puzzle-pieces.jpg';
 import demo from '../../images/cnote/demo.jpg';
@@ -17,8 +18,8 @@ const demoStandIn = await blurred('src/images/cnote/demo.jpg');
   slug="cnote"
   facts={{
     Made: '2023, as a team capstone at Michigan',
-    'Runs on': 'iOS',
-    'Built with': 'Unity and C#',
+    'My part': 'Linking the pieces to the synthesizer',
+    'Built with': 'Unity and C#, for iOS',
     Tracking: 'ARKit, with a printed card on every piece',
     Sound: 'FMOD oscillators and effects, driven by MIDI',
     Contents: 'Nine pieces and eight melodies',
@@ -55,7 +56,10 @@ const demoStandIn = await blurred('src/images/cnote/demo.jpg');
       The cards at the top of this page are early ones, made with marker, crayon and colored paper.
       C-Note was meant for middle schoolers, and playtesting was part of the project.
     </p>
-    <p>The orange piece in this sketch, an LFO, never made it into the set.</p>
+    <p>
+      The orange piece in this sketch, an LFO, would have made the sound waver. It never made it into the
+      set.
+    </p>
     <img
       slot="figure"
       class="sketch"
@@ -71,9 +75,11 @@ const demoStandIn = await blurred('src/images/cnote/demo.jpg');
   <Section title="Nine pieces" ink="brick">
     <p>
       Three of the pieces make a sound, and six change it. Tap one in the app and it explains itself.
-      The words next to them are the app’s, shortened.
+      The descriptions here are the app’s, shortened.
     </p>
-    <p class="needs-js">Here, you can put them in by pressing them, in any combination.</p>
+    <p class="needs-js">
+      Press a piece to put it in. One wave plays at a time, with any of the six effects.
+    </p>
     <Nine slot="figure" />
   </Section>
 
@@ -100,6 +106,13 @@ const demoStandIn = await blurred('src/images/cnote/demo.jpg');
 
   <Section title="How it’s built">
     <div>
+      <h3>My part</h3>
+      <p>
+        I&nbsp;worked on the interface between the AR pieces and the synthesizer, and on the logic that
+        switches effects on and off as the chain changes.
+      </p>
+    </div>
+    <div>
       <h3>Finding the pieces</h3>
       <p>
         ARKit tracks the printed card on each piece, and the app lays a virtual piece over it. When a
@@ -124,17 +137,15 @@ const demoStandIn = await blurred('src/images/cnote/demo.jpg');
     </div>
     <div>
       <h3>Four sliders</h3>
-      <p>
-        Distortion, chorus, reverb and echo have one each. The chorus runs at 1 to 20&nbsp;Hz, the reverb
-        rings for 2 to 20 seconds, and the echo comes back after 0.5 to 5&nbsp;seconds.
-      </p>
-    </div>
-    <div>
-      <h3>My part</h3>
-      <p>
-        My work included the interface between the AR pieces and the synthesizer, and the logic that
-        switches effects on and off as the chain changes.
-      </p>
+      <Rows
+        caption="What the sliders in the app set"
+        rows={[
+          ['Distortion', 'Level', '75 to 100%'],
+          ['Chorus', 'Speed', '1 to 20&nbsp;Hz'],
+          ['Reverb', 'Decay', '2 to 20&nbsp;s'],
+          ['Echo', 'Delay', '0.5 to 5&nbsp;s'],
+        ]}
+      />
     </div>
     <p class="fine">
       The photograph, the video and parts of this text come from teammate Zach Behrman’s <a

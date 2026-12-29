@@ -4,6 +4,7 @@ import Section from '../../components/writeup/Section.astro';
 import Aloud from '../../components/writeup/Aloud.astro';
 import Learn from '../../components/writeup/Learn.astro';
 import Prompt from '../../components/writeup/Prompt.astro';
+import Rows from '../../components/writeup/Rows.astro';
 import Steps from '../../components/writeup/Steps.astro';
 ---
 
@@ -36,9 +37,9 @@ import Steps from '../../components/writeup/Steps.astro';
         'A pause':
           'After 0.6 seconds of silence, the words before it go through the next four steps. They are typed while I’m already saying the next ones. Each part begins a quarter of a second early, so that no word is cut off.',
         'The app in front': 'WisprFree looks up which app the text is for. That decides the tone.',
-        Whisper: 'It writes down what it hears. Up to 40 words from my dictionary go in as a hint.',
+        Whisper: 'Up to 40 words from my dictionary go in with the audio, as a hint for names and jargon.',
         'The language model':
-          'It rewrites the text. It stays in memory for ten minutes, so the next sentence doesn’t have to wait for it.',
+          'It works at a temperature of 0.1, which keeps it close to what I\u00a0said. Its instructions are further down.',
         'The cursor':
           'The text is typed where the cursor is. If the language model doesn’t answer, the raw transcript is typed instead, so nothing is lost.',
       }}
@@ -63,9 +64,9 @@ import Steps from '../../components/writeup/Steps.astro';
       stages use.
     </p>
     <p>
-      Every correction is kept together with what Whisper had heard, and the pairs become training data.
-      With LoRA they adapt the language model to the way I&nbsp;write, whenever I&nbsp;ask for it, once a
-      week or after every 50 corrections.
+      Every correction is kept together with what Whisper had heard. From these pairs the app trains a
+      small add-on for the language model, a LoRA adapter, that learns the way I&nbsp;write. It does so
+      when I&nbsp;ask for it, once a week or after every 50 corrections.
     </p>
     <Learn slot="figure" />
   </Section>
@@ -95,17 +96,27 @@ import Steps from '../../components/writeup/Steps.astro';
     <div>
       <h3>Three systems, five ways to ask</h3>
       <p>
-        Which app is in front comes from AppKit on macOS and Win32 on Windows. On Linux it depends on
-        what draws the windows, so there is code for X11, Hyprland and Sway. The typing goes through
-        CGEvent, SendInput, xdotool or wtype.
+        Every system has its own way to say which app is in front, and its own way to type for me. On
+        Linux it depends on what draws the windows.
       </p>
+      <Rows
+        caption="What WisprFree uses on each system"
+        head={['System', 'App in front', 'Typing']}
+        rows={[
+          ['macOS', 'AppKit', 'CGEvent'],
+          ['Windows', 'Win32', 'SendInput'],
+          ['X11', 'xdotool', 'xdotool'],
+          ['Hyprland', 'hyprctl', 'wtype'],
+          ['Sway', 'swaymsg', 'wtype'],
+        ]}
+      />
     </div>
     <div>
       <h3>Training at home</h3>
       <p>
         Both models are trained with LoRA of rank 16 for three rounds, and only with enough to go on: eight
-        corrections, or five minutes of speech. A trained Whisper is converted to CTranslate2 and then
-        shows up in the list of models.
+        corrections, or five minutes of speech. A trained Whisper is converted to CTranslate2, the format
+        that faster-whisper runs, and then shows up in the list of models.
       </p>
     </div>
     <div>
@@ -119,8 +130,8 @@ import Steps from '../../components/writeup/Steps.astro';
     <div>
       <h3>Speed</h3>
       <p>
-        The history shows how long each text took. My target is 1 to 1.5 seconds, on an Apple silicon Mac
-        or a mid-range GPU.
+        Both models are loaded at the start and stay in memory between sentences, the language model for
+        ten minutes. The history shows how long each text took. My target is 1 to 1.5 seconds.
       </p>
     </div>
     <div>

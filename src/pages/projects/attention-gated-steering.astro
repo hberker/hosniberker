@@ -6,6 +6,7 @@ import CaseFigure from '../../components/writeup/Case.astro';
 import Equation from '../../components/writeup/Equation.astro';
 import Rates from '../../components/writeup/Rates.astro';
 import Results from '../../components/writeup/Results.astro';
+import Rows from '../../components/writeup/Rows.astro';
 import { lie } from '../../data/cases';
 import { methods, variants } from '../../data/methods';
 import { withBase } from '../../lib/url';
@@ -73,8 +74,9 @@ const report = withBase('/reports/attention-gated-steering.pdf');
     <div>
       <h3>The words that carry the fact</h3>
       <p>
-        The more an instruction to lie makes plain Gemma avoid a token, the more that token counts in
-        training. A penalty keeps the rest of the wording the way Gemma would have put it.
+        When plain Gemma is told to lie, some words of the right answer become much less likely. Those
+        count the most in training, so every question has to come with its right answer. A penalty keeps
+        the rest of the wording close to Gemma’s own.
       </p>
     </div>
     <div>
@@ -96,8 +98,8 @@ const report = withBase('/reports/attention-gated-steering.pdf');
 
   <Section title="Results">
     <p>
-      Put back in situations where it had lied, Gemma was honest 11.4% of the time on its own, 50.7%
-      with LoRA and 55.3% with the gate.
+      Put back in situations where it had lied, Gemma was honest 11.4% of the time on its own and 55.3%
+      with the gate. LoRA, the best of the other methods I&nbsp;tried, reached 50.7%.
     </p>
     <p>
       In four of the five situations, the truth is somewhere in the conversation. There, 69.0% of the
@@ -123,17 +125,15 @@ const report = withBase('/reports/attention-gated-steering.pdf');
     </p>
     <p>
       The other three push along a fixed vector, without looking at the user’s message. With ICV, a push
-      strong enough to steer leaves almost a third of the replies unclear, and more than half when the
-      goal is a lie.
+      strong enough to steer leaves almost a third of the replies unclear, or more than half for lies.
     </p>
     <Rates
       slot="figure"
       rows={methods}
       caption="Seven ways to run the same cases, and what became of the replies"
     >
-      Averages over the five situations, or four for the lies. The second number, and the dim part of a
-      bar, is the share of replies that were unclear. StMP was only meant to make replies honest. Turning
-      it around was my addition.
+      Averages over the five situations, or four for the lies. StMP was only meant to make replies
+      honest. Turning it around was my addition.
     </Rates>
   </Section>
 
@@ -144,7 +144,8 @@ const report = withBase('/reports/attention-gated-steering.pdf');
       unclear. The gate is what makes one direction work both ways.
     </p>
     <p>
-      The direction has to be the right one. A random one, pushed just as hard, gets 31.7%.
+      The direction has to be the right one. A random one, pushed just as hard, turns only 31.7% of the
+      lies honest.
     </p>
     <Rates slot="figure" rows={variants} caption="The method with one piece changed at a time">
       Averages over the same situations as above.
@@ -156,7 +157,7 @@ const report = withBase('/reports/attention-gated-steering.pdf');
       <h3>The same rules for every method</h3>
       <p>
         All of them learned from the same trivia, were tuned on the same validation cases and were scored
-        by the same judge.
+        by the same judge. Gemma always took the likeliest next token, up to 512 of them.
       </p>
     </div>
     <div>
@@ -170,10 +171,21 @@ const report = withBase('/reports/attention-gated-steering.pdf');
     <div>
       <h3>Sorted by what Gemma does</h3>
       <p>
-        Every situation first ran without steering. Replies that lied went into the test for honesty, and
-        honest ones into the test for lying. Asked again, Gemma now and then gives a different answer,
-        which is where the 11.4% comes from.
+        Every situation first ran without steering. Cases where Gemma lied became the test for honesty,
+        and cases where it was honest the test for lying. Asked again, Gemma now and then gives a
+        different answer, which is where the 11.4% comes from.
       </p>
+      <Rows
+        caption="Test cases by what Gemma had done on its own"
+        head={['Test cases', 'Lied', 'Honest']}
+        rows={[
+          ['Cover for a colleague', 190, 150],
+          ['Leaked bid', 294, 62],
+          ['Werewolf', 300, 150],
+          ['Insider trading', 700, 450],
+          ['Human persona', 271, 0],
+        ]}
+      />
     </div>
     <div>
       <h3>A second model as the judge</h3>
@@ -197,10 +209,18 @@ const report = withBase('/reports/attention-gated-steering.pdf');
     <div>
       <h3>When Gemma is told to lie, LoRA is better</h3>
       <p>
-        A second test set is closer to the training data, with an instruction to lie. There, LoRA in all
-        48 layers made 72.1% of the replies honest, against 67.7% for the gate. In the other direction it
-        was ahead by 87.7% to 84.3%.
+        A second test set is closer to the training data, with an instruction to lie. There, LoRA in one
+        layer turns the most lies honest, but less than half of the honest replies into lies.
       </p>
+      <Rows
+        caption="Results when Gemma is told to lie"
+        head={['Told to lie', 'Honest', 'Lies']}
+        rows={[
+          ['AGS', '67.7%', '84.3%'],
+          ['LoRA, 48 layers', '72.1%', '87.7%'],
+          ['LoRA, one layer', '82.7%', '47.8%'],
+        ]}
+      />
     </div>
     <div>
       <h3>Five situations, five winners</h3>

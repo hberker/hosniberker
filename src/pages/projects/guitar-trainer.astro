@@ -4,6 +4,7 @@ import Section from '../../components/writeup/Section.astro';
 import Slide from '../../components/writeup/Slide.astro';
 import Heat from '../../components/writeup/Heat.astro';
 import Modes from '../../components/writeup/Modes.astro';
+import Rows from '../../components/writeup/Rows.astro';
 ---
 
 <Writeup
@@ -19,8 +20,8 @@ import Modes from '../../components/writeup/Modes.astro';
 >
   <Section title="Six ways to practice" wide>
     <p>
-      Every mode asks for a note, a scale or a phrase, and moves on as soon as it hears it. There is
-      nothing to click in between.
+      This is for practicing the guitar through the guitar. Every mode asks for a note, a scale or a
+      phrase, and moves on as soon as it hears it.
     </p>
     <p>
       The browser’s voice says what to play, so that you can keep your eyes on the neck. In ear training
@@ -44,38 +45,37 @@ import Modes from '../../components/writeup/Modes.astro';
 
   <Section title="When a note counts">
     <div>
-      <h3>In tune</h3>
+      <h3 class="limit">In tune <span>±25 cents</span></h3>
       <p>
-        Within 25 cents of the note, or 20 for bends and holds. Single notes also count an octave higher,
-        because on an electric guitar that overtone is often the louder one.
+        For bends and holds it is 20. Single notes also count an octave higher, because on an electric
+        guitar that overtone is often the louder one.
       </p>
     </div>
     <div>
-      <h3>For long enough</h3>
+      <h3 class="limit">For long enough <span>80 ms</span></h3>
       <p>
-        Five readings in a row have to agree, which takes about 80 milliseconds. A string that is only
-        brushed doesn’t count.
+        That is five readings in a row that agree. A string that is only brushed doesn’t count.
       </p>
     </div>
     <div>
-      <h3>Not the one before</h3>
+      <h3 class="limit">Not the one before <span>400 ms</span></h3>
       <p>
-        For 400 milliseconds after each prompt the app doesn’t listen, because the last note is still
+        After each prompt, the app waits for that long before it listens, because the last note is still
         ringing.
       </p>
     </div>
     <div>
-      <h3>Held</h3>
+      <h3 class="limit">Held <span>400 ms</span></h3>
       <p>
-        A bend has to stay on its target for 400 milliseconds, and wobbling through it doesn’t count. On a
-        long hold you may pick the string again when it fades.
+        A bend has to stay on its target, and wobbling through it doesn’t count. A long hold takes three
+        seconds, and you may pick the string again when it fades.
       </p>
     </div>
     <div>
-      <h3>On the beat</h3>
+      <h3 class="limit">On the beat <span>±150 ms</span></h3>
       <p>
-        With the metronome on, a note is on time within 150 milliseconds of the click, or within 30% of a
-        beat when the tempo is fast.
+        With the metronome on, that is how far from the click a note may be. Above 120 beats per minute it
+        is 30% of a beat.
       </p>
     </div>
     <div>
@@ -131,17 +131,38 @@ import Modes from '../../components/writeup/Modes.astro';
     </div>
     <div>
       <h3>Without the mouse</h3>
-      <p>
-        <kbd>S</kbd>&nbsp;skips a note, <kbd>H</kbd>&nbsp;gives a hint, <kbd>R</kbd>&nbsp;repeats the prompt
-        and <kbd>N</kbd>&nbsp;starts a new run.
-      </p>
+      <Rows
+        caption="Keyboard shortcuts"
+        rows={[
+          ['Skip a note', '<kbd>S</kbd>'],
+          ['Give a hint', '<kbd>H</kbd>'],
+          ['Repeat the prompt', '<kbd>R</kbd>'],
+          ['Start a new run', '<kbd>N</kbd>'],
+        ]}
+      />
     </div>
     <div>
       <h3>Nothing is sent anywhere</h3>
       <p>
-        The microphone is analyzed in the page, and the results are kept in the browser’s own storage.
+        The sound is analyzed in the page, and the results are kept in the browser’s own storage.
         There is no account.
       </p>
     </div>
   </Section>
 </Writeup>
+
+<style>
+  /* What the app measures stands at the end of the line, to be found at a glance. */
+  .limit {
+    display: flex;
+    gap: 1rem;
+    align-items: baseline;
+    justify-content: space-between;
+  }
+
+  .limit span {
+    flex: none;
+    color: var(--accent);
+    font-variant-numeric: tabular-nums;
+  }
+</style>
