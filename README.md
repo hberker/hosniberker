@@ -32,8 +32,8 @@ WebGL and Web Audio in plain TypeScript, with no client-side framework.
 - **Intro and contact**: `src/data/site.ts`. The sentence in the hero is in
   `src/components/Hero.astro`.
 - **Projects**: `src/data/projects.ts`. Each entry takes `slug`, `name`, `ink`, `summary`
-  and `links` (`Code`, `Try it`, `Video`, `Product site` or `Report (PDF)`). The most
-  intriguing one comes first. `cards` are the ones without a page of their own. The home page
+  and `links` (`Code`, `Try it`, `Video`, `Product site`, `Report (PDF)` or
+  `Poster (PDF)`). The most intriguing one comes first. `cards` are the ones without a page of their own. The home page
   lays them out in `src/pages/index.astro`.
 - **A new project**: add it to `projects.ts`. Give it an ink in `src/styles/global.css`
   (`data-ink`, and `data-lit` for its accent on the dark ground), a figure in

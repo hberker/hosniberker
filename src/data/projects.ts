@@ -1,7 +1,14 @@
 import { withBase } from '../lib/url';
 
 export interface ProjectLink {
-  label: 'Code' | 'First version' | 'Try it' | 'Video' | 'Product site' | 'Report (PDF)';
+  label:
+    | 'Code'
+    | 'First version'
+    | 'Try it'
+    | 'Video'
+    | 'Product site'
+    | 'Report (PDF)'
+    | 'Poster (PDF)';
   href: string;
 }
 
@@ -25,6 +32,7 @@ export const projects = [
       'Language models can lie when a situation rewards it. For Stanford’s CS230 I trained a small gate that steers Google’s Gemma toward the truth as it writes. Where it had lied before, honest answers rose from 11.4% to 55.3%.',
     links: [
       { label: 'Report (PDF)', href: withBase('/reports/attention-gated-steering.pdf') },
+      { label: 'Poster (PDF)', href: withBase('/reports/attention-gated-steering-poster.pdf') },
       { label: 'Code', href: 'https://github.com/hberker/cs230' },
     ],
   },
