@@ -219,6 +219,25 @@ const id = `${slug}-name`;
     min-width: 7.25rem;
   }
 
+  /* On a phone, no link stands alone on the last line */
+  @media (max-width: 32.5rem) {
+    .links:has(.btn):has(li:nth-child(5)) {
+      max-width: 21rem;
+    }
+  }
+
+  @media (max-width: 28rem) {
+    .links:not(:has(.btn)):has(li:nth-child(4)) {
+      max-width: 18rem;
+    }
+  }
+
+  @media (max-width: 24rem) {
+    .links:has(.btn):has(li:nth-child(4):last-child) {
+      max-width: 13rem;
+    }
+  }
+
   @media (max-width: 53.75rem) {
     .words {
       margin-top: 1.25rem;
