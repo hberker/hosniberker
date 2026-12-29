@@ -4,7 +4,7 @@
  * and shows the next. The slot is the heading beside it.
  */
 import { Picture } from 'astro:assets';
-import { blurred, develop, rolls, small, type Frame } from '../lib/photos';
+import { blurred, develop, rolls, small, where, type Frame } from '../lib/photos';
 
 const TILT = [-2.6, 2.2, -1.5, 3, -2.2, 1.6, -3.1, 2.4, -1.8, 2.8];
 
@@ -18,7 +18,7 @@ const prints = await Promise.all(
     roll.frames.map(async (frame) => ({
       ...frame,
       ratio: frame.image.width / frame.image.height,
-      place: [`${frame.number} of ${roll.frames.length}`, rolls.length > 1 && roll.place].filter(Boolean).join(', '),
+      place: where(frame, roll),
       tilt: TILT[frame.index % TILT.length],
       standIn: await standIn(frame),
     }))

@@ -4,7 +4,7 @@
  * millimetres: a 35 mm strip, 36 x 24 frames, eight perforations to a frame.
  */
 import { getImage } from 'astro:assets';
-import { rolls, small, type Frame } from '../lib/photos';
+import { caption, sets, small, type Frame } from '../lib/photos';
 
 interface Props {
   /** Lay out empty film instead, with this printed along its edge. */
@@ -24,7 +24,19 @@ const picture = async (frame: Frame) => {
 const strips = blank
   ? []
   : await Promise.all(
-      rolls.map(async (roll) => ({ ...roll, frames: await Promise.all(roll.frames.map(picture)) }))
+      sets.map(async (set) => {
+        const shared = set.length > 1;
+        const cells = set.flatMap((roll) =>
+          roll.frames.map(async (frame, i, { length }) => ({
+            ...(await picture(frame)),
+            edge: caption(roll).replace(',', ''),
+            says: [frame.name.toLowerCase(), shared && roll.place].filter(Boolean).join(', '),
+            // Short rolls lie end to end, with a little light between them.
+            film: { gray: roll.gray, from: shared && i === 0, to: shared && i === length - 1 },
+          }))
+        );
+        return { shared, label: shared ? 'other rolls' : set[0].place, cells: await Promise.all(cells) };
+      })
     );
 
 // The film with its perforations punched out, for one frame's length of strip.
@@ -55,17 +67,21 @@ const film = `url("data:image/svg+xml,${encodeURIComponent(
       )
     }
     {
-      strips.map((roll) => (
+      strips.map(({ shared, label, cells }) => (
         <div class="roll">
-          <ol class="strips" aria-label={`Negatives, ${roll.place}`} style={`--film: ${film}`}>
-            {roll.frames.map((f) => (
-              <li class="cell">
+          <ol
+            class:list={['strips', { shared }]}
+            aria-label={`Negatives, ${label}`}
+            style={`--film: ${film}`}
+          >
+            {cells.map((f) => (
+              <li class:list={['cell', f.film]}>
                 <a
                   class:list={['neg', { portrait: f.portrait }]}
                   href={`#frame-${f.index + 1}`}
                   data-open={f.index}
                   data-large={f.large.src}
-                  aria-label={`Negative ${f.number}, ${f.name.toLowerCase()}`}
+                  aria-label={`Negative ${f.number}, ${f.says}`}
                 >
                   <img
                     src={f.thumb.src}
@@ -75,7 +91,7 @@ const film = `url("data:image/svg+xml,${encodeURIComponent(
                     loading="lazy"
                   />
                 </a>
-                <span class="mark" data-n={f.number} data-roll={`${roll.place} ${roll.when ?? ''}`.trim()} aria-hidden="true" />
+                <span class="mark" data-n={f.number} data-roll={f.edge} aria-hidden="true" />
               </li>
             ))}
           </ol>
@@ -99,7 +115,9 @@ const film = `url("data:image/svg+xml,${encodeURIComponent(
 <style>
   .table {
     --light: #fbf6ec;
-    --base: #dc8850; /* the orange mask of colour negative film */
+    --base: #dc8850; /* the orange mask of color negative film */
+    --print: rgb(82 34 8 / 0.75); /* the letters along its edge */
+    --developed: #e9a86a; /* and those under the loupe */
     --cols: 5;
     position: relative;
     padding-block: clamp(4rem, 7.4vw, 7rem); /* so that all of the loupe fits over the outer strips */
@@ -151,8 +169,29 @@ const film = `url("data:image/svg+xml,${encodeURIComponent(
     mask: var(--film) 0 0 / 100% 100%;
   }
 
+  /* Black-and-white film has a clear base, and dark letters along its edge. */
+  .cell.gray {
+    --base: #c4c5c1;
+    --print: rgb(28 28 27 / 0.78);
+    --developed: #d5d4ce;
+  }
+
+  /* Where one short roll ends and the next one starts, some of the light comes through. */
+  .from,
+  .to {
+    clip-path: inset(0 calc(var(--to, 0) * var(--mm)) 0 calc(var(--from, 0) * var(--mm)));
+  }
+
+  .from {
+    --from: 0.55;
+  }
+
+  .to {
+    --to: 0.55;
+  }
+
   /* Nobody cuts off a single frame: the last strip takes a second one from the strip above. */
-  .cell:nth-child(5n):nth-last-child(2) {
+  .strips:not(.shared) .cell:nth-child(5n):nth-last-child(2) {
     grid-column-start: 1;
   }
 
@@ -190,7 +229,7 @@ const film = `url("data:image/svg+xml,${encodeURIComponent(
     transform: translate(-50%, -50%) rotate(-90deg);
   }
 
-  /* Inside out, then through the orange mask: a colour negative. */
+  /* Inside out, then through the base: a negative. */
   .neg::before,
   .neg::after {
     content: '';
@@ -213,7 +252,7 @@ const film = `url("data:image/svg+xml,${encodeURIComponent(
     font-size: calc(1.75 * var(--mm));
     font-weight: 600;
     line-height: calc(2 * var(--mm));
-    color: rgb(82 34 8 / 0.75);
+    color: var(--print);
     white-space: nowrap;
   }
 
@@ -283,17 +322,36 @@ const film = `url("data:image/svg+xml,${encodeURIComponent(
     }
   }
 
+  @media (min-width: 720.02px) {
+    .from:nth-child(5n + 1) {
+      --from: 0;
+    }
+
+    .to:nth-child(5n) {
+      --to: 0;
+    }
+  }
+
   @media (max-width: 720px) {
     .table {
       --cols: 3;
     }
 
-    .cell:nth-child(5n):nth-last-child(2) {
+    .strips:not(.shared) .cell:nth-child(5n):nth-last-child(2) {
       grid-column-start: auto;
     }
 
-    .cell:nth-child(3n):nth-last-child(2) {
+    .strips:not(.shared) .cell:nth-child(3n):nth-last-child(2) {
       grid-column-start: 1;
+    }
+
+    /* At the margins nothing is cut off. */
+    .from:nth-child(3n + 1) {
+      --from: 0;
+    }
+
+    .to:nth-child(3n) {
+      --to: 0;
     }
 
     .loupe {

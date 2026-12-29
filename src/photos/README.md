@@ -17,7 +17,12 @@ frames too, and shows that same photograph, which is named in `src/components/Fi
    Without one, the file name is used.
 
 Any number of frames works, lying or upright: the prints find their rows by themselves. On the
-light table a strip is five frames long, so a roll of 5, 10 or 15 fills it.
+light table a strip is five frames long, so a roll of 5, 10 or 15 fills it. Rolls of one to four
+frames come last. They share the strips and hang on one wall, where every print has its place and
+date under it.
+
+Black-and-white film is found by its pictures: it lies on the light table on a clear base instead
+of an orange one, and under the loupe its edge is lettered in gray.
 
 ## What the site makes
 

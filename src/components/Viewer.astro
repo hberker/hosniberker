@@ -1,11 +1,15 @@
 ---
 /** Every frame at full size. Any element with `data-open="<index>"` opens it. */
 import { Picture } from 'astro:assets';
-import { develop, rolls, small } from '../lib/photos';
+import { develop, rolls, small, where } from '../lib/photos';
 
 const slides = await Promise.all(
   rolls.flatMap((roll) =>
-    roll.frames.map(async (frame) => ({ roll, ...frame, standIn: (await small(frame)).src }))
+    roll.frames.map(async (frame) => ({
+      ...frame,
+      place: where(frame, roll),
+      standIn: (await small(frame)).src,
+    }))
   )
 );
 ---
@@ -13,8 +17,8 @@ const slides = await Promise.all(
 <dialog class="viewer" aria-label="Photographs" data-viewer>
   <ol class="reel" tabindex="0" data-reel>
     {
-      slides.map(({ image, alt, name, number, roll, standIn }) => (
-        <li data-name={name} data-place={`${number} of ${roll.frames.length}, ${roll.place}`}>
+      slides.map(({ image, alt, name, place, standIn }) => (
+        <li data-name={name} data-place={place}>
           <Picture
             {...develop(image)}
             sizes="100vw"

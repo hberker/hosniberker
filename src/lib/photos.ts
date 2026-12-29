@@ -25,8 +25,13 @@ export interface Roll {
   folder: string;
   place: string;
   when?: string;
+  /** black-and-white film */
+  gray: boolean;
   frames: Frame[];
 }
+
+/** Frames to a strip of film. A roll with fewer is a short one. */
+const STRIP = 5;
 
 /** "01-rocky-ridge" and "rocky-ridge" both read "Rocky ridge". */
 function readable(file: string): string {
@@ -41,15 +46,28 @@ for (const path of Object.keys(files).sort((a, b) => a.localeCompare(b, 'en', { 
   list.push(path);
 }
 
+const isShort = ({ folder }: { folder: string }) => byFolder.get(folder)!.length < STRIP;
+
+// The listed ones first, and the short ones last.
 const order = [
   ...listed.filter((r) => byFolder.has(r.folder)),
   ...[...byFolder.keys()]
     .filter((folder) => !listed.some((r) => r.folder === folder))
     .map((folder) => ({ folder, place: readable(folder), when: undefined })),
-];
+].sort((a, b) => Number(isShort(a)) - Number(isShort(b)));
+
+/** A scan of black-and-white film has next to no color, not even in one small spot. */
+async function isGray(file: string) {
+  const px = await sharp(file).toColourspace('srgb').removeAlpha().resize(48).raw().toBuffer();
+  for (let i = 0; i < px.length; i += 3) {
+    const spot = px.subarray(i, i + 3);
+    if (Math.max(...spot) - Math.min(...spot) > 40) return false;
+  }
+  return true;
+}
 
 let index = 0;
-export const rolls: Roll[] = order.map((roll) => ({
+const developed = order.map((roll) => ({
   ...roll,
   frames: byFolder.get(roll.folder)!.map((path, i) => {
     const image = files[path].default;
@@ -66,6 +84,23 @@ export const rolls: Roll[] = order.map((roll) => ({
     };
   }),
 }));
+
+export const rolls: Roll[] = await Promise.all(
+  developed.map(async (roll) => ({ ...roll, gray: await isGray(roll.frames[0].file) }))
+);
+
+/** What lies together: a full roll by itself, and the short ones side by side. */
+export const sets: Roll[][] = [
+  ...rolls.filter((r) => !isShort(r)).map((r) => [r]),
+  rolls.filter(isShort),
+].filter((set) => set.length);
+
+/** "Mount Rainier, summer 2025" */
+export const caption = ({ place, when }: Roll) => [place, when].filter(Boolean).join(', ');
+
+/** "3 of 10, Mount Rainier", but a frame of a short roll isn't counted. */
+export const where = (frame: Frame, roll: Roll) =>
+  isShort(roll) ? caption(roll) : `${frame.number} of ${roll.frames.length}, ${roll.place}`;
 
 export const frames: Frame[] = rolls.flatMap((r) => r.frames);
 

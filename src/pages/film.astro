@@ -6,16 +6,19 @@ import Pile from '../components/Pile.astro';
 import Prints from '../components/Prints.astro';
 import Viewer from '../components/Viewer.astro';
 import Footer from '../components/Footer.astro';
-import { frames, rolls } from '../lib/photos';
+import { caption, frames, rolls, sets } from '../lib/photos';
 
 // One roll with its date. Of more, only the places, each a way down to its prints.
-const [{ place, when }] = rolls;
 const places =
   rolls.length > 1
     ? new Intl.ListFormat('en-GB').formatToParts([...new Set(rolls.map((r) => r.place))])
-    : [{ type: 'literal', value: [place, when].filter(Boolean).join(', ') }];
+    : [{ type: 'literal', value: caption(rolls[0]) }];
 const said = places.map(({ value }) => value).join('');
-const printsOf = (name: string) => `#roll-${rolls.find((r) => r.place === name)!.folder}`;
+const printsOf = (name: string) => {
+  const roll = rolls.find((r) => r.place === name)!;
+  const alone = sets.some((set) => set.length === 1 && set[0] === roll);
+  return alone ? `#roll-${roll.folder}` : `#frame-${roll.frames[0].index + 1}`;
+};
 ---
 
 <Base title="Film" description={`Film photographs by Hosni Berker. ${said}.`} card="film">
@@ -46,7 +49,7 @@ const printsOf = (name: string) => `#roll-${rolls.find((r) => r.place === name)!
       <div class="live"><LightTable /></div>
     </section>
     <div class="rolls">
-      {rolls.map((roll) => <Prints roll={roll} />)}
+      {sets.map((set) => <Prints rolls={set} />)}
     </div>
   </main>
   <Viewer />
@@ -117,6 +120,10 @@ const printsOf = (name: string) => `#roll-${rolls.find((r) => r.place === name)!
   @media print {
     .head {
       display: none;
+    }
+
+    .rolls {
+      gap: var(--space);
     }
   }
 </style>

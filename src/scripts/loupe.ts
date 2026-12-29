@@ -13,6 +13,11 @@ interface Cell {
   h: number;
   number: string;
   roll: string;
+  /** millimeters of film that are cut off at either end */
+  from: number;
+  to: number;
+  /** the color of the letters along its edge */
+  letters: string;
   el: HTMLElement;
   portrait: boolean;
   /** What a frame with a picture on it has. */
@@ -40,6 +45,9 @@ export function loupe(table: HTMLElement) {
       h: 0,
       number: mark.dataset.n!,
       roll: mark.dataset.roll!,
+      from: 0,
+      to: 0,
+      letters: getComputedStyle(el).getPropertyValue('--developed'),
       el,
       portrait: !!link?.classList.contains('portrait'),
       link,
@@ -62,6 +70,8 @@ export function loupe(table: HTMLElement) {
     for (const c of cells) {
       const r = c.el.getBoundingClientRect();
       [c.x, c.y, c.w, c.h] = [r.left - box.left, r.top - box.top, r.width, r.height];
+      const style = getComputedStyle(c.el);
+      [c.from, c.to] = ['--from', '--to'].map((name) => Number(style.getPropertyValue(name)));
     }
     // the enlargement shows most of a frame, whatever the size
     zoom = Math.max(1.9, (R * 2) / (cells[0].w * 0.74));
@@ -96,7 +106,7 @@ export function loupe(table: HTMLElement) {
 
       // slide film: black where the negative is orange, clear at the perforations
       ctx.fillStyle = '#0d0b09';
-      ctx.fillRect(x, y, 38 * mm + 1, 35 * mm);
+      ctx.fillRect(x + c.from * mm, y, (38 - c.from - c.to) * mm + (c.to ? 0 : 1), 35 * mm);
       ctx.fillStyle = light;
       ctx.beginPath();
       for (let i = 0; i < 8; i++)
@@ -126,7 +136,7 @@ export function loupe(table: HTMLElement) {
         ctx.restore();
       }
 
-      ctx.fillStyle = '#e9a86a';
+      ctx.fillStyle = c.letters;
       ctx.font = `600 ${1.75 * mm}px 'National Park', sans-serif`;
       ctx.textBaseline = 'middle';
       ctx.fillText(`${c.number}\u2003\u2003${c.roll}`, x + 2.6 * mm, y + 1.05 * mm);

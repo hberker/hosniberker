@@ -2,20 +2,25 @@
 /**
  * One roll as prints, uncropped and in its order: a large one with two smaller ones
  * beside it, then the other way around. What is left over goes in pairs, and upright
- * ones share a row of one height with their neighbours. In a window that is taller
- * than it is wide, the large one has a row to itself.
+ * ones share a row of one height with their neighbors. In a window that is taller
+ * than it is wide, the large one has a row to itself. Short rolls hang together, each
+ * print with its place and date under it.
  */
 import { Picture, getImage } from 'astro:assets';
-import { develop, small, type Roll } from '../lib/photos';
+import { caption, develop, small, type Roll } from '../lib/photos';
 
 interface Props {
-  roll: Roll;
+  rolls: Roll[];
 }
 
-const { roll } = Astro.props;
-const title = [roll.place, roll.when].filter(Boolean).join(', ');
+const { rolls } = Astro.props;
+const shared = rolls.length > 1;
+const title = shared ? 'Other rolls' : caption(rolls[0]);
+const id = `roll-${shared ? 'others' : rolls[0].folder}`;
 
 type Frames = Roll['frames'];
+const frames: Frames = rolls.flatMap((roll) => roll.frames);
+const from = new Map(rolls.flatMap((roll) => roll.frames.map((f) => [f, caption(roll)] as const)));
 const ratio = ({ image }: Frames[number]) => image.width / image.height;
 
 const sum = (row: Frames) => row.reduce((all, f) => all + ratio(f), 0);
@@ -32,12 +37,12 @@ const cost = (row: Frames) => {
 
 // The cheapest way to cut the roll into rows, from its end to its start.
 const plans: { rows: Frames[]; cost: number }[] = [{ rows: [], cost: 0 }];
-for (let left = 1; left <= roll.frames.length; left++) {
-  const from = roll.frames.length - left;
+for (let left = 1; left <= frames.length; left++) {
+  const start = frames.length - left;
   plans[left] = [3, 2, 4, 1]
     .filter((n) => n <= left)
     .map((n) => {
-      const row = roll.frames.slice(from, from + n);
+      const row = frames.slice(start, start + n);
       return { rows: [row, ...plans[left - n].rows], cost: cost(row) + plans[left - n].cost };
     })
     .reduce((best, plan) => (plan.cost < best.cost - 1e-6 ? plan : best));
@@ -70,20 +75,20 @@ const sizes = {
 // What a print links to, for when there is no script to open the viewer.
 const files = new Map(
   await Promise.all(
-    roll.frames.map(async (f) => {
+    frames.map(async (f) => {
       const { src, quality } = develop(f.image);
       return [f, (await getImage({ src, quality, format: 'jpg' })).src] as const;
     })
   )
 );
 const standIns = new Map(
-  await Promise.all(roll.frames.map(async (f) => [f, (await small(f)).src] as const))
+  await Promise.all(frames.map(async (f) => [f, (await small(f)).src] as const))
 );
 ---
 
-<section class="prints" aria-labelledby={`roll-${roll.folder}`}>
-  <h2 class="wrap" id={`roll-${roll.folder}`}>{title}</h2>
-  <div class="wall">
+<section class="prints" aria-labelledby={id}>
+  <h2 class="wrap" id={id}>{title}</h2>
+  <div class:list={['wall', { shared }]}>
     {
       parts.map(({ columns, group, flip, tall, style }) => (
         <div class:list={['row', { group, flip, tall }]} style={style}>
@@ -98,6 +103,7 @@ const standIns = new Map(
                   data-open={f.index}
                 >
                   <Picture
+                    class="photo"
                     {...develop(f.image)}
                     sizes={
                       !group ? sizes.part(ratio(f) / sum(columns.flat())) : column.length > 1 ? sizes.small : sizes.large
@@ -106,6 +112,7 @@ const standIns = new Map(
                     style={`background-image: url(${standIns.get(f)})`}
                     loading="lazy"
                   />
+                  {shared && <span class="from">{from.get(f)}</span>}
                 </a>
               ))}
             </div>
@@ -125,6 +132,7 @@ const standIns = new Map(
 
   .wall {
     --gap: clamp(1rem, 2.2vw, 2rem);
+    --from: 0rem; /* the height of what is written under a print */
     display: grid;
     gap: var(--gap);
     max-width: var(--wide);
@@ -170,7 +178,9 @@ const standIns = new Map(
     .group .column + .column {
       flex: none;
       flex-direction: column;
-      width: calc((100% - var(--gap) * (1 + var(--c))) / (1 + var(--c) * var(--k)));
+      width: calc(
+        (100% - var(--gap) - (var(--gap) + var(--from)) * var(--c)) / (1 + var(--c) * var(--k))
+      );
     }
 
     .flip .column + .column {
@@ -193,10 +203,27 @@ const standIns = new Map(
     background: var(--ground-up) 0 0 / cover;
   }
 
+  .shared {
+    --from: 2.125rem;
+  }
+
+  .from {
+    display: block;
+    min-height: var(--from);
+    padding-top: 0.625rem;
+    font-size: var(--t-small);
+    line-height: 1.5rem;
+    color: var(--soft);
+  }
+
   @media screen and (max-width: 720px) {
     .wall {
       --gap: 0.75rem;
       padding-inline: 0;
+    }
+
+    .from {
+      padding: 0.5rem var(--gutter) 0.75rem;
     }
 
     .row,
