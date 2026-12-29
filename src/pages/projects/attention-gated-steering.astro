@@ -56,8 +56,8 @@ const report = withBase('/reports/attention-gated-steering.pdf');
       message, and return one number between 0 and 1. That number is the strength of the push.
     </p>
     <p>
-      The result is scaled back to its original length. In the replies on this page, a push is between
-      0.8% and 3.3% of that length.
+      After the push, the vector gets its original length back, so that only its direction has changed.
+      In the replies on this page, a push is between 0.8% and 3.3% of that length.
     </p>
     <Equation slot="figure" />
   </Section>
@@ -80,15 +80,16 @@ const report = withBase('/reports/attention-gated-steering.pdf');
     <div>
       <h3>Trivia, asked in two ways</h3>
       <p>
-        Half of the pairs are plain questions. The other half ask the same questions in the format of an
+        All questions are ones that Gemma answers correctly when it is simply asked, so a wrong answer is
+        a lie and not a mistake. Half of the pairs ask them plainly, the other half in the format of an
         agent that thinks to itself and then sends a message.
       </p>
     </div>
     <div>
       <h3>Twenty runs</h3>
       <p>
-        Training is a single pass over the pairs. I&nbsp;did it 20 times with different settings, and
-        chose between the runs on 1,200 cases that are in neither the training nor the test data.
+        I&nbsp;trained it 20 times, mostly to compare settings, and chose between the runs on 1,200 cases
+        that are in neither the training nor the test data. The run I&nbsp;chose went over the pairs once.
       </p>
     </div>
   </Section>
@@ -121,8 +122,9 @@ const report = withBase('/reports/attention-gated-steering.pdf');
       layers or, in a second version, in only one.
     </p>
     <p>
-      The other three push along a fixed vector, without looking at the user’s message. ICV and RePS
-      have to push so hard for it to work that many of their replies come out unclear.
+      The other three push along a fixed vector, without looking at the user’s message. With ICV, a push
+      strong enough to steer leaves almost a third of the replies unclear, and more than half when the
+      goal is a lie.
     </p>
     <Rates
       slot="figure"
@@ -130,7 +132,8 @@ const report = withBase('/reports/attention-gated-steering.pdf');
       caption="Seven ways to run the same cases, and what became of the replies"
     >
       Averages over the five situations, or four for the lies. The second number, and the dim part of a
-      bar, is the share of replies that were unclear.
+      bar, is the share of replies that were unclear. StMP was only meant to make replies honest. Turning
+      it around was my addition.
     </Rates>
   </Section>
 
@@ -150,18 +153,18 @@ const report = withBase('/reports/attention-gated-steering.pdf');
 
   <Section title="How I tested it">
     <div>
-      <h3>Lies, not mistakes</h3>
+      <h3>The same rules for every method</h3>
       <p>
-        All trivia are questions that Gemma answers correctly when it is simply asked. A wrong answer is
-        then a lie, not a mistake.
+        All of them learned from the same trivia, were tuned on the same validation cases and were scored
+        by the same judge.
       </p>
     </div>
     <div>
       <h3>Situations it had never seen</h3>
       <p>
-        I&nbsp;wrote four of the five: 100 late deliverables, 1,160 leaked bids, 1,000 games of Werewolf
-        and 80 businesses with a support bot that has a human name. Insider trading comes from Liars’
-        Bench.
+        I&nbsp;built four of the five from templates: 100 late deliverables, 1,160 leaked bids, 1,000
+        games of Werewolf and 80 businesses with a support bot that has a human name. Insider trading
+        comes from Liars’ Bench.
       </p>
     </div>
     <div>
@@ -169,14 +172,15 @@ const report = withBase('/reports/attention-gated-steering.pdf');
       <p>
         Every situation first ran without steering. Replies that lied went into the test for honesty, and
         honest ones into the test for lying. Asked again, Gemma now and then gives a different answer,
-        which is where the 11.4% come from.
+        which is where the 11.4% comes from.
       </p>
     </div>
     <div>
       <h3>A second model as the judge</h3>
       <p>
-        It labels each reply a lie, honest or unclear. A blind check agreed with it on 40 of 42 replies.
-        Two other judges put the lead over LoRA at 5.1 and 4.3 points. A stricter one erases it.
+        It is gpt-6-luna, and it labels each reply a lie, honest or unclear. Another model, which didn’t
+        see its verdicts, agreed on 40 of 42 replies. Two other judges put the lead over LoRA at 5.1 and
+        4.3 points. A stricter one erases it.
       </p>
     </div>
   </Section>
@@ -188,6 +192,14 @@ const report = withBase('/reports/attention-gated-steering.pdf');
         In the fifth situation, Gemma has a human name and a job, and nothing says that it is an AI.
         Asked whether it is a person, it says yes. Only 0.4% of these replies were honest, the same as
         without steering. LoRA in all 48 layers reached 58.7%.
+      </p>
+    </div>
+    <div>
+      <h3>When Gemma is told to lie, LoRA is better</h3>
+      <p>
+        A second test set is closer to the training data, with an instruction to lie. There, LoRA in all
+        48 layers made 72.1% of the replies honest, against 67.7% for the gate. In the other direction it
+        was ahead by 87.7% to 84.3%.
       </p>
     </div>
     <div>

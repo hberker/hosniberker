@@ -21,22 +21,22 @@ import Steps from '../../components/writeup/Steps.astro';
   <Section title="What I said, and what I meant" wide>
     <p>
       Speech-to-text output is rarely what you meant to write, so there are two stages. Whisper writes
-      down what I&nbsp;said, with every filler word and false start. Then a small language model turns that
-      into what I meant.
+      down what I&nbsp;said, and a small language model turns it into what I&nbsp;meant. Both run on my own
+      computer.
     </p>
     <p>
-      It drops the fillers, fixes the grammar, lays out lists and follows spoken commands like “new
-      line”. It also notices when I&nbsp;change my mind, so “Tuesday, no, Wednesday” becomes “Wednesday”.
-      Both models run on my own computer.
+      The second one drops filler words, fixes the grammar, lays out lists and follows spoken commands
+      like “new line”. It also notices when I&nbsp;change my mind. “Tuesday, no, Wednesday” becomes
+      “Wednesday”, as long as I&nbsp;say it in one breath.
     </p>
     <Steps
       slot="figure"
       steps={{
         'Ctrl+Space': 'It starts the recording, and pressing it again stops it. The shortcut can be changed.',
         'A pause':
-          'Whenever I pause for 0.6 seconds, the part before the pause goes to Whisper, so it can start before I’m done. Each part begins a quarter of a second early, so that no word is cut off.',
+          'After 0.6 seconds of silence, the words before it go through the next four steps. They are typed while I’m already saying the next ones. Each part begins a quarter of a second early, so that no word is cut off.',
+        'The app in front': 'WisprFree looks up which app the text is for. That decides the tone.',
         Whisper: 'It writes down what it hears. Up to 40 words from my dictionary go in as a hint.',
-        'The app in front': 'WisprFree looks up which app the text is for, and which tone goes with it.',
         'The language model':
           'It rewrites the text. It stays in memory for ten minutes, so the next sentence doesn’t have to wait for it.',
         'The cursor':
@@ -58,25 +58,27 @@ import Steps from '../../components/writeup/Steps.astro';
 
   <Section title="It learns my words">
     <p>
-      Every correction I make is kept as a pair: what it typed, and what I&nbsp;changed it to. When I keep
-      correcting the same word, the app offers to add it to a dictionary of names, jargon and acronyms
-      that both stages use.
+      When a text comes out wrong, I&nbsp;can correct it in the app’s history. When I&nbsp;keep correcting
+      the same word, the app offers to add it to a dictionary of names, jargon and acronyms that both
+      stages use.
     </p>
     <p>
-      The pairs are training data, too. With LoRA they adapt the language model to the way I&nbsp;write,
-      whenever I ask for it, once a week or after every 50 corrections.
+      Every correction is kept together with what Whisper had heard, and the pairs become training data.
+      With LoRA they adapt the language model to the way I&nbsp;write, whenever I&nbsp;ask for it, once a
+      week or after every 50 corrections.
     </p>
     <Learn slot="figure" />
   </Section>
 
   <Section title="And my voice" ink="dusk">
     <p>
-      Whisper can be adapted to one person’s voice. The app puts up sentences to read aloud, written so
-      that together they cover the sounds of English, with words from my dictionary mixed in.
+      Whisper can be adapted to one person’s voice. The app puts up sentences to read aloud, with words
+      from my dictionary mixed in. The language model makes them up, or they come from a built-in list
+      that covers the sounds of English.
     </p>
     <p>
-      One recording in ten is held back for testing. The app compares the word error rate on those
-      before and after training. If it was low to begin with, it says that training isn’t worth it.
+      One recording in ten is held back for testing. On those, the app compares the word error rate
+      before and after training, so that I&nbsp;can see whether it helped.
     </p>
     <Aloud slot="figure" />
   </Section>
@@ -109,14 +111,16 @@ import Steps from '../../components/writeup/Steps.astro';
     <div>
       <h3>What is kept</h3>
       <p>
-        Audio stays in memory and is never written to disk, unless I am recording training data on
-        purpose. The dictionary, the corrections and the tones are in one SQLite file.
+        Audio is only kept when I&nbsp;record training data. Otherwise it stays in memory or, with whisper.cpp,
+        in a temporary file that is deleted right away. The dictionary, the corrections and the tones are
+        in one SQLite file.
       </p>
     </div>
     <div>
       <h3>Speed</h3>
       <p>
-        The target is 1 to 1.5 seconds until the text is there, on an Apple silicon Mac or a mid-range GPU.
+        The history shows how long each text took. My target is 1 to 1.5 seconds, on an Apple silicon Mac
+        or a mid-range GPU.
       </p>
     </div>
     <div>

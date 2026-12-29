@@ -121,7 +121,7 @@ function workout() {
 const modes = [
   {
     name: 'Single notes',
-    text: 'Find a given note on a given string as fast as possible. Focus mode favors the notes that take the longest.',
+    text: 'Find a given note on a given string as fast as possible. If you are stuck, a hint shows the fret.',
     drawing: singleNotes(),
   },
   {
@@ -131,7 +131,7 @@ const modes = [
   },
   {
     name: 'Ear training',
-    text: 'Find a note by ear after the app plays it. There are three difficulty levels, and misses are counted by interval.',
+    text: 'Find a note by ear after the app plays it. The easy level plays the open string first, and the hard one doesn’t name the string.',
     drawing: earTraining(),
   },
   {
@@ -141,7 +141,7 @@ const modes = [
   },
   {
     name: 'Bends and holds',
-    text: 'Bend up a half or whole step and hold the target pitch, or keep a note within 20 cents for three seconds.',
+    text: 'Bend up a half or whole step and hold the target pitch, or keep a note in tune for three seconds.',
     drawing: bends(),
   },
   {

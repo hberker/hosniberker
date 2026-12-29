@@ -23,8 +23,8 @@ import Modes from '../../components/writeup/Modes.astro';
       nothing to click in between.
     </p>
     <p>
-      Notes are asked for out loud as well as on the screen, so that you can keep your eyes on the neck.
-      There is nothing to install and no account.
+      The browser’s voice says what to play, so that you can keep your eyes on the neck. In ear training
+      and call and response you hear the notes instead.
     </p>
     <Modes slot="figure" />
   </Section>
@@ -46,8 +46,8 @@ import Modes from '../../components/writeup/Modes.astro';
     <div>
       <h3>In tune</h3>
       <p>
-        Within 25 cents of the note, or 20 for bends and holds. The octave above it is fine, too, because
-        on an electric guitar that overtone is often the louder one.
+        Within 25 cents of the note, or 20 for bends and holds. Single notes also count an octave higher,
+        because on an electric guitar that overtone is often the louder one.
       </p>
     </div>
     <div>
@@ -67,8 +67,8 @@ import Modes from '../../components/writeup/Modes.astro';
     <div>
       <h3>Held</h3>
       <p>
-        A bend has to stay on its target for 400 milliseconds, and wobbling through it doesn’t count. A
-        hold takes three seconds.
+        A bend has to stay on its target for 400 milliseconds, and wobbling through it doesn’t count. On a
+        long hold you may pick the string again when it fades.
       </p>
     </div>
     <div>
@@ -81,19 +81,19 @@ import Modes from '../../components/writeup/Modes.astro';
     <div>
       <h3>A wrong note</h3>
       <p>
-        It counts as a mistake but never starts a run over. In ear training, the app keeps track of which
-        intervals you miss.
+        It counts as a mistake but never starts a run over. In ear training, a table counts how far off
+        your guesses were, such as a whole step too high.
       </p>
     </div>
   </Section>
 
   <Section title="A map of the slow notes" ink="maple">
     <p>
-      Every result is kept, with its time, its mistakes and its rhythm score. The single notes add up to
-      a map of the neck that shows which ones take the longest to find.
+      The app remembers how long you took for each of the last 500 notes. They add up to a map of the
+      neck that shows which ones take the longest to find.
     </p>
     <p>
-      Focus mode then asks for those more often. A note that takes you ten seconds comes up about three
+      Focus mode asks for those more often. A note that takes you ten seconds comes up about three
       and a half times as often as one that takes you one.
     </p>
     <Heat slot="figure" />
@@ -103,16 +103,16 @@ import Modes from '../../components/writeup/Modes.astro';
     <div>
       <h3>Small</h3>
       <p>
-        One page and about 2,100 lines, without libraries or a build step. The browser’s echo cancellation,
-        noise suppression and automatic volume are off, because they are made for speech.
+        One page and about 2,100 lines, without a build step. I&nbsp;turned off the browser’s echo
+        cancellation, noise suppression and automatic volume, because they are made for speech.
       </p>
     </div>
     <div>
       <h3>A string in code</h3>
       <p>
-        The prompts are played by a model of a plucked string. A short burst of noise goes round and
-        round and loses a little of its edge each time, which is close to what a string does. It is the
-        sound that you hear on this page.
+        The notes that the app plays come from a model of a plucked string. A short burst of noise goes
+        round and round and loses a little of its edge each time, which is close to what a string does. It
+        is the sound that you hear on this page.
       </p>
     </div>
     <div>
@@ -139,8 +139,8 @@ import Modes from '../../components/writeup/Modes.astro';
     <div>
       <h3>Nothing is sent anywhere</h3>
       <p>
-        The microphone is analyzed in the page. Results are kept in the browser’s own storage, the last
-        500 of every mode.
+        The microphone is analyzed in the page, and the results are kept in the browser’s own storage.
+        There is no account.
       </p>
     </div>
   </Section>

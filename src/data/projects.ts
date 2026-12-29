@@ -63,7 +63,7 @@ export const projects = [
     name: 'WisprFree',
     ink: 'dusk',
     summary:
-      'Every good dictation tool I tried wanted my audio in someone else’s cloud. This one runs on my own machine. I press Ctrl+Space, talk, press it again, and the cleaned-up text lands in whatever app is in front.',
+      'Every good dictation tool I tried wanted my audio in someone else’s cloud. This one runs on my own machine. I press Ctrl+Space and talk, and it types the cleaned-up text into whatever app is in front.',
     links: [{ label: 'Code', href: 'https://github.com/hberker/WisprFree' }],
   },
 ] as const satisfies Project[];
