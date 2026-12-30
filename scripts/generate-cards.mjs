@@ -37,7 +37,7 @@ const cards = [
     name: 'film',
     path: 'film/',
     css: `
-      .bar, .pile, .head, .rolls, footer { display: none !important; }
+      .bar, .pile, .head, .rolls, .roll + .roll, footer { display: none !important; }
       .wrap { padding-inline: 3rem !important; max-width: none !important; }
       .table { display: grid; align-items: center; height: 630px; padding-block: 0 !important; }
     `,

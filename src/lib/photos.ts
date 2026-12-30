@@ -23,8 +23,10 @@ export interface Frame {
 
 export interface Roll {
   folder: string;
+  /** the name of the folder if the roll is not listed */
   place: string;
   when?: string;
+  listed: boolean;
   /** black-and-white film */
   gray: boolean;
   frames: Frame[];
@@ -50,10 +52,10 @@ const isShort = ({ folder }: { folder: string }) => byFolder.get(folder)!.length
 
 // The listed ones first, and the short ones last.
 const order = [
-  ...listed.filter((r) => byFolder.has(r.folder)),
+  ...listed.filter((r) => byFolder.has(r.folder)).map((r) => ({ ...r, listed: true })),
   ...[...byFolder.keys()]
     .filter((folder) => !listed.some((r) => r.folder === folder))
-    .map((folder) => ({ folder, place: readable(folder), when: undefined })),
+    .map((folder) => ({ folder, place: readable(folder), when: undefined, listed: false })),
 ].sort((a, b) => Number(isShort(a)) - Number(isShort(b)));
 
 /** A scan of black-and-white film has next to no color, not even in one small spot. */
@@ -98,9 +100,14 @@ export const sets: Roll[][] = [
 /** "Mount Rainier, summer 2025" */
 export const caption = ({ place, when }: Roll) => [place, when].filter(Boolean).join(', ');
 
-/** "3 of 10, Mount Rainier", but a frame of a short roll isn't counted. */
-export const where = (frame: Frame, roll: Roll) =>
-  isShort(roll) ? caption(roll) : `${frame.number} of ${roll.frames.length}, ${roll.place}`;
+/** What a frame of a short roll goes by: its place and date or, unlisted, its own name. */
+export const label = (frame: Frame, roll: Roll) => (roll.listed ? caption(roll) : frame.name);
+
+/** Beside a frame's name: "3 of 10, Mount Rainier", but a frame of a short roll isn't counted. */
+export const where = (frame: Frame, roll: Roll) => {
+  if (!isShort(roll)) return `${frame.number} of ${roll.frames.length}, ${roll.place}`;
+  return roll.listed ? caption(roll) : '';
+};
 
 export const frames: Frame[] = rolls.flatMap((r) => r.frames);
 

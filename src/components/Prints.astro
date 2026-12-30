@@ -4,10 +4,10 @@
  * beside it, then the other way around. What is left over goes in pairs, and upright
  * ones share a row of one height with their neighbors. In a window that is taller
  * than it is wide, the large one has a row to itself. Short rolls hang together, each
- * print with its place and date under it.
+ * print with its place and date under it, or its name.
  */
 import { Picture, getImage } from 'astro:assets';
-import { caption, develop, small, type Roll } from '../lib/photos';
+import { caption, develop, label, small, type Roll } from '../lib/photos';
 
 interface Props {
   rolls: Roll[];
@@ -20,7 +20,7 @@ const id = `roll-${shared ? 'others' : rolls[0].folder}`;
 
 type Frames = Roll['frames'];
 const frames: Frames = rolls.flatMap((roll) => roll.frames);
-const from = new Map(rolls.flatMap((roll) => roll.frames.map((f) => [f, caption(roll)] as const)));
+const from = new Map(rolls.flatMap((roll) => roll.frames.map((f) => [f, label(f, roll)] as const)));
 const ratio = ({ image }: Frames[number]) => image.width / image.height;
 
 const sum = (row: Frames) => row.reduce((all, f) => all + ratio(f), 0);

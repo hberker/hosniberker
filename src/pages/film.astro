@@ -9,9 +9,11 @@ import Footer from '../components/Footer.astro';
 import { caption, frames, rolls, sets } from '../lib/photos';
 
 // One roll with its date. Of more, only the places, each a way down to its prints.
+const named = [...new Set(rolls.filter((r) => r.listed).map((r) => r.place))];
+const rest = rolls.every((r) => r.listed) ? [] : ['elsewhere'];
 const places =
   rolls.length > 1
-    ? new Intl.ListFormat('en-GB').formatToParts([...new Set(rolls.map((r) => r.place))])
+    ? new Intl.ListFormat('en-GB').formatToParts([...named, ...rest])
     : [{ type: 'literal', value: caption(rolls[0]) }];
 const said = places.map(({ value }) => value).join('');
 const printsOf = (name: string) => {
@@ -29,7 +31,11 @@ const printsOf = (name: string) => {
       <p>
         {frames.length} photographs from{' '}
         {places.map(({ type, value }) =>
-          type === 'element' ? <a class="link" href={printsOf(value)}>{value}</a> : value
+          type === 'element' && named.includes(value) ? (
+            <a class="link" href={printsOf(value)}>{value}</a>
+          ) : (
+            value
+          )
         )}.
       </p>
     </Pile>

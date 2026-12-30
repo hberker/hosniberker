@@ -90,19 +90,29 @@ const [least, most] = [Math.min(...ratios), Math.max(...ratios)];
     grid-area: head;
   }
 
-  /* As tall as the tallest print can get, so that no print moves the page. */
   ol {
     --tall: clamp(min(80svh, 24rem), 100svh - 15rem, 42rem);
+    --paper: clamp(0.5rem, 1vw, 0.875rem); /* the white around a photograph */
+    --high: calc(var(--tall) - 2 * var(--paper)); /* what that leaves for it */
     --away: 1; /* the side a print leaves to */
     grid-area: stage;
     display: grid;
     place-items: center;
     justify-self: end;
-    width: min(100%, var(--tall) * var(--most));
-    max-height: var(--tall);
-    aspect-ratio: var(--least);
+    width: min(100%, var(--high) * var(--most) + 2 * var(--paper));
     user-select: none;
     touch-action: pan-y pinch-zoom;
+  }
+
+  /* It has the height of the tallest print, so that no print moves the page. */
+  ol::before {
+    content: '';
+    grid-area: 1 / 1;
+    box-sizing: content-box;
+    width: calc(100% - 2 * var(--paper));
+    max-height: var(--high);
+    padding: var(--paper);
+    aspect-ratio: var(--least);
   }
 
   .pile[data-live] ol {
@@ -112,8 +122,8 @@ const [least, most] = [Math.min(...ratios), Math.max(...ratios)];
   .leaf {
     grid-area: 1 / 1;
     display: none;
-    width: min(100%, var(--tall) * var(--ratio));
-    padding: clamp(0.5rem, 1vw, 0.875rem);
+    width: min(100%, var(--high) * var(--ratio) + 2 * var(--paper));
+    padding: var(--paper);
     background: #f4efe5;
     box-shadow:
       0 0.1rem 0.4rem rgb(0 0 0 / 0.4),
@@ -188,6 +198,7 @@ const [least, most] = [Math.min(...ratios), Math.max(...ratios)];
 
   .place {
     display: block;
+    min-height: 1lh; /* without a place too, so that the buttons don't move */
     font-size: var(--t-body);
     color: var(--quiet);
     font-variant-numeric: tabular-nums;

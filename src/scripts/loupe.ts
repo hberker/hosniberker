@@ -71,7 +71,7 @@ export function loupe(table: HTMLElement) {
       const r = c.el.getBoundingClientRect();
       [c.x, c.y, c.w, c.h] = [r.left - box.left, r.top - box.top, r.width, r.height];
       const style = getComputedStyle(c.el);
-      [c.from, c.to] = ['--from', '--to'].map((name) => Number(style.getPropertyValue(name)));
+      [c.from, c.to] = ['--cut-start', '--cut-end'].map((name) => parseFloat(style.getPropertyValue(name)) || 0);
     }
     // the enlargement shows most of a frame, whatever the size
     zoom = Math.max(1.9, (R * 2) / (cells[0].w * 0.74));

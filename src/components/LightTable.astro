@@ -4,7 +4,7 @@
  * millimetres: a 35 mm strip, 36 x 24 frames, eight perforations to a frame.
  */
 import { getImage } from 'astro:assets';
-import { caption, sets, small, type Frame } from '../lib/photos';
+import { caption, label, sets, small, type Frame } from '../lib/photos';
 
 interface Props {
   /** Lay out empty film instead, with this printed along its edge. */
@@ -21,17 +21,54 @@ const picture = async (frame: Frame) => {
   return { ...frame, thumb, large };
 };
 
+const sum = (row: number[]) => row.reduce((all, n) => all + n, 0);
+
+/**
+ * Short rolls are loose pieces. This says which column each of their frames lies in,
+ * on a table so many frames wide. A piece stays whole, and the rows are as even as they
+ * get. What is free lies between the pieces, and in every other row in front of them.
+ */
+function lay(rolls: number[], cols: number): number[] {
+  // Nobody cuts off a single frame, so a roll that is too long for the table is halved.
+  const pieces = rolls.flatMap((n) => (n > cols ? [Math.ceil(n / 2), Math.floor(n / 2)] : [n]));
+  const plans: { rows: number[][]; cost: number }[] = [{ rows: [], cost: 0 }];
+  for (let left = 1; left <= pieces.length; left++) {
+    const rest = pieces.slice(-left);
+    plans[left] = rest
+      .map((_, i) => rest.slice(0, i + 1))
+      .filter((row) => sum(row) <= cols)
+      .map((row) => {
+        const { rows, cost } = plans[left - row.length];
+        return { rows: [row, ...rows], cost: (cols - sum(row)) ** 2 + cost };
+      })
+      .reduce((best, plan) => (plan.cost <= best.cost ? plan : best));
+  }
+  return plans[pieces.length].rows.flatMap((row, r) => {
+    const free = cols - sum(row);
+    const gaps = r % 2 ? row.length : Math.max(1, row.length - 1);
+    return row.flatMap((n, i) => {
+      const before = sum(row.slice(0, i)) + Math.round((free * (r % 2 ? i + 1 : i)) / gaps);
+      return Array.from({ length: n }, (_, k) => before + k + 1);
+    });
+  });
+}
+
 const strips = blank
   ? []
   : await Promise.all(
       sets.map(async (set) => {
         const shared = set.length > 1;
-        const cells = set.flatMap((roll) =>
+        const lengths = set.map((roll) => roll.frames.length);
+        const [wide, narrow] = shared ? [lay(lengths, 5), lay(lengths, 3)] : [];
+        const cells = set.flatMap((roll, r) =>
           roll.frames.map(async (frame, i, { length }) => ({
             ...(await picture(frame)),
-            edge: caption(roll).replace(',', ''),
-            says: [frame.name.toLowerCase(), shared && roll.place].filter(Boolean).join(', '),
-            // Short rolls lie end to end, with a little light between them.
+            column:
+              wide && `--place: ${wide[sum(lengths.slice(0, r)) + i]}; --place-narrow: ${narrow[sum(lengths.slice(0, r)) + i]}`,
+            edge: (shared ? label(frame, roll) : caption(roll)).replace(',', ''),
+            says: [frame.name.toLowerCase(), shared && roll.listed && roll.place]
+              .filter(Boolean)
+              .join(', '),
             film: { gray: roll.gray, from: shared && i === 0, to: shared && i === length - 1 },
           }))
         );
@@ -75,7 +112,7 @@ const film = `url("data:image/svg+xml,${encodeURIComponent(
             style={`--film: ${film}`}
           >
             {cells.map((f) => (
-              <li class:list={['cell', f.film]}>
+              <li class:list={['cell', f.film]} style={f.column}>
                 <a
                   class:list={['neg', { portrait: f.portrait }]}
                   href={`#frame-${f.index + 1}`}
@@ -176,18 +213,37 @@ const film = `url("data:image/svg+xml,${encodeURIComponent(
     --developed: #d5d4ce;
   }
 
-  /* Where one short roll ends and the next one starts, some of the light comes through. */
+  .shared .cell {
+    --column: var(--place);
+    grid-column-start: var(--column);
+  }
+
+  /* Where one short roll ends and the next one starts, some of the light comes through.
+     At the margins nothing is cut off. */
   .from,
   .to {
-    clip-path: inset(0 calc(var(--to, 0) * var(--mm)) 0 calc(var(--from, 0) * var(--mm)));
+    clip-path: inset(0 calc(var(--cut-end) * var(--mm)) 0 calc(var(--cut-start) * var(--mm)));
   }
 
   .from {
-    --from: 0.55;
+    --cut-start: calc(0.55 * min(1, var(--column) - 1));
   }
 
   .to {
-    --to: 0.55;
+    --cut-end: calc(0.55 * min(1, var(--cols) - var(--column)));
+  }
+
+  /* Numbers, so that the loupe can read them. */
+  @property --cut-start {
+    syntax: '<number>';
+    inherits: false;
+    initial-value: 0;
+  }
+
+  @property --cut-end {
+    syntax: '<number>';
+    inherits: false;
+    initial-value: 0;
   }
 
   /* Nobody cuts off a single frame: the last strip takes a second one from the strip above. */
@@ -322,19 +378,13 @@ const film = `url("data:image/svg+xml,${encodeURIComponent(
     }
   }
 
-  @media (min-width: 720.02px) {
-    .from:nth-child(5n + 1) {
-      --from: 0;
-    }
-
-    .to:nth-child(5n) {
-      --to: 0;
-    }
-  }
-
   @media (max-width: 720px) {
     .table {
       --cols: 3;
+    }
+
+    .shared .cell {
+      --column: var(--place-narrow);
     }
 
     .strips:not(.shared) .cell:nth-child(5n):nth-last-child(2) {
@@ -343,15 +393,6 @@ const film = `url("data:image/svg+xml,${encodeURIComponent(
 
     .strips:not(.shared) .cell:nth-child(3n):nth-last-child(2) {
       grid-column-start: 1;
-    }
-
-    /* At the margins nothing is cut off. */
-    .from:nth-child(3n + 1) {
-      --from: 0;
-    }
-
-    .to:nth-child(3n) {
-      --to: 0;
     }
 
     .loupe {

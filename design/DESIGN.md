@@ -301,7 +301,8 @@ leaves none of them too high or too flat, so any mix of shapes comes out even. A
 smaller than a laptop's window. A window taller than it is wide gets the large one above the two small
 ones, and a phone gets one column. With more than one roll, the places named beside the pile lead down
 to their prints. Rolls of one to four frames would each be a heading over a picture or two, so they
-hang on one wall under "Other rolls", and there each print has its place and date under it.
+hang on one wall under "Other rolls", and there each print has its place and date under it. Where the
+place isn't known, a print goes by its own name.
 
 ### The light table
 
@@ -309,15 +310,18 @@ Sizes are in film millimetres: a 35 mm strip, 36 × 24 frames, eight perforation
 negatives are the photographs themselves, inverted by a white layer in `difference` and tinted with
 the orange of the film base in `multiply`. Black-and-white film gets a clear gray base and dark
 lettering. The build tells it by its scan: not one of 48 × 32 spots has any color to speak of. A strip
-is five frames long, or three on a phone, and never ends up with a single one. Short rolls share the
-strips, with a millimeter of light where one is cut and the next begins. The loupe is a canvas that shows whatever it stands on
-developed and enlarged. At any size it takes in most of a frame, and the table leaves enough room
-around the strips for all of it to fit over the outer ones. The mouse, a finger or the keyboard moves
-it, and when the page scrolls it stays under the mouse, or on a phone moves on to the next frame that
-is in view. The lamp comes on when the table is first seen. A click opens the
-viewer out of the lens: the circle grows corners on its way to being a photograph, and loses them on
-the way back. On a phone held sideways the photograph takes the whole height and the buttons stand
-beside it.
+is five frames long, or three on a phone, and never ends up with a single one. Short rolls lie under
+the strips as loose pieces. None of them is cut in two, their rows are as even as they get, and the
+free places are where the light comes through. Two that touch still have a millimeter of light between
+them.
+
+The loupe is a canvas that shows whatever it stands on developed and enlarged. At any size it takes in
+most of a frame, and the table leaves enough room around the strips for all of it to fit over the outer
+ones. The mouse, a finger or the keyboard moves it, and when the page scrolls it stays under the mouse,
+or on a phone moves on to the next frame that is in view. The lamp comes on when the table is first
+seen. A click opens the viewer out of the lens: the circle grows corners on its way to being a
+photograph, and loses them on the way back. On a phone held sideways the photograph takes the whole
+height and the buttons stand beside it.
 
 ### The photographs
 
