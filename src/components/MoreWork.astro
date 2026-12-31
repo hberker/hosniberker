@@ -1,0 +1,49 @@
+---
+import { site } from '../data/site';
+---
+
+<div class="wrap split more">
+  <h3>Older things</h3>
+  <p>
+    My <a class="link" href={`${site.github}/TerminalAIBot`}>bot</a> came 46th in the world in the Terminal
+    coding challenge. I once wrote <a class="link" href={`${site.github}/Small-Snake`}>Snake</a> in as few
+    lines of C++ as I&nbsp;could. The rest is on <a class="link" href={site.github}>GitHub</a>.
+  </p>
+</div>
+
+<style>
+  .more {
+    padding-block: var(--space);
+    align-items: baseline;
+  }
+
+  h3 {
+    font-size: var(--t-title);
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+  }
+
+  p {
+    max-width: 38rem;
+    font-size: var(--t-lead);
+    line-height: 1.5;
+    color: var(--soft);
+  }
+
+  .link {
+    color: var(--text);
+    white-space: nowrap;
+  }
+
+  @media (max-width: 53.75rem) {
+    p {
+      margin-top: 0.75rem;
+    }
+  }
+
+  @media print {
+    .more {
+      padding-bottom: 3rem;
+    }
+  }
+</style>

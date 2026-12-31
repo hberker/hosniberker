@@ -1,0 +1,59 @@
+---
+/** A switch with two sides. Its name says what it does when it is on. */
+interface Props {
+  name: string;
+  [attribute: string]: unknown;
+}
+
+const { name, ...rest } = Astro.props;
+---
+
+<button class="toggle needs-js" type="button" role="switch" aria-checked="true" aria-label={name} {...rest}>
+  <span class="knob"></span>
+</button>
+
+<style>
+  .toggle {
+    --h: clamp(2.75rem, 3.7vw, 3.5rem);
+    flex: none;
+    width: calc(var(--h) * 1.9);
+    height: var(--h);
+    padding: 0.375rem;
+    border-radius: 99rem;
+    background: rgb(0 0 0 / 0.3);
+    transition: background-color 0.25s var(--ease);
+  }
+
+  .knob {
+    display: block;
+    width: calc(var(--h) - 0.75rem);
+    height: 100%;
+    border-radius: 99rem;
+    background: var(--soft);
+    transition:
+      transform 0.4s var(--ease),
+      width 0.2s var(--ease),
+      background-color 0.3s var(--ease);
+  }
+
+  .toggle[aria-checked='true'] .knob {
+    background: var(--accent);
+    transform: translateX(calc(var(--h) * 0.9));
+  }
+
+  @media (hover: hover) {
+    .toggle:hover {
+      background: rgb(0 0 0 / 0.42);
+    }
+  }
+
+  .toggle:focus-visible {
+    border-radius: 99rem;
+  }
+
+  @media (forced-colors: active) {
+    .toggle:not(.live *) {
+      border: 1px solid ButtonText;
+    }
+  }
+</style>

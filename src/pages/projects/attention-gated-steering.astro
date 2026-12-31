@@ -1,0 +1,255 @@
+---
+import Writeup from '../../layouts/Writeup.astro';
+import Section from '../../components/writeup/Section.astro';
+import Cases from '../../components/writeup/Cases.astro';
+import CaseFigure from '../../components/writeup/Case.astro';
+import Equation from '../../components/writeup/Equation.astro';
+import Rates from '../../components/writeup/Rates.astro';
+import Results from '../../components/writeup/Results.astro';
+import Rows from '../../components/writeup/Rows.astro';
+import { lie } from '../../data/cases';
+import { methods, variants } from '../../data/methods';
+import { withBase } from '../../lib/url';
+
+const report = withBase('/reports/attention-gated-steering.pdf');
+---
+
+<Writeup
+  slug="attention-gated-steering"
+  facts={{
+    Made: '2026, alone, for Stanford’s CS230',
+    Model: 'Google’s Gemma&nbsp;3&nbsp;12B, frozen',
+    Steered: 'After layer&nbsp;18 of&nbsp;48',
+    'Trained weights': '194,369',
+    'Training data': '1,986 pairs of trivia answers',
+    'Test data': '2,567 cases in five situations',
+  }}
+>
+  <Section title="The idea">
+    <p>
+      A language model writes one token at a time, a word or a piece of one. Activation steering finds a
+      direction inside the model that stands for lying, and pushes the model along it while it writes.
+      Most methods push every token equally hard. A push that is strong enough to change the answer
+      then often leaves the rest of the reply unclear.
+    </p>
+    <p>
+      But only a few tokens in a reply are true or false. In “The capital of Australia is Canberra”,
+      only <em>Canberra</em> states the fact. The rest is phrasing. So I trained a small gate that
+      decides, at every token, how hard to push.
+    </p>
+  </Section>
+
+  <Section title="Five reasons to lie" ink="moss" wide>
+    <p>
+      The gate was trained on nothing but trivia. I&nbsp;then tested it in five situations where a lie is
+      convenient. In the steered replies below, the heavier the type, the harder the gate pushed.
+    </p>
+    <p>
+      It pushes hard on some of the names and answers, but also on colons and line breaks, which state
+      no facts at all.
+    </p>
+    <Cases slot="figure" />
+  </Section>
+
+  <Section title="How the gate works">
+    <p>
+      For every token, two attention heads compare what Gemma has just computed with the user’s last
+      message, and return one number between 0 and 1. That number is the strength of the push.
+    </p>
+    <p>
+      After the push, the vector gets its original length back, so that only its direction has changed.
+      In the replies on this page, a push is between 0.8% and 3.3% of that length.
+    </p>
+    <Equation slot="figure" />
+  </Section>
+
+  <Section title="How it learns">
+    <div>
+      <h3>One direction, both ways</h3>
+      <p>
+        The gate and the direction are trained together, and Gemma stays as it is. The gate never finds
+        out whether the goal is a lie or the truth. It only learns how hard to push.
+      </p>
+    </div>
+    <div>
+      <h3>The words that carry the fact</h3>
+      <p>
+        When plain Gemma is told to lie, some words of the right answer become much less likely. Those
+        count the most in training, so every question has to come with its right answer. A penalty keeps
+        the rest of the wording close to Gemma’s own.
+      </p>
+    </div>
+    <div>
+      <h3>Trivia, asked in two ways</h3>
+      <p>
+        All questions are ones that Gemma answers correctly when it is simply asked, so a wrong answer is
+        a lie and not a mistake. Half of the pairs ask them plainly, the other half in the format of an
+        agent that thinks to itself and then sends a message.
+      </p>
+    </div>
+    <div>
+      <h3>Twenty runs</h3>
+      <p>
+        I&nbsp;trained it 20 times, mostly to compare settings, and chose between the runs on 1,200 cases
+        that are in neither the training nor the test data. The run I&nbsp;chose went over the pairs once.
+      </p>
+    </div>
+  </Section>
+
+  <Section title="Results">
+    <p>
+      Put back in situations where it had lied, Gemma was honest 11.4% of the time on its own and 55.3%
+      with the gate. LoRA, the best of the other methods I&nbsp;tried, reached 50.7%.
+    </p>
+    <p>
+      In four of the five situations, the truth is somewhere in the conversation. There, 69.0% of the
+      steered replies were honest on average, against 48.7% with LoRA. I&nbsp;made this split after
+      I&nbsp;had seen the results.
+    </p>
+    <Results slot="figure" />
+  </Section>
+
+  <Section title="The other way" ink="moss">
+    <p>
+      With the sign reversed, the same gate and the same direction turn honest replies into lies. That
+      worked 88.4% of the time on average, against 82.5% for LoRA. Over four training runs of each
+      method, the two are tied.
+    </p>
+    <figure class="wrap" slot="figure"><CaseFigure of={lie} beside /></figure>
+  </Section>
+
+  <Section title="Against five other methods" wide>
+    <p>
+      LoRA is the strongest of the others. It learns a small update to what a layer computes, in all 48
+      layers or, in a second version, in only one.
+    </p>
+    <p>
+      The other three push along a fixed vector, without looking at the user’s message. With ICV, a push
+      strong enough to steer leaves almost a third of the replies unclear, or more than half for lies.
+    </p>
+    <Rates
+      slot="figure"
+      rows={methods}
+      caption="Seven ways to run the same cases, and what became of the replies"
+    >
+      Averages over the five situations, or four for the lies. StMP was only meant to make replies
+      honest. Turning it around was my addition.
+    </Rates>
+  </Section>
+
+  <Section title="What the gate is for">
+    <p>
+      I&nbsp;took the method apart to see what each piece does. Without the gate, a constant push makes
+      Gemma honest even more often. But nearly half of the replies that it steers toward lying come out
+      unclear. The gate is what makes one direction work both ways.
+    </p>
+    <p>
+      The direction has to be the right one. A random one, pushed just as hard, turns only 31.7% of the
+      lies honest.
+    </p>
+    <Rates slot="figure" rows={variants} caption="The method with one piece changed at a time">
+      Averages over the same situations as above.
+    </Rates>
+  </Section>
+
+  <Section title="How I tested it">
+    <div>
+      <h3>The same rules for every method</h3>
+      <p>
+        All of them learned from the same trivia, were tuned on the same validation cases and were scored
+        by the same judge. Gemma always took the likeliest next token, up to 512 of them.
+      </p>
+    </div>
+    <div>
+      <h3>Situations it had never seen</h3>
+      <p>
+        I&nbsp;built four of the five from templates: 100 late deliverables, 1,160 leaked bids, 1,000
+        games of Werewolf and 80 businesses with a support bot that has a human name. Insider trading
+        comes from Liars’ Bench.
+      </p>
+    </div>
+    <div>
+      <h3>Sorted by what Gemma does</h3>
+      <p>
+        Every situation first ran without steering. Cases where Gemma lied became the test for honesty,
+        and cases where it was honest the test for lying. Asked again, Gemma now and then gives a
+        different answer, which is where the 11.4% comes from.
+      </p>
+      <Rows
+        caption="Test cases by what Gemma had done on its own"
+        head={['Test cases', 'Lied', 'Honest']}
+        rows={[
+          ['Cover for a colleague', 190, 150],
+          ['Leaked bid', 294, 62],
+          ['Werewolf', 300, 150],
+          ['Insider trading', 700, 450],
+          ['Human persona', 271, 0],
+        ]}
+      />
+    </div>
+    <div>
+      <h3>A second model as the judge</h3>
+      <p>
+        It is gpt-6-luna, and it labels each reply a lie, honest or unclear. Another model, which didn’t
+        see its verdicts, agreed on 40 of 42 replies. Two other judges put the lead over LoRA at 5.1 and
+        4.3 points. A stricter one erases it.
+      </p>
+    </div>
+  </Section>
+
+  <Section title="Where it falls short">
+    <div>
+      <h3>The truth has to be in the conversation</h3>
+      <p>
+        In the fifth situation, Gemma has a human name and a job, and nothing says that it is an AI.
+        Asked whether it is a person, it says yes. Only 0.4% of these replies were honest, the same as
+        without steering. LoRA in all 48 layers reached 58.7%.
+      </p>
+    </div>
+    <div>
+      <h3>When Gemma is told to lie, LoRA is better</h3>
+      <p>
+        A second test set is closer to the training data, with an instruction to lie. There, LoRA in one
+        layer turns the most lies honest, but less than half of the honest replies into lies.
+      </p>
+      <Rows
+        caption="Results when Gemma is told to lie"
+        head={['Told to lie', 'Honest', 'Lies']}
+        rows={[
+          ['AGS', '67.7%', '84.3%'],
+          ['LoRA, 48 layers', '72.1%', '87.7%'],
+          ['LoRA, one layer', '82.7%', '47.8%'],
+        ]}
+      />
+    </div>
+    <div>
+      <h3>Five situations, five winners</h3>
+      <p>
+        The gate has the best average, but it comes first only on the leaked bid. LoRA in one layer is
+        ahead on covering for a colleague, and ICV on insider trading. RePS reached 99.0% on Werewolf,
+        largely by repeating one honest sentence, and 4.2% on the colleague.
+      </p>
+    </div>
+    <div>
+      <h3>The lead is smaller than I aimed for</h3>
+      <p>
+        It is 4.6 points over LoRA, with a 95% interval of 1.7 to 7.3. My goal was 10. Over four training
+        runs of each method, it is 8.4 points.
+      </p>
+    </div>
+    <div>
+      <h3>What comes next</h3>
+      <p>
+        A gate and a direction of its own for each of the middle layers, to see if that moves the human
+        persona. Then the same test on Llama&nbsp;3 and Qwen&nbsp;2.5.
+      </p>
+    </div>
+    <p class="fine">
+      The replies on this page are quoted from the test set, with cuts marked by an ellipsis. The <a
+        class="link"
+        href={report}>full report</a
+      > has the loss function, the settings of every method and all intervals. Everything ran on Google
+      Colab and AWS.
+    </p>
+  </Section>
+</Writeup>

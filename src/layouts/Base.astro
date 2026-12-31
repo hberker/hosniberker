@@ -1,10 +1,5 @@
 ---
-import '@fontsource-variable/inter';
-import '@fontsource-variable/geist-mono';
-import '@fontsource-variable/space-grotesk';
-import interWoff2 from '@fontsource-variable/inter/files/inter-latin-wght-normal.woff2?url';
-import geistMonoWoff2 from '@fontsource-variable/geist-mono/files/geist-mono-latin-wght-normal.woff2?url';
-import spaceGroteskWoff2 from '@fontsource-variable/space-grotesk/files/space-grotesk-latin-wght-normal.woff2?url';
+import parkWoff2 from '@fontsource-variable/national-park/files/national-park-latin-wght-normal.woff2?url';
 import '../styles/global.css';
 import { site } from '../data/site';
 import { withBase } from '../lib/url';
@@ -13,48 +8,92 @@ interface Props {
   title?: string;
   description?: string;
   noindex?: boolean;
+  /** browser chrome colour, which is what the page opens on */
+  themeColor?: string;
+  ink?: 'moss' | 'brick' | 'maple' | 'dusk';
+  /** which picture in public/cards/ a link to this page unfurls with */
+  card?: string;
 }
 
-const { title, description = site.description, noindex = false } = Astro.props;
+const INKS = { moss: '#3a4a22', brick: '#8e3c28', maple: '#dcb06a', dusk: '#2d4f67' }; // as in global.css
+
+const {
+  title,
+  description = site.description,
+  noindex = false,
+  ink,
+  themeColor = ink ? INKS[ink] : '#0b0d09',
+  card = 'home',
+} = Astro.props;
 const pageTitle = title ? `${title} · ${site.name}` : `${site.name} · ${site.role}`;
-const ogImageAlt = `${site.name} · ${site.role}`;
+const cardAlt = title ? `${title}, by ${site.name}` : `${site.name}, ${site.role}, ${site.location}`;
 const canonical = new URL(Astro.url.pathname, Astro.site);
-const ogImage = new URL(withBase('/og.png'), Astro.site);
+const cardImage = new URL(withBase(`/cards/${card}.jpg`), Astro.site);
 ---
 
 <!doctype html>
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>{pageTitle}</title>
     <meta name="description" content={description} />
     <meta name="author" content={site.name} />
     {noindex && <meta name="robots" content="noindex" />}
     {!noindex && <link rel="canonical" href={canonical} />}
+    <link rel="icon" href={withBase('/favicon.ico')} sizes="32x32" />
     <link rel="icon" type="image/svg+xml" href={withBase('/favicon.svg')} />
+    <link rel="apple-touch-icon" href={withBase('/apple-touch-icon.png')} />
     <link rel="sitemap" href={withBase('/sitemap-index.xml')} />
-    <link rel="preload" as="font" type="font/woff2" href={interWoff2} crossorigin />
-    <link rel="preload" as="font" type="font/woff2" href={geistMonoWoff2} crossorigin />
-    <link rel="preload" as="font" type="font/woff2" href={spaceGroteskWoff2} crossorigin />
+    <link rel="preload" as="font" type="font/woff2" href={parkWoff2} crossorigin />
     <meta name="generator" content={Astro.generator} />
 
     <meta property="og:type" content="website" />
     <meta property="og:title" content={pageTitle} />
     <meta property="og:description" content={description} />
     {!noindex && <meta property="og:url" content={canonical} />}
-    <meta property="og:image" content={ogImage} />
+    <meta property="og:image" content={cardImage} />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content={ogImageAlt} />
+    <meta property="og:image:alt" content={cardAlt} />
     <meta property="og:site_name" content={site.name} />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={pageTitle} />
     <meta name="twitter:description" content={description} />
-    <meta name="twitter:image" content={ogImage} />
-    <meta name="twitter:image:alt" content={ogImageAlt} />
+    <meta name="twitter:image" content={cardImage} />
+    <meta name="twitter:image:alt" content={cardAlt} />
 
-    <meta name="theme-color" content="#09090b" />
+    <meta name="theme-color" content={themeColor} />
+    <meta name="format-detection" content="telephone=no" />
+    <slot name="head" />
+    <noscript>
+      <style>
+        .needs-js {
+          display: none !important;
+        }
+        .without-js {
+          display: block !important;
+        }
+      </style>
+    </noscript>
+
+    <!-- Marks what glides from page to page (see global.css): only what is on
+         screen, since anything else would fly across on its way between two
+         places out of sight. Inline, as pagereveal comes before any module. -->
+    <script is:inline>
+      function morph(event) {
+        document.querySelectorAll('[data-morph]').forEach(function (el) {
+          var box = el.getBoundingClientRect();
+          var seen = event && event.viewTransition && box.bottom > 0 && box.top < innerHeight;
+          el.style.viewTransitionName = seen ? el.dataset.morph : '';
+        });
+      }
+      addEventListener('pageswap', morph);
+      addEventListener('pagereveal', function (event) {
+        morph(event);
+        if (event.viewTransition) event.viewTransition.finished.then(function () { morph(); });
+      });
+    </script>
 
     <!-- GoatCounter (no-cookie page analytics). Counts only once the
          `hberker` site code is registered at goatcounter.com; it skips

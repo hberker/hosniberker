@@ -1,0 +1,187 @@
+---
+import { courses } from '../data/courses';
+import { experience } from '../data/experience';
+import { projects } from '../data/projects';
+import { withBase } from '../lib/url';
+import Place from './Place.astro';
+
+const [now, ...before] = experience;
+const school = before.pop()!;
+const made = (slug: string) => projects.find((p) => p.slug === slug)!;
+---
+
+<section id="experience" class="wrap" aria-labelledby="experience-h">
+  <h2 id="experience-h" class="sr-only">Experience</h2>
+  <div class="split now">
+    <Place name={now.org} url={now.url} mark={now.mark} big />
+    <div class="job">
+      <p class="role">{now.role}, <span class="when">{now.when}</span></p>
+      {now.paragraphs.map((text) => <p>{text}</p>)}
+    </div>
+  </div>
+  <ol>
+    {
+      before.map((job) => (
+        <li>
+          <Place name={job.org} url={job.url} mark={job.mark} />
+          <p class="role">{job.role}, <span class="when">{job.when}</span></p>
+          {job.paragraphs.map((text) => <p class="did">{text}</p>)}
+        </li>
+      ))
+    }
+  </ol>
+  <div class="split school" id="stanford">
+    <Place name="Stanford" mark="stanford" big />
+    <ul class="courses">
+      {
+        courses.map(({ code, name, url, when, text, project }) => (
+          <li class="job">
+            <h4 class="role">
+              <a href={url}>{code} {name}</a>, <span class="when">{when}</span>
+            </h4>
+            <p>
+              {text} My final project was{' '}
+              <a class="link" href={withBase(`/projects/${project}/`)}>
+                {made(project).name}
+              </a>
+              .
+            </p>
+            <ul class="links">
+              {made(project).links.map(({ label, href }) => (
+                <li>
+                  <a class="link" href={href}>
+                    {label}
+                    <span class="sr-only">: {made(project).name}</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+  <div class="split school">
+    <Place name={school.org} url={school.url} mark={school.mark} big />
+    <div class="job">
+      <p class="role">{school.role}, <span class="when">{school.when}</span></p>
+      {school.paragraphs.map((text) => <p>{text}</p>)}
+    </div>
+  </div>
+</section>
+
+<style>
+  section {
+    scroll-margin-top: 2rem;
+    padding-bottom: var(--space);
+  }
+
+  .job {
+    display: grid;
+    gap: 0.9rem;
+    max-width: 38rem;
+    font-size: var(--t-lead);
+    line-height: 1.5;
+    color: var(--soft);
+  }
+
+  .role {
+    font-weight: 400;
+    color: var(--text);
+  }
+
+  .role a {
+    transition: color 0.2s var(--ease);
+  }
+
+  .role a:hover {
+    color: var(--accent);
+  }
+
+  .when {
+    white-space: nowrap;
+  }
+
+  ol {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: clamp(2.5rem, 4vw, 3.75rem) 2rem;
+    margin-block: clamp(3.5rem, 6vw, 5.5rem);
+  }
+
+  ol p {
+    max-width: 34rem;
+  }
+
+  ol .role {
+    margin-top: 0.35rem;
+  }
+
+  .did {
+    margin-top: 0.5rem;
+    color: var(--soft);
+  }
+
+  .school + .school {
+    margin-top: clamp(3.5rem, 6vw, 5.5rem);
+  }
+
+  .courses {
+    display: grid;
+    gap: 2.5rem;
+  }
+
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 1.6rem;
+    font-size: 1.0625rem;
+    color: var(--text);
+  }
+
+  .links .link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+  }
+
+  /* In the first of two columns, a mark keeps away from the text of the second. */
+  @media (min-width: 45.01rem) {
+    ol > li:nth-child(odd) {
+      --beside: 1.5rem;
+    }
+  }
+
+  @media (min-width: 53.76rem) {
+    .split {
+      --beside: 1.5rem;
+    }
+  }
+
+  @media (max-width: 53.75rem) {
+    /* Where the last lines of what is above it are out of sight */
+    section {
+      scroll-margin-top: -1rem;
+    }
+
+    .job {
+      margin-top: 1.25rem;
+    }
+  }
+
+  @media (max-width: 45rem) {
+    ol {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  @media print {
+    .role {
+      break-after: avoid;
+    }
+
+    .school {
+      break-inside: avoid;
+    }
+  }
+</style>

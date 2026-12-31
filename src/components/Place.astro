@@ -1,0 +1,99 @@
+---
+import { marks, type Mark } from '../lib/marks';
+
+interface Props {
+  name: string;
+  url?: string;
+  mark?: Mark;
+  big?: boolean;
+}
+
+// The name of a place, and at the end of the same line its own mark. The mark takes no height
+// of its own, so that a tall one doesn't push the text below it away.
+const { name, url, mark, big } = Astro.props;
+const { Svg, height, thin }: Partial<(typeof marks)[Mark]> = mark ? marks[mark] : {};
+const Line = url ? 'a' : 'span';
+---
+
+<h3 class:list={{ big }}>
+  <Line class="line" href={url}>
+    {name}
+    {Svg && <Svg class:list={['mark', { thin }]} style={`--of: ${height}`} aria-hidden="true" />}
+  </Line>
+</h3>
+
+<style>
+  h3 {
+    --mark: min(max(0.93em, 2rem), 10.5vw);
+    align-self: start;
+    max-width: 34rem;
+    margin-right: var(--beside, 0);
+    font-size: var(--t-title);
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+  }
+
+  .big {
+    --mark: min(max(0.78em, 2.2rem), 10.5vw);
+    font-size: var(--t-section);
+    line-height: 1;
+    letter-spacing: -0.03em;
+  }
+
+  .line {
+    display: flex;
+    justify-content: space-between;
+    gap: 1.25rem;
+    transition: color 0.2s var(--ease);
+  }
+
+  .big .line {
+    gap: min(2.5rem, 8vw);
+  }
+
+  a:hover {
+    color: var(--accent);
+  }
+
+  .mark {
+    flex: none;
+    height: calc(var(--mark) * var(--of));
+    margin-block: calc((1lh - var(--mark) * var(--of)) / 2);
+    color: var(--soft);
+    overflow: visible; /* or the browser trims the smooth edge of a curve that touches the frame */
+    transition: color 0.2s var(--ease);
+  }
+
+  .thin {
+    color: var(--text);
+  }
+
+  a:hover .mark {
+    color: inherit;
+  }
+
+  /* A drawing keeps a color that it was given. This hands it the reader's own. */
+  @media (forced-colors: active) {
+    .mark {
+      color: inherit;
+    }
+  }
+
+  /* What rises above its line would be printed at the foot of the sheet before. */
+  @media print {
+    .line {
+      align-items: center;
+    }
+
+    .mark {
+      margin-block: 0;
+    }
+  }
+
+  /* A big name has a row to itself here, and its mark stands above those of the second column. */
+  @media (min-width: 45.01rem) and (max-width: 53.75rem) {
+    .big {
+      max-width: none;
+    }
+  }
+</style>

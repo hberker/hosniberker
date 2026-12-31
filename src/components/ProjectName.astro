@@ -1,0 +1,35 @@
+---
+import type { Project } from '../data/projects';
+
+interface Props {
+  project: Pick<Project, 'name'>;
+}
+
+const { project } = Astro.props;
+
+/** The room that a letter has on its left, in em. Taken off, so that a large name starts
+    where the small text above and below it does. */
+const room: Record<string, number> = { A: 0.02, C: 0.054, F: 0.08, P: 0.08, R: 0.08, W: 0.02 };
+
+// Names break at spaces only, never at the hyphen in "Attention-Gated".
+---
+
+{
+  project.name.split(' ').map((word, i) => (
+    <>
+      {i > 0 && ' '}
+      <span class="word" style={i ? undefined : `--room: ${room[word[0]] ?? 0}em`}>{word}</span>
+    </>
+  ))
+}
+
+<style>
+  .word {
+    display: inline-block;
+    white-space: nowrap;
+  }
+
+  .word:first-of-type {
+    margin-left: calc(0.1rem - var(--room));
+  }
+</style>
