@@ -103,7 +103,7 @@ export function nine(root: HTMLElement) {
     }
     snapshot();
   });
-  new IntersectionObserver(([e]) => !e.isIntersecting && sound?.stop()).observe(root);
+  new IntersectionObserver((entries) => !entries.at(-1)!.isIntersecting && sound?.stop()).observe(root);
   document.addEventListener('visibilitychange', () => document.hidden && sound?.stop());
 
   function draw(dt = 1) {

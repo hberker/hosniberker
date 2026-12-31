@@ -143,7 +143,7 @@ export function pieces(stage: HTMLElement) {
     says.textContent = 'The start of Für Elise, from the app’s songbook.';
   });
   // Nobody wants to hunt for the thing that is making noise.
-  new IntersectionObserver(([e]) => !e.isIntersecting && sound?.stop()).observe(scene);
+  new IntersectionObserver((entries) => !entries.at(-1)!.isIntersecting && sound?.stop()).observe(scene);
   document.addEventListener('visibilitychange', () => document.hidden && sound?.stop());
 
   fitCanvas(ctx, resize);

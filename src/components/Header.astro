@@ -41,7 +41,8 @@ const home = withBase('/');
   const mark = document.querySelector('[data-bar-mark]');
   if (mark && bar.classList.contains('over-sky')) {
     let leaving = 0;
-    new IntersectionObserver(([entry]) => {
+    new IntersectionObserver((entries) => {
+      const entry = entries.at(-1)!;
       const past = !entry.isIntersecting && entry.boundingClientRect.top < 0;
       clearTimeout(leaving);
       bar.classList.toggle('is-leaving', !past);

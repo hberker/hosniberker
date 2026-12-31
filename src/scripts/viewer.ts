@@ -8,7 +8,7 @@ export function viewer(dialog: HTMLDialogElement) {
   const where = dialog.querySelector<HTMLElement>('[data-where]')!;
   const steps = [...dialog.querySelectorAll<HTMLButtonElement>('[data-step]')];
   const openers = [...document.querySelectorAll<HTMLElement>('[data-open]')];
-  const glass = document.querySelector<HTMLElement>('[data-loupe]:not([hidden])') ?? undefined;
+  const pane = document.querySelector<HTMLElement>('[data-loupe]:not([hidden]) [data-pane]') ?? undefined;
   const still = reducedMotion();
 
   let now = -1;
@@ -31,16 +31,13 @@ export function viewer(dialog: HTMLDialogElement) {
     reel.scrollTo({ left: i * reel.clientWidth, behavior: smooth ? 'smooth' : 'instant' });
   }
 
-  /**
-   * Morphs `from` into whatever `change` returns, where the browser can. `iris`
-   * is for the loupe: its circle opens into the photograph, or closes back.
-   */
-  function morph(from: HTMLElement, change: () => HTMLElement, iris?: 'open' | 'close') {
+  /** Morphs `from` into whatever `change` returns, where the browser can. */
+  function morph(way: 'open' | 'close', from: HTMLElement, change: () => HTMLElement) {
     if (still || !document.startViewTransition) return void change();
     const { style, dataset } = document.documentElement;
     let to = from;
     style.scrollBehavior = 'auto';
-    if (iris) dataset.iris = iris;
+    dataset.viewing = way;
     from.style.viewTransitionName = 'photo';
     document
       .startViewTransition(() => {
@@ -51,13 +48,13 @@ export function viewer(dialog: HTMLDialogElement) {
       .finished.finally(() => {
         to.style.viewTransitionName = '';
         style.scrollBehavior = '';
-        delete dataset.iris;
+        delete dataset.viewing;
       });
   }
 
-  /** What the photograph grows out of. A negative is seen through the loupe. */
+  /** What the photograph grows out of. For a negative that is its picture in the loupe. */
   const seenAs = (el: HTMLElement) =>
-    el.matches('.neg') && glass ? glass : (el.querySelector<HTMLElement>('.photo') ?? el);
+    el.matches('.neg') && pane ? pane : (el.querySelector<HTMLElement>('.photo') ?? el);
 
   function open(el: HTMLElement) {
     opener = el;
@@ -67,33 +64,25 @@ export function viewer(dialog: HTMLDialogElement) {
     if (shown.complete && shown.naturalWidth)
       photo(i).style.backgroundImage = `url("${shown.currentSrc || shown.src}")`;
     const from = seenAs(el);
-    morph(
-      from,
-      () => {
-        dialog.showModal();
-        now = -1;
-        go(i, false);
-        return photo(i);
-      },
-      from === glass ? 'open' : undefined
-    );
+    if (from === pane) el.dispatchEvent(new Event('place', { bubbles: true })); // it may still be on its way
+    morph('open', from, () => {
+      dialog.showModal();
+      now = -1;
+      go(i, false);
+      return photo(i);
+    });
   }
 
   function close() {
     const kind = ['.leaf', '.neg', '.print'].find((k) => opener!.matches(k))!;
     const back = openers.find((a) => a.matches(kind) && Number(a.dataset.open) === now) ?? opener!;
-    const to = seenAs(back);
-    morph(
-      photo(now),
-      () => {
-        dialog.close();
-        back.dispatchEvent(new Event('place', { bubbles: true })); // for the pile and the loupe
-        back.scrollIntoView({ block: 'nearest', behavior: 'instant' });
-        back.focus({ preventScroll: true });
-        return to;
-      },
-      to === glass ? 'close' : undefined
-    );
+    morph('close', photo(now), () => {
+      dialog.close();
+      back.dispatchEvent(new Event('place', { bubbles: true })); // for the pile and the loupe
+      back.scrollIntoView({ block: 'nearest', behavior: 'instant' });
+      back.focus({ preventScroll: true });
+      return seenAs(back);
+    });
   }
 
   for (const link of openers.filter((el) => el.matches('a')))

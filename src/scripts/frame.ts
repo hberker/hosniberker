@@ -28,8 +28,8 @@ export function onFrame(el: Element, draw: (t: number, dt: number) => void) {
     }
   };
 
-  const io = new IntersectionObserver(([entry]) => {
-    seen = entry.isIntersecting;
+  const io = new IntersectionObserver((entries) => {
+    seen = entries.at(-1)!.isIntersecting; // it can leave and come back in one go, and the last one counts
     sync();
   });
   io.observe(el);

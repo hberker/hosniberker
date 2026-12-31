@@ -315,13 +315,23 @@ the strips as loose pieces. None of them is cut in two, their rows are as even a
 free places are where the light comes through. Two that touch still have a millimeter of light between
 them.
 
-The loupe is a canvas that shows whatever it stands on developed and enlarged. At any size it takes in
-most of a frame, and the table leaves enough room around the strips for all of it to fit over the outer
-ones. The mouse, a finger or the keyboard moves it, and when the page scrolls it stays under the mouse,
-or on a phone moves on to the next frame that is in view. The lamp comes on when the table is first
-seen. A click opens the viewer out of the lens: the circle grows corners on its way to being a
-photograph, and loses them on the way back. On a phone held sideways the photograph takes the whole
-height and the buttons stand beside it.
+The loupe is a canvas that shows the frame it stands on developed and enlarged, and always the whole
+of it: it takes in 46 mm, and a frame is 43 mm from corner to corner. On a laptop that makes the
+photograph 1.6 times as wide as its negative. It rests on frames and never between two, so nobody has
+to aim it. The strips lie 6 mm apart, which keeps the next one out of the glass. Over the outer frames
+it stays on the table, a little beside the frame that it shows.
+
+The mouse, the keyboard or a finger picks the frame. The glass leans a few pixels toward the mouse, but
+the photograph in it keeps still. A finger that rests on it for a moment, or moves sideways, picks it
+up, and from then on it rides above the finger and shows the frame underneath. A quick swipe still
+scrolls the page. When the page scrolls, the loupe goes on to the frame under the mouse, or on a phone
+to the next one in full view. A phone does with the small copies from the table. Where the glass is
+larger, the frame in it and those around it get a sharper one.
+
+The lamp comes on when the table is first seen. A click opens the viewer out of the loupe: the
+photograph in it grows until it fills the window, and shrinks back into it. It is the same photograph
+all the way, so nothing fades. On a phone held sideways the photograph takes the whole height and the
+buttons stand beside it.
 
 ### The photographs
 

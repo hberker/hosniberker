@@ -180,11 +180,15 @@ const slides = await Promise.all(
   :global(html:has(dialog[open])) {
     overflow: hidden;
   }
-
 </style>
 
 <!-- Opening and closing: the picture that was clicked is the one that grows. -->
 <style is:global>
+  /* Safari keeps what was there before behind the change, and lets it shine through. */
+  ::view-transition {
+    background: var(--ground);
+  }
+
   ::view-transition-group(photo) {
     animation-duration: 0.55s;
     animation-timing-function: cubic-bezier(0.22, 0.8, 0.24, 1);
@@ -196,61 +200,15 @@ const slides = await Promise.all(
     object-fit: cover;
   }
 
-  /* From the loupe, a circle grows corners on its way to being a photograph. On
-     the way back it loses them, in step with the flight, so that it fits. */
-  [data-iris]::view-transition-old(photo),
-  [data-iris]::view-transition-new(photo) {
+  /* It is the same photograph, so there is nothing to blend. The one from the viewer is the
+     sharper of the two, and covers the other both ways. */
+  [data-viewing]::view-transition-old(photo),
+  [data-viewing]::view-transition-new(photo) {
+    animation: none;
     mix-blend-mode: normal;
   }
 
-  [data-iris='open']::view-transition-old(photo) {
-    object-fit: contain; /* so that it stays behind the photograph */
-    animation: photo-out 0.25s 0.05s both;
-  }
-
-  [data-iris='open']::view-transition-new(photo) {
-    animation:
-      photo-in 0.2s both,
-      to-photo 0.55s cubic-bezier(0.22, 0.8, 0.24, 1) both;
-  }
-
-  [data-iris='close']::view-transition-old(photo) {
-    animation: to-loupe 0.55s cubic-bezier(0.22, 0.8, 0.24, 1) both;
-  }
-
-  [data-iris='close']::view-transition-new(photo) {
-    animation: photo-in 0.25s 0.2s both;
-  }
-
-  @keyframes to-photo {
-    from {
-      clip-path: inset(0 round 50%);
-    }
-
-    to {
-      clip-path: inset(0 round 0%);
-    }
-  }
-
-  @keyframes to-loupe {
-    from {
-      clip-path: inset(0 round 0%);
-    }
-
-    to {
-      clip-path: inset(0 round 50%);
-    }
-  }
-
-  @keyframes photo-in {
-    from {
-      opacity: 0;
-    }
-  }
-
-  @keyframes photo-out {
-    to {
-      opacity: 0;
-    }
+  [data-viewing='close']::view-transition-new(photo) {
+    visibility: hidden;
   }
 </style>

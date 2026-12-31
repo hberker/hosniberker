@@ -136,7 +136,7 @@ const film = `url("data:image/svg+xml,${encodeURIComponent(
       ))
     }
   </div>
-  <div class="loupe" aria-hidden="true" hidden data-loupe><canvas></canvas></div>
+  <div class="loupe" aria-hidden="true" hidden data-loupe><canvas></canvas><span data-pane></span></div>
 </div>
 
 <script>
@@ -156,9 +156,13 @@ const film = `url("data:image/svg+xml,${encodeURIComponent(
     --print: rgb(82 34 8 / 0.75); /* the letters along its edge */
     --developed: #e9a86a; /* and those under the loupe */
     --cols: 5;
+    --photo: min(clamp(12.5rem, 6.5rem + 20vw, 30rem), 56svh, 80vw - 1.6rem); /* how wide a frame is in the loupe */
+    --glass: calc(var(--photo) * 46 / 36);
+    --across: 46; /* mm of film in the loupe. A frame is 43 mm from corner to corner */
+    --pad: clamp(4rem, 7.4vw, 7rem);
     position: relative;
-    padding-block: clamp(4rem, 7.4vw, 7rem); /* so that all of the loupe fits over the outer strips */
-    overflow: hidden;
+    padding-block: var(--pad);
+    overflow: clip visible; /* A finger can push the loupe up over the heading. */
     background: radial-gradient(120% 130% at 50% 50%, #fffdf8 0%, var(--light) 45%, #efe5d3 100%);
     box-shadow: 0 0 9rem rgb(255 232 200 / 0.13);
   }
@@ -173,7 +177,8 @@ const film = `url("data:image/svg+xml,${encodeURIComponent(
   }
 
   .blank {
-    padding-block: clamp(6rem, 11.5vw, 11rem);
+    --across: 27; /* only letters to read */
+    --pad: clamp(6rem, 11.5vw, 11rem);
   }
 
   @keyframes lamp {
@@ -186,15 +191,15 @@ const film = `url("data:image/svg+xml,${encodeURIComponent(
     container-type: inline-size;
   }
 
-  .roll + .roll {
-    margin-top: clamp(1.5rem, 3vw, 3rem);
-  }
-
   .strips {
     --mm: calc(100cqw / var(--cols) / 38);
     display: grid;
     grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
-    row-gap: clamp(1rem, 2.4vw, 2.25rem);
+    row-gap: calc(6 * var(--mm)); /* so far apart that the loupe shows one strip at a time */
+  }
+
+  .roll + .roll .strips {
+    margin-top: calc(8 * var(--mm));
   }
 
   /* One frame's length of film. The extra pixel hides the join with the next. */
@@ -252,6 +257,8 @@ const film = `url("data:image/svg+xml,${encodeURIComponent(
   }
 
   .neg {
+    --over: calc(var(--glass) / 2 - 12 * var(--mm)); /* how far the loupe reaches beyond the frame */
+    --in: max(0px, var(--glass) / 2 + 20px - var(--pad) - 17.5 * var(--mm)); /* and how far the table's edge pushes it in */
     position: absolute;
     top: calc(5.5 * var(--mm));
     left: calc(1 * var(--mm));
@@ -261,7 +268,15 @@ const film = `url("data:image/svg+xml,${encodeURIComponent(
     overflow: hidden;
     isolation: isolate;
     outline-offset: -3px;
-    scroll-margin-block: 7rem; /* room for the loupe */
+    scroll-margin-block: calc(var(--over) + 5rem) calc(var(--over) + 1.5rem); /* room for the loupe, and the bar */
+  }
+
+  .roll:first-child .neg {
+    scroll-margin-bottom: calc(var(--over) + var(--in) + 1.5rem);
+  }
+
+  .roll:last-child .neg {
+    scroll-margin-top: calc(var(--over) + var(--in) + 5rem);
   }
 
   .neg:focus-visible {
@@ -304,7 +319,7 @@ const film = `url("data:image/svg+xml,${encodeURIComponent(
   .mark::before,
   .mark::after {
     position: absolute;
-    left: calc(2.6 * var(--mm));
+    left: calc(5.2 * var(--mm)); /* where all of it is still in the loupe */
     font-size: calc(1.75 * var(--mm));
     font-weight: 600;
     line-height: calc(2 * var(--mm));
@@ -323,18 +338,21 @@ const film = `url("data:image/svg+xml,${encodeURIComponent(
   }
 
   .loupe {
-    --r: clamp(6.5rem, 14vw, 12.75rem);
+    --barrel: max(0.4rem, 0.0175 * var(--glass));
     position: absolute;
     top: 0;
     left: 0;
-    width: calc(2 * var(--r));
-    height: calc(2 * var(--r));
+    width: var(--glass);
+    aspect-ratio: 1;
     border-radius: 50%;
-    pointer-events: none;
+    cursor: zoom-in;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
     will-change: transform;
     box-shadow:
-      0 0 0 0.55rem #14110d,
-      0 0 0 calc(0.55rem + 1px) rgb(255 255 255 / 0.14),
+      0 0 0 var(--barrel) #14110d,
+      0 0 0 calc(var(--barrel) + 1px) rgb(255 255 255 / 0.14),
       0 1.5rem 3rem 0.5rem rgb(52 28 8 / 0.42),
       0 0.25rem 0.75rem rgb(52 28 8 / 0.35);
   }
@@ -346,36 +364,38 @@ const film = `url("data:image/svg+xml,${encodeURIComponent(
   .loupe canvas {
     width: 100%;
     height: 100%;
-    border-radius: 50%;
+    border-radius: inherit;
   }
 
-  /* Glass: dark toward the barrel, one soft reflection. */
+  /* Exactly where the photograph is in it, for the viewer to open out of. */
+  .loupe span {
+    position: absolute;
+    inset: 50% auto auto 50%;
+    width: var(--photo);
+    aspect-ratio: 3 / 2;
+    transform: translate(-50%, -50%);
+  }
+
+  /* Glass: dark toward the barrel, and one soft reflection above the photograph. */
   .loupe::after {
     content: '';
     position: absolute;
     inset: 0;
-    border-radius: 50%;
-    background: radial-gradient(60% 40% at 34% 16%, rgb(255 255 255 / 0.2), transparent 70%);
+    border-radius: inherit;
+    background: radial-gradient(56% 20% at 36% 10%, rgb(255 255 255 / 0.24), transparent 70%);
     box-shadow:
       inset 0 0 0 1px rgb(0 0 0 / 0.6),
-      inset 0 0.4rem 1.6rem rgb(0 0 0 / 0.5);
+      inset 0 calc(0.012 * var(--glass)) calc(0.05 * var(--glass)) rgb(0 0 0 / 0.45);
   }
 
-  @media (hover: hover) {
-    .table[data-live] {
-      cursor: none;
-    }
-
-    .table[data-live] .neg {
-      cursor: none;
-    }
+  .blank .loupe {
+    cursor: default;
   }
 
-  @media (hover: none) {
-    .loupe {
-      pointer-events: auto;
-      touch-action: none;
-    }
+  /* It covers the negative that has focus, so the ring goes around it. */
+  :global(html:not([data-quiet])) .table:has(.neg:focus-visible) .loupe {
+    outline: 3px solid #14110d;
+    outline-offset: calc(var(--barrel) + 4px);
   }
 
   @media (max-width: 720px) {
@@ -393,10 +413,6 @@ const film = `url("data:image/svg+xml,${encodeURIComponent(
 
     .strips:not(.shared) .cell:nth-child(3n):nth-last-child(2) {
       grid-column-start: 1;
-    }
-
-    .loupe {
-      --r: min(6.25rem, 27vw);
     }
   }
 
